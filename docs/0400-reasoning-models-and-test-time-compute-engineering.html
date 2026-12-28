@@ -4,6 +4,9 @@
 <title>Reasoning models and test-time compute engineering · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="reasoning-models-and-test-time-compute-engineering">Reasoning models and test-time compute engineering</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Reasoning models and test-time compute engineering</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,614 words · ~8 min read</div><article><h1 id="reasoning-models-and-test-time-compute-engineering">Reasoning models and test-time compute engineering</h1>
 <blockquote>L17. Models, post-training &amp; AI security latest (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Reasoning models spend extra inference-time compute generating internal thinking tokens before answering, and test-time compute engineering controls that budget: how many thinking tokens, for which queries, with what sampling/search strategy, at what latency and cost. It turns a fixed model into a variable-compute system where accuracy is bought with tokens.</p>
@@ -493,7 +496,27 @@ value = delta_accuracy x value_per_correct - delta_cost - latency_penalty
 routing: easy -&gt; small/fast model or low budget; hard -&gt; reasoning model, high budget</code></pre>
 <p>Difficulty estimation uses query features, classifier/router models, or cascade design: try cheap first, check confidence/verifier, escalate failures. Verifiers themselves cost compute and can be gamed or miscalibrated. Reasoning tokens may be hidden, summarised or billed as output depending on provider; in self-hosting they consume KV cache and decode capacity exactly like visible tokens, and long thinking inflates context for subsequent turns if retained.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Reasoning models and test-time compute engineering</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Test-time compute buys accuracy log-linearly, then saturates</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Sweep budget per task; operate at the knee</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Route/cascade by difficulty; measure router recall on hard</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">cases</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Thinking tokens cost money, latency and KV even when hidden</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Reasoning models and test-time compute engineering                 |
 +--------------------------------------------------------------------+
                                   |
@@ -516,7 +539,7 @@ routing: easy -&gt; small/fast model or low budget; hard -&gt; reasoning model, 
                                   v
 +--------------------------------------------------------------------+
 | 4. Thinking tokens cost money, latency and KV even when hidden     |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical budget sweep on 1,000 hard support-diagnosis cases: budget 0 tokens → 61% correct, 1.2 s, $0.004/case; 1k thinking → 74%, 4 s, $0.011; 4k → 81%, 11 s, $0.032; 16k → 83%, 38 s, $0.11. The knee is around 1–4k: the last 2 points cost 3.4x and triple latency. Routing matters more: if 70% of production queries are easy (95% correct at zero budget), applying 4k thinking to everything multiplies cost roughly tenfold for negligible gain. A router sending only predicted-hard 30% to high budget captures most accuracy at a fraction of cost — provided router recall on hard cases is measured, since missed hard cases silently fail.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +567,25 @@ routing: easy -&gt; small/fast model or low budget; hard -&gt; reasoning model, 
 <p><strong>Q3. Self-consistency vs single long chain?</strong> Model answer: parallel samples suit verifiable/majority-vote answers and parallelise latency; single chain suits sequential reasoning. Compare accuracy per dollar.</p>
 <p><strong>Q4. When does reasoning hurt?</strong> Model answer: trivial/formatting tasks, strict latency SLOs, and cases where deliberation drifts; evidence from per-task sweeps, not assumption.</p>
 <p><strong>Q5. Capacity planning impact?</strong> Model answer: thinking tokens consume decode/KV like output; forecast total generated tokens including hidden reasoning, with budget caps as cost guardrails.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Test-time compute trades inference tokens for accuracy, and the exchange rate is strongly diminishing. A useful empirical model treats error as falling roughly as a power law in thinking budget over some range, while cost and latency grow linearly with generated reasoning tokens, so marginal accuracy per dollar collapses past a knee. Parallel sampling changes the shape: drawing \(n\) independent solutions and taking a majority or verifier-selected answer improves pass rates when individual attempts are diverse and the verifier is reliable, but correlated errors cap the gain. Sequential revision instead spends tokens critiquing one trajectory, which helps when errors are detectable locally and hurts when the model talks itself out of correct answers.</p>
+<div class="math-display">\[E(T)\approx E_{\infty}+aT^{-\beta},\qquad \mathrm{cost}\approx c_{\mathrm{in}}T_{\mathrm{in}}+c_{\mathrm{out}}(T_{\mathrm{think}}+T_{\mathrm{answer}}),\qquad P(\mathrm{majority\ correct})\to 1\ \mathrm{only\ if}\ p&gt;0.5\ \mathrm{and\ errors\ decorrelate}\]</div>
+<p>Serving mechanics amplify the economics. Reasoning tokens occupy KV cache and decode slots exactly like answer tokens, so a 16k thinking budget reduces concurrency roughly in proportion to total sequence length and lengthens the tail that other requests queue behind. Hidden reasoning also complicates streaming UX, timeouts and partial-credit evaluation: the user sees nothing while cost accrues. Budget controls, effort levels and early stopping based on confidence are therefore product features, not merely model settings, and they need per-route defaults rather than one global maximum.</p>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Suppose a contract-review assistant sees 20,000 documents monthly, where a fast model costs 0.02 dollars per document at 88% clause-extraction accuracy, and a reasoning configuration costs 0.30 dollars at 94%. Running reasoning on everything costs 6,000 dollars monthly versus 400, buying 1,200 additional correct documents at 4.67 dollars each. If a difficulty router sends only the 15% of documents with low extraction confidence to reasoning, and those contain most errors, cost becomes about \(17{,}000\times0.02+3{,}000\times0.30=1{,}240\) dollars while capturing, hypothetically, 80% of the accuracy gain. Sensitivity: if router recall on hard documents falls from 90% to 60%, captured gain drops sharply while spend barely changes; if reasoning price falls 5x, blanket reasoning may beat router complexity; if latency SLO is interactive rather than batch, the reasoning tier may be unusable regardless of accuracy.</p>
+<p>Edge cases include reward hacking against verifiers, where sampled solutions optimise the checker rather than the task; reasoning traces leaking into user-visible output or logs with sensitive content; and budget exhaustion mid-proof producing no final answer unless the system forces a conclusion reserve. Distribution shift is another trap: a budget tuned on mathematics benchmarks may waste tokens on retrieval questions where the bottleneck is missing context, not reasoning depth. Longer thinking can also reduce accuracy on tasks requiring calibrated uncertainty, as the model rationalises a confident wrong answer. Evaluation must therefore slice by task type and difficulty, and report accuracy jointly with tokens, latency and cost, never accuracy alone.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If doubling thinking budget buys under about 1 point of accuracy on representative evals, then cap budget near the knee and invest in routing or retrieval instead.</li>
+<li>If most queries are easy, then route by predicted difficulty and reserve high effort for the hardest decile or quartile.</li>
+<li>If a verifier exists with measured precision above roughly 95%, then parallel sampling plus selection is a candidate; without one, prefer sequential budget.</li>
+<li>If p95 reasoning length threatens concurrency or timeout budgets, then enforce per-request token caps and a forced-answer reserve.</li>
+<li>If errors stem from missing information rather than inference, then spend on context and tools before test-time compute.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</a></li>
+<li><a href="https://arxiv.org/abs/2408.03314">Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Test-time compute buys accuracy log-linearly, then saturates.</li>
@@ -556,7 +598,7 @@ routing: easy -&gt; small/fast model or low budget; hard -&gt; reasoning model, 
 <p>Evaluation must separate reasoning benefit from prompt/model changes: hold the task set fixed, vary only budget/routing, and report confidence intervals so a one-point gain on 200 cases is not mistaken for a breakthrough. Include adversarial and out-of-distribution cases, because reasoning budgets tuned on clean benchmarks can behave differently on messy production inputs with missing information, where the correct behaviour may be asking a clarifying question rather than thinking longer.</p>
 <p>User experience design for reasoning features needs the same rigour: show progress or intermediate summaries during long thinking, allow cancellation, and set expectations when a deep-reasoning mode trades minutes for quality. Silent waiting reads as failure and drives abandonment or duplicate submissions, which multiply cost precisely on the most expensive requests.</p></article><nav class='pager'><a href='0399-sglang-radixattention-tensorrt-llm-dynamo-llama-cpp-comparisons.html'>&larr; SGLang RadixAttention, TensorRT-LLM, Dynamo, llama.cpp comparisons</a><a class='next' href='0401-moe-serving-and-routing.html'>MoE serving and routing &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

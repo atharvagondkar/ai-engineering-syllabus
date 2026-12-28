@@ -4,6 +4,9 @@
 <title>KV-cache tiering, offloading and connectors · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="kv-cache-tiering-offloading-and-connectors">KV-cache tiering, offloading and connectors</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>KV-cache tiering, offloading and connectors</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,665 words · ~8 min read</div><article><h1 id="kv-cache-tiering-offloading-and-connectors">KV-cache tiering, offloading and connectors</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>KV-cache tiering stores cached key/value blocks beyond GPU HBM — in CPU RAM, local NVMe, or a shared distributed store — and moves them back when a matching prefix or resumed session needs them. Connectors (vLLM's KV connector abstraction, LMCache-style systems, NIXL/Mooncake-class transfer layers) define how blocks are saved, looked up, transferred and evicted across tiers and instances.</p>
@@ -495,7 +498,30 @@ tier_hit_wins   = transfer_time + overhead &lt; recompute_time</code></pre>
 <p>For a GQA model at 128 KB/token, 10k tokens is 1.28 GB. Over PCIe at an effective 25 GB/s that is ~51 ms; recomputing 10k tokens at 30k tokens/s is ~333 ms, so CPU offload wins clearly. Over a congested 5 GB/s network path it is ~256 ms plus queueing — marginal. MLA/compressed KV and FP8 cache shrink bytes and tilt the balance toward transfer.</p>
 <p>Policies matter: what to admit to each tier (long, likely-reused prefixes), eviction (LRU/LFU with size awareness), write behaviour (synchronous stalls decode; asynchronous risks losing blocks), and consistency when blocks are shared or mutated via copy-on-write.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">KV-cache tiering, offloading and connectors</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Tiering trades transfer latency for effective cache capacity</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Win condition: KV_bytes/bandwidth + lookup &lt;</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">tokens/prefill_rate</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Long prefixes + compressed KV + fast interconnect favour</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">offload</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Admit on reuse evidence; async, droppable writes</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | KV-cache tiering, offloading and connectors                        |
 +--------------------------------------------------------------------+
                                   |
@@ -519,7 +545,7 @@ tier_hit_wins   = transfer_time + overhead &lt; recompute_time</code></pre>
                                   v
 +--------------------------------------------------------------------+
 | 4. Admit on reuse evidence; async, droppable writes                |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a document-QA service, 8k-token documents, follow-up questions minutes apart, 200 active documents. GPU KV holds 40 documents' prefixes; CPU RAM (512 GB) can hold all 200 at ~1 GB each with room to spare. Without tiering, follow-ups on evicted documents repay ~270 ms prefill (8k at 30k tokens/s) and consume prefill capacity. With CPU offload, a hit costs ~40 ms transfer and frees GPU blocks for active decoding. If instead questions never repeat documents, offload writes waste PCIe bandwidth and CPU memory for zero hits — admission should require evidence of reuse, such as second access or session continuation.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +571,18 @@ tier_hit_wins   = transfer_time + overhead &lt; recompute_time</code></pre>
 <p><strong>Q3. Why a shared KV store?</strong> Model answer: removes session-affinity requirement, lets any replica reuse fleet prefills, and survives replica restarts — at network cost and isolation complexity.</p>
 <p><strong>Q4. How do connectors help?</strong> Model answer: standard save/load/lookup interface decouples engine scheduler from storage/transfer implementation (CPU, disk, RDMA store), so tiers can evolve without engine forks.</p>
 <p><strong>Q5. What metrics decide success?</strong> Model answer: per-tier hit rate (token-weighted), transfer latency p95, prefill tokens avoided, ITL impact during saves/loads, and cost per avoided prefill token.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>KV tiering is a bet that moving bytes is cheaper than recomputing tokens. A prefix of \(P\) tokens occupies \(P\cdot2LHdb\) bytes, using the same per-token footprint as GPU-resident cache. Reload time from a tier with effective bandwidth \(W\) is roughly bytes divided by \(W\), plus lookup and synchronisation latency. Recompute time is \(P\) divided by achieved prefill tokens per second, which itself depends on batching and prefix hits. The break-even bandwidth is therefore cache bytes divided by recompute time. Admission should also include write cost: offloading a block that is never reused consumes interconnect bandwidth, host memory and eviction attention for zero return, so expected value depends on reuse probability.</p>
+<div class="math-display">\[t_{\text{load}}\approx\frac{P\cdot2LHdb}{W}+t_{\text{lookup}},\qquad t_{\text{recompute}}\approx\frac{P}{R_{\text{prefill}}},\qquad W_{\text{break-even}}\approx\frac{P\cdot2LHdb}{t_{\text{recompute}}}\]</div>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Consider a 12,000-token document prefix for a model whose KV footprint is 64 KiB per token. The prefix occupies about 768 MiB. Recomputing at a hypothetical 25,000 prefill tokens/s takes 480 ms. Loading from CPU memory over an effective 20 GB/s path takes roughly 38 ms; from NVMe at 3 GB/s, about 256 ms; from a remote tier at an effective 10 GB/s, about 77 ms. All three beat recomputation on latency, but they differ in interference with other traffic. Sensitivity turns on footprint: if KV per token were 256 KiB instead, the prefix would be about 3 GiB, NVMe loading would take roughly one second, and recomputation would win. FP8 KV storage halves bytes and can move a tier from useless to attractive without changing the storage hardware.</p>
+<p>Connectors add failure modes that a local cache does not have. Partial block transfer, version skew between writer and reader, stale blocks after a model update, and ambiguous ownership during replica failure can all produce incorrect reuse if metadata is trusted blindly. Pinned host memory used for staging reduces memory available to the operating system and other processes. Offload writes compete with decode for PCIe or network bandwidth, so an aggressive policy can slow active users to benefit hypothetical future ones. Security boundaries also move: KV blocks encode information about prompts, so a shared CPU or SSD tier needs the same tenant isolation, encryption and deletion discipline as the prompt store. Compression can help bandwidth but adds CPU work and may interact badly with already-quantised cache formats.</p>
+<p>Admit blocks by expected reuse, not by availability. If measured reuse probability for a class of prefixes is under about 10% and write bandwidth is contended, then skip offloading that class. If load time from a tier exceeds roughly half of recompute time at p95, then reserve that tier for very long prefixes where fixed lookup cost is amortised. If CPU-tier hit rate is high but GPU evictions keep rising, then enlarge host tier or route sessions to replicas holding their prefixes. If model, adapter or tokenizer version changes, then invalidate offloaded blocks by version key rather than hoping hashes collide safely. If offload traffic pushes interconnect utilisation above about 70% during peak, then rate-limit writes first, because protecting current decode latency matters more than speculative cache warmth.</p>
+<p>Observability must prove the tier earns its keep. Track offload writes, reload hits, bytes moved per hit, reload latency percentiles and the prefill tokens avoided. A tier with many writes and few hits is a bandwidth tax; a tier with high hits but slow reloads may still lose to recomputation once queueing is included. Attribute hits by prefix class — system prompt, document, conversation history — because each class has different reuse distance and privacy constraints. Conversation history often returns within minutes and suits CPU memory, while document prefixes may return after hours and justify SSD. One policy for all classes usually over-retains the wrong blocks.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2407.00079">Mooncake: KVCache-centric disaggregated serving (arXiv:2407.00079)</a></li>
+<li><a href="https://docs.vllm.ai/en/stable/features/kv_offloading_usage/">vLLM — KV offloading usage guide</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Tiering trades transfer latency for effective cache capacity.</li>
@@ -561,7 +599,7 @@ tier_hit_wins   = transfer_time + overhead &lt; recompute_time</code></pre>
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0387-automatic-prefix-caching-apc.html'>&larr; Automatic prefix caching (APC)</a><a class='next' href='0389-disaggregated-prefill-decode-and-encode.html'>Disaggregated prefill/decode (and encode) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

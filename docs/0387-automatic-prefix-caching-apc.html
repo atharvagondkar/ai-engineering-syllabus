@@ -4,6 +4,9 @@
 <title>Automatic prefix caching (APC) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="automatic-prefix-caching-apc">Automatic prefix caching (APC)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Automatic prefix caching (APC)</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,725 words · ~9 min read</div><article><h1 id="automatic-prefix-caching-apc">Automatic prefix caching (APC)</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Automatic prefix caching (APC) reuses KV-cache blocks for token prefixes already computed — system prompts, tool schemas, few-shot examples, shared document preambles — so a new request skips prefill for the matching prefix and only computes its unique suffix. In vLLM it is block-hash based: full blocks are hashed (chained with parent hash) and looked up before scheduling prefill.</p>
@@ -494,7 +497,33 @@ effective_prefill_cost = (prompt_tokens - cached_tokens) x cost_per_prefill_toke
 hit_rate = cached_tokens / total_prompt_tokens   (token-weighted, not request-weighted)</code></pre>
 <p>APC helps TTFT and prefill throughput; it does not speed decode except by freeing capacity. It also interacts with chunked prefill: fewer compute tokens means less decode interference.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Automatic prefix caching (APC)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Hash-chained full blocks; longest matching prefix reused,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">suffix computed</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Stable prompt content first, volatile last - layout determines</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">hit rate</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Token-weighted hit rate is the metric</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Salt/namespace per tenant where isolation or timing leakage</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">matters</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Automatic prefix caching (APC)                                     |
 +--------------------------------------------------------------------+
                                   |
@@ -519,7 +548,7 @@ hit_rate = cached_tokens / total_prompt_tokens   (token-weighted, not request-we
 +--------------------------------------------------------------------+
 | 4. Salt/namespace per tenant where isolation or timing leakage     |
 | matters                                                            |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an agent prompt is 3,200 tokens — 1,800 system+tools, 900 conversation history, 500 new user/tool content. With APC, system blocks hit almost always and history hits within a session, so computed prefill is ~500–700 tokens instead of 3,200: about 80% prefill saved. At a hypothetical prefill rate of 30k tokens/s per replica, TTFT compute falls from ~107 ms to ~20 ms, and the replica admits roughly 4–5x more requests before prefill saturates. If prompts instead put a timestamp or user name in the first 50 tokens, the chained hash diverges immediately and hit rate collapses to near zero — prompt layout is a caching decision: stable content first, volatile content last.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +574,18 @@ hit_rate = cached_tokens / total_prompt_tokens   (token-weighted, not request-we
 <p><strong>Q3. Privacy concerns?</strong> Model answer: exact-prefix reuse across tenants can leak existence via timing and may violate isolation policy; salt hashes per tenant or disable sharing for regulated workloads.</p>
 <p><strong>Q4. APC vs response caching?</strong> Model answer: APC reuses computation for shared prefixes and still generates fresh output; response caching returns a stored answer for identical requests, with staleness and correctness risks.</p>
 <p><strong>Q5. When does APC hurt?</strong> Model answer: unique long prompts with no reuse — hashing overhead and cache blocks displacing active KV; also churn-heavy workloads where evictions precede reuse.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Automatic prefix caching reuses KV blocks only when the entire preceding token sequence matches, because a token's keys and values depend on everything before it through attention. With block size \(B\), a shared prefix of length \(S\) yields at most \(\lfloor S/B\rfloor B\) reusable tokens; the partial final block is normally computed again. Parent-chained hashing encodes this dependency: each block's identity combines its own tokens with the hash of its parent block, plus extras such as adapter identity or a cache salt. Expected prefill work is therefore a probability-weighted quantity. If hit probability is \(h\), full prompt length is \(P\) and cached tokens are \(S_c\), expected computed tokens are approximately \(h(P-S_c)+(1-h)P\), before queueing and eviction effects.</p>
+<div class="math-display">\[S_c=\left\lfloor\frac{S}{B}\right\rfloor B,\qquad \mathbb{E}[\text{computed}]\approx P-hS_c,\qquad \text{prefill saved fraction}\approx\frac{hS_c}{P}\]</div>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Suppose a tool-using agent sends a 3,500-token prompt: 2,600 tokens of stable system and tool definitions followed by 900 tokens of user-specific content. With \(B=16\), cached reusable tokens are \(\lfloor2600/16\rfloor\cdot16=2{,}592\), so a hit computes only 908 tokens, saving about 74% of prefill. If the hit rate is 70% because replicas evict blocks or routing scatters sessions, expected computed tokens are \(3500-0.7\cdot2592\approx1{,}686\), still a 52% saving. Sensitivity to layout is brutal: inserting a timestamp at token 100 makes the shared prefix only about 96 reusable tokens, so expected saving collapses even though 2,500 later tokens are identical. Moving volatile fields after the stable block is worth more than any eviction-policy tuning in that case.</p>
+<p>Cache correctness and isolation are the sharp edges. The same text under a different model revision, tokenizer, LoRA adapter, multimodal embedding or sampling-independent numerical path may not produce reusable KV. A cache salt can separate tenants, but then cross-tenant sharing of a public system prompt is intentionally sacrificed. Timing side channels matter in multi-tenant settings: a fast first token can reveal that another user recently submitted the same prefix, which may leak information about private documents if prompts are guessable. Eviction can also thrash when the working set of prefixes slightly exceeds GPU cache; every request evicts the prefix the next request needs, paying lookup and allocation overhead for no reuse. Finally, hit rate measured in requests flatters short prompts, while hit tokens weighted by prefill cost reveal the economic truth.</p>
+<p>Optimise prompt structure before cache size. If token-weighted hit rate is under about 20% on agent traffic, then inspect where prompts first diverge and move timestamps, user names and request IDs after stable content. If a small set of prefixes accounts for most hits, then route by prefix hash or keep those blocks warm on designated replicas. If eviction churn rises while hit rate falls, then reduce admitted concurrency or enlarge KV space rather than letting decode pressure cannibalise the prefix cache. If tenants require isolation, then include a tenant salt and accept lower sharing explicitly in capacity plans. If time-to-first-token improves but total throughput does not, then check whether saved prefill merely exposed a decode or KV-capacity bottleneck downstream.</p>
+<p>Cache-aware routing multiplies the value of prefix reuse. If sessions are scattered randomly across replicas, each replica must hold its own copy of shared prefixes and the effective cache per user shrinks; routing by a hash of the stable prefix or session concentrates reuse and raises hit rate without extra memory. The risk is hot spots when one popular document or tenant dominates, so routing needs load-aware spillover. Report hit rate by replica as well as globally: a healthy global average can hide one replica thrashing while others sit warm and idle. Eviction policy, routing and prompt layout are one system, and tuning any piece in isolation misleads.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/">vLLM — automatic prefix caching design</a></li>
+<li><a href="https://arxiv.org/abs/2312.07104">SGLang / RadixAttention (arXiv:2312.07104)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Hash-chained full blocks; longest matching prefix reused, suffix computed.</li>
@@ -563,7 +604,7 @@ hit_rate = cached_tokens / total_prompt_tokens   (token-weighted, not request-we
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0386-chunked-prefill-and-ttft-itl-control.html'>&larr; Chunked prefill and TTFT/ITL control</a><a class='next' href='0388-kv-cache-tiering-offloading-and-connectors.html'>KV-cache tiering, offloading and connectors &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

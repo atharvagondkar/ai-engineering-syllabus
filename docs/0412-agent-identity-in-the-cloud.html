@@ -4,6 +4,9 @@
 <title>Agent identity in the cloud · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-identity-in-the-cloud">Agent identity in the cloud</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Agent identity in the cloud</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,722 words · ~9 min read</div><article><h1 id="agent-identity-in-the-cloud">Agent identity in the cloud</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Agent identity is verifiable identity for an AI agent as a principal: inbound authentication of users calling the agent, the agent's own credential for calling tools/models, delegated authority scoping what it may do on a user's behalf, and audit attribution tying actions to user, agent and tool. Platforms such as Amazon Bedrock AgentCore formalise agent identity alongside runtime, memory and tool gateway components.</p>
@@ -492,7 +495,30 @@ authorisation = backend_policy(claims, resource)   # model text is never a claim
 delegation_depth: user -&gt; agent -&gt; sub-agent/tool, scope only narrows at each hop</code></pre>
 <p>Inbound vs outbound credentials differ: inbound proves who may invoke the agent; outbound proves what the agent may do downstream. Credential vaulting: OAuth tokens/API keys for third-party tools stored in a managed vault, injected at tool-call time, never exposed to model context. Per-agent identity enables revocation (disable one misbehaving agent), rate/budget limits per agent, and reputation/policy by agent version. Multi-agent systems need mutual authentication and capability attenuation: a sub-agent receives a subset of the parent's scope, with provenance chain preserved.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Agent identity in the cloud</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Three identities: user, agent, tool/backend - bind per session,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">never merge</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Token exchange mints short-lived, audience- and scope-limited</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">credentials</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Backend authorises token claims</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Vault injects secrets at call time</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Agent identity in the cloud                                        |
 +--------------------------------------------------------------------+
                                   |
@@ -516,7 +542,7 @@ delegation_depth: user -&gt; agent -&gt; sub-agent/tool, scope only narrows at e
                                   v
 +--------------------------------------------------------------------+
 | 4. Vault injects secrets at call time                              |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: employee asks agent to summarise CRM account and file a support ticket. User OIDC token → app session. Agent runtime identity: cloud role allowed to invoke model and tool gateway only. CRM tool call: gateway exchanges for token scoped <code>crm:read:account/123</code>, tenant-bound, 5-minute expiry; CRM backend verifies signature, scope and tenant. Ticket tool: token scoped <code>itsm:create:ticket</code> with requester = employee; creation logged with user+agent+tool IDs. Prompt injection in CRM notes tries to make agent export all accounts: token scope permits only account 123 read, export action absent, policy denies. Revoking the agent's identity stops all its tool access without touching employee credentials.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +569,29 @@ delegation_depth: user -&gt; agent -&gt; sub-agent/tool, scope only narrows at e
 <p><strong>Q3. Why not forward user token?</strong> Model answer: grants user's full rights to a manipulable agent; delegated tokens narrow to task scope with agent attribution.</p>
 <p><strong>Q4. Secret handling for third-party tools?</strong> Model answer: vaulted credentials injected by gateway at call time; model sees tool results, never raw secrets.</p>
 <p><strong>Q5. Multi-agent delegation?</strong> Model answer: mutual auth, capability attenuation each hop, provenance chain in tokens and logs, independent authorisation at each agent/tool.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="derivation-attenuation-audience-and-the-exposure-integral">Derivation: attenuation, audience and the exposure integral</h3>
+<p>Delegated agent identity is sound when three properties hold simultaneously: scope attenuates monotonically down the delegation chain, each token is audience-bound to one tool or service, and lifetime is short. Exposure from a leaked token is the integral of what it can do over its remaining life — roughly action rate times lifetime times scope breadth — so the three properties multiply. Audience binding is the underrated term: a token valid at one tool cannot be replayed at another, converting a leak from a skeleton key into a single-door key. Token exchange formalises this: the agent presents its own credential plus user context and receives a narrower token whose claims name subject (user), actor (agent), scope and expiry, letting the backend authorise the pair rather than either alone.</p>
+<div class="math-display">\[\text{exposure} \approx \text{rate} \times \text{lifetime} \times |\text{scope}|, \qquad \text{scope}_{\text{child}} \subsetneq \text{scope}_{\text{parent}},\quad \text{aud} = \text{single tool}\]</div>
+<p>Attribution follows from the same claims: with user and agent both named, audit can answer who asked, which agent version acted, and under what scope — the three questions incident response and regulated-industry evidence both require. Remove any claim and one question becomes inference.</p>
+<h3 id="second-quantified-hypothetical">Second quantified hypothetical</h3>
+<p>Second quantified hypothetical (distinct from the worked example above): a procurement agent handles 2,000 tasks monthly, each legitimately reading one supplier record and optionally creating one purchase order under a threshold. Design A forwards the employee's token: scope is everything the employee can do, say 500 record types, lifetime 8 hours. Design B exchanges per task: scope 2 actions on named resources, lifetime 5 minutes. Relative exposure per leaked token falls by roughly \((500/2)\times(480/5)=24{,}000\)-fold in scope-lifetime product. Sensitivity: Design B costs an extra token-exchange round trip per tool call — at a hypothetical 30 ms and 6 calls per task, 180 ms added latency, negligible against multi-second model calls. The real cost is engineering: every tool must validate claims. If only the purchase-order tool validates and read tools accept anything, exposure concentrates in the unvalidated path and the arithmetic flatters the design; partial adoption must be measured tool by tool.</p>
+<h3 id="edge-cases-and-failure-signatures">Edge cases and failure signatures</h3>
+<p>User-ID headers or arguments supplied by the calling application or model and trusted without verification, letting any caller impersonate any user to the agent. Sub-agent delegation where the child inherits the parent's token wholesale because exchange infrastructure was only built for the first hop. Consent fatigue in OAuth flows for third-party tools, where users grant broad scopes once and the agent exercises them indefinitely; refresh tokens become standing credentials needing vaulting and rotation. Agent identity shared across environments, so a staging compromise yields production-valid credentials. Revocation that disables the agent but leaves already-minted tokens valid until expiry — acceptable only if lifetimes are minutes.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If a backend cannot verify signature, audience, scope and expiry itself, then it must not accept agent calls for sensitive actions; gateway checks alone are insufficient defence in depth.</li>
+<li>If token lifetime exceeds ~15 minutes for interactive tasks, then justify it against the exposure integral or shorten it.</li>
+<li>If scope cannot be narrowed per task (tool only supports broad API keys), then isolate that tool behind a gateway that enforces per-task limits server-side.</li>
+<li>If user identity reaches the agent through an unverified header or model argument, then treat all downstream authorisation as broken until fixed.</li>
+<li>If an agent version cannot be revoked independently of users and other agents, then it does not get production tool access.</li>
+</ul>
+<p>Operationally, identity telemetry should be a first-class dashboard: token-exchange failures, scope-denied tool calls, expired-token retries and per-agent action volumes. A sudden rise in scope denials often means either a misconfigured deployment or an agent being steered toward actions outside its mandate, and distinguishing those quickly is only possible when denials are logged with user, agent version and requested scope together.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/bedrock-agentcore/">Amazon Bedrock AgentCore</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8693">OAuth 2.0 Token Exchange (RFC 8693)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Three identities: user, agent, tool/backend — bind per session, never merge.</li>
@@ -562,7 +611,7 @@ delegation_depth: user -&gt; agent -&gt; sub-agent/tool, scope only narrows at e
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0411-cloud-iam-compared-aws-iam-vs-google-iam-vs-microsoft-entra-id.html'>&larr; Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID</a><a class='next' href='0413-cloud-networking-for-ai-vpc-vnet-subnets-nat-firewalls.html'>Cloud networking for AI: VPC/VNet, subnets, NAT, firewalls &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#derivation-attenuation-audience-and-the-exposure-integral'>Derivation: attenuation, audience and the exposure integral</a><a class='toc-3' href='#second-quantified-hypothetical'>Second quantified hypothetical</a><a class='toc-3' href='#edge-cases-and-failure-signatures'>Edge cases and failure signatures</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="cloud-iam-compared-aws-iam-vs-google-iam-vs-microsoft-entra-id">Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,731 words · ~9 min read</div><article><h1 id="cloud-iam-compared-aws-iam-vs-google-iam-vs-microsoft-entra-id">Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Cloud IAM compared: AWS IAM (users, roles, policies, permission boundaries), Google Cloud IAM (principals, roles bound at org/folder/project/resource level, service accounts) and Microsoft Entra ID with Azure RBAC (identities, role assignments at management-group/subscription/resource scope). All answer who can do what on which resource, but policy models and workload-identity mechanics differ in ways that matter for agent systems.</p>
@@ -492,7 +495,27 @@ least_privilege_agent = read specific bucket prefix + invoke specific model + wr
 credential_lifetime: minutes-to-hours temporary &gt; long-lived access keys (avoid)</code></pre>
 <p>For agents: per-agent/per-tenant roles where feasible, session policies narrowing further per task, short-lived tokens, no static keys in code or prompts. Permission boundaries/session policies prevent an agent-creation workflow from minting over-privileged roles (privilege escalation via iam:PassRole-class permissions is the classic trap).</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Temporary, scoped, platform-issued workload credentials</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Effective permission = grants ceilings denies</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Scope agents to exact bucket/model/table and tenant prefix</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Boundaries/org policies prevent privilege escalation by</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">delegation</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID    |
 +--------------------------------------------------------------------+
                                   |
@@ -515,7 +538,7 @@ credential_lifetime: minutes-to-hours temporary &gt; long-lived access keys (avo
 +--------------------------------------------------------------------+
 | 4. Boundaries/org policies prevent privilege escalation by         |
 | delegation                                                         |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical least-privilege agent: reads documents from one bucket prefix, calls one hosted model, writes results to one table. AWS: role with policy allowing <code>s3:GetObject</code> on <code>arn:...:bucket/tenant-a/*</code>, <code>bedrock:InvokeModel</code> on specific model ARN, <code>dynamodb:PutItem</code> on one table; permission boundary preventing broader grants; assumed via workload identity with 1-hour sessions. Google: service account with <code>storage.objectViewer</code> conditioned to prefix, Vertex AI user role scoped to project, BigQuery data editor on one dataset; no service-account key file, attached to workload. Azure: managed identity with Storage Blob Data Reader on one container, Cognitive Services OpenAI User on one resource, Cosmos DB data contributor on one container. Same intent, three policy languages; test with policy simulators and negative tests (attempt other tenant's prefix, expect deny).</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -530,7 +553,7 @@ credential_lifetime: minutes-to-hours temporary &gt; long-lived access keys (avo
 <h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
 <li>Long-lived access keys/service-account keys in code, images or agent context.</li>
-<li>Wildcard actions/resources (<code>s3:<em></code> on <code></em></code>) copied from tutorials into production roles.</li>
+<li>Wildcard actions/resources (<code>s3:*</code> on <code>*</code>) copied from tutorials into production roles.</li>
 <li>Primitive/broad roles (Google Editor, Azure Contributor at subscription, AWS AdministratorAccess) for workloads.</li>
 <li>Agent able to modify its own role or pass privileged roles to other services.</li>
 <li>Human and workload identities conflated: agent acts with a person's credentials, audit attribution lost.</li>
@@ -543,6 +566,29 @@ credential_lifetime: minutes-to-hours temporary &gt; long-lived access keys (avo
 <p><strong>Q3. Permission boundary purpose?</strong> Model answer: caps maximum permissions a role can ever get, enabling safe delegation of role creation without escalation.</p>
 <p><strong>Q4. Audit attribution for agents?</strong> Model answer: agent identity plus originating user/session claims in logs; never shared human credentials.</p>
 <p><strong>Q5. Biggest IAM anti-patterns?</strong> Model answer: static keys, wildcards, primitive roles, self-modifying agents, unreviewed standing access.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="derivation-policy-evaluation-as-set-algebra-and-where-the-three-clouds-diverge">Derivation: policy evaluation as set algebra, and where the three clouds diverge</h3>
+<p>AWS evaluation is an explicit-deny-wins intersection: an action is allowed only if some identity or resource policy allows it, no policy explicitly denies it, and permission boundaries, SCPs and session policies all permit it. Google IAM is primarily additive allow-bindings inherited down the hierarchy, with deny policies and org-policy constraints as the subtractive layer; the practical consequence is that a grant at folder level silently reaches every project beneath it, including projects created later. Azure RBAC is also additive role assignments at scopes, with Azure Policy and deny assignments as separate mechanisms, so removing access means finding every assignment path, not flipping one deny. Formally, in all three, effective permission is a union of grants minus denies, intersected with ceilings — but which term is easiest to audit differs, and auditability is the operational property that matters.</p>
+<div class="math-display">\[\text{allowed} \iff \left(\bigcup_i \text{grant}_i\right) \cap \left(\bigcap_j \text{ceiling}_j\right) \setminus \left(\bigcup_k \text{deny}_k\right) \ni \text{action}\]</div>
+<p>Privilege-escalation paths are graph reachability: permissions like passing a role, creating credentials, or modifying policies are edges from a low-privilege node to a higher one. The security question is never just what a role can do directly, but what it can reach in two or three hops — an agent role that can create a new role with a boundary it controls is effectively admin with extra steps.</p>
+<h3 id="second-quantified-hypothetical">Second quantified hypothetical</h3>
+<p>Second quantified hypothetical (distinct from the worked example above): an audit finds 300 workload roles; 12% have a wildcard resource on a data action, and 5% can pass or create roles. Assume, hypothetically, each over-privileged role independently has a 0.5% annual probability of being the entry point in an incident costing $400,000. Expected annual loss from the 36 wildcard roles is roughly $36 \times 0.005 \times $400{,}000 = $72{,}000$; from the 15 escalation-capable roles, if their incident cost is triple because reach is account-wide, about $90,000. Sensitivity: halving role count by consolidating duplicate roles barely changes risk if the survivors keep wildcards, whereas scoping resources on the same 36 roles cuts the first term toward zero. Remediation order follows expected-loss reduction per engineering hour: escalation edges first, wildcard data access second, cosmetic policy cleanup last.</p>
+<h3 id="edge-cases-and-failure-signatures">Edge cases and failure signatures</h3>
+<p>Condition keys that look restrictive but evaluate permissively when the key is absent from the request context. Resource policies granting cross-account access that identity-side reviews never see. Service-account impersonation chains in Google Cloud where each hop is legitimate and the composition is admin. Entra ID group memberships inherited through nested groups, so RBAC review shows a group name while membership quietly grew. Temporary credentials cached by agent frameworks beyond their intended session, surviving revocation of the underlying role assignment until expiry.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If a role can create/modify roles, pass roles, or mint credentials, then classify it as privileged regardless of its direct data permissions, and require boundaries it cannot edit.</li>
+<li>If a grant is made above project/subscription level, then enumerate current and future inheritors; prefer the lowest scope that works.</li>
+<li>If wildcard resources appear on data actions in production, then treat as a finding with an owner and date, not a style issue.</li>
+<li>If credential lifetime exceeds task duration materially, then shorten sessions before adding monitoring; expiry is the cheapest revocation.</li>
+<li>If negative tests (attempt other tenant, other bucket, denied action) are not in CI, then least-privilege claims are unverified assertions.</li>
+</ul>
+<p>Access reviews close the loop that policy authoring opens: periodically list who and what can reach production data, including group-derived and resource-policy paths, and require owners to re-justify or lose grants. Automated unused-permission analysis helps, because permissions never exercised in ninety days are usually safe to remove, whereas permissions exercised daily by an agent deserve scoping attention rather than removal.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html">AWS IAM — policy evaluation logic</a></li>
+<li><a href="https://cloud.google.com/iam/docs/overview">Google Cloud IAM — overview</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Temporary, scoped, platform-issued workload credentials; no static keys.</li>
@@ -562,7 +608,7 @@ credential_lifetime: minutes-to-hours temporary &gt; long-lived access keys (avo
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0410-landing-zones-aws-accounts-vs-google-projects-folders-vs-azure-subscriptions-man.html'>&larr; Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups</a><a class='next' href='0412-agent-identity-in-the-cloud.html'>Agent identity in the cloud &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#derivation-policy-evaluation-as-set-algebra-and-where-the-three-clouds-diverge'>Derivation: policy evaluation as set algebra, and where the three clouds diverge</a><a class='toc-3' href='#second-quantified-hypothetical'>Second quantified hypothetical</a><a class='toc-3' href='#edge-cases-and-failure-signatures'>Edge cases and failure signatures</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

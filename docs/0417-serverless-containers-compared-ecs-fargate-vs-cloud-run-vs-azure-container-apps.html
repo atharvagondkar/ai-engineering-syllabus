@@ -4,6 +4,9 @@
 <title>Serverless containers compared: ECS/Fargate vs Cloud Run vs Azure Container Apps · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="serverless-containers-compared-ecs-fargate-vs-cloud-run-vs-azure-container-apps">Serverless containers compared: ECS/Fargate vs Cloud Run vs Azure Container Apps</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Serverless containers compared: ECS/Fargate vs Cloud Run vs Azure Container Apps</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,680 words · ~8 min read</div><article><h1 id="serverless-containers-compared-ecs-fargate-vs-cloud-run-vs-azure-container-apps">Serverless containers compared: ECS/Fargate vs Cloud Run vs Azure Container Apps</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Serverless container platforms — AWS ECS on Fargate, Google Cloud Run, Azure Container Apps — run containers without managing nodes: you supply image, CPU/memory, concurrency and scaling rules; the platform provisions, scales (including to zero on some), load-balances and bills per use. For AI they host agent APIs, tool services and orchestration layers, and increasingly GPU-backed inference in limited forms.</p>
@@ -492,7 +495,27 @@ break_even vs always-on: utilisation_threshold = serverless_unit_cost / dedicate
 cold_start_penalty = P(cold) x cold_latency; minimise with min_instances for SLO routes</code></pre>
 <p>Long-running agent limits: request timeouts (platform caps, often 15–60 min class), streaming support (SSE/WebSocket), background work after response, and GPU availability (Cloud Run GPU, Container Apps GPU profiles, Fargate no GPU — ECS on EC2 for GPU). Check current limits; they evolve.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Serverless containers compared: ECS/Fargate vs Cloud Run vs Azure</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Container Apps</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">1. Containers without nodes; pay per instance-second/request</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Scale-to-zero wins spiky traffic</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Cold start + timeout + streaming limits are design constraints</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Concurrency setting drives cost and overload behaviour</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Serverless containers compared: ECS/Fargate vs Cloud Run vs Azure  |
 | Container Apps                                                     |
 +--------------------------------------------------------------------+
@@ -515,7 +538,7 @@ cold_start_penalty = P(cold) x cold_latency; minimise with min_instances for SLO
                                   v
 +--------------------------------------------------------------------+
 | 4. Concurrency setting drives cost and overload behaviour          |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: internal agent API, traffic 20 req/s peak, 0.5 req/s overnight, each request 4 s orchestration (mostly waiting on model/tool APIs). Always-on: 3 replicas x 2 vCPU 24x7. Serverless: concurrency 20/instance, scales to ~4 instances peak, zero overnight with min=1 for cold-start cover. Hypothetical saving 60–75% versus always-on, cold starts ~800 ms on scale-up absorbed by min instance and queueing. Same service at sustained 500 req/s around the clock: serverless per-second pricing likely exceeds reserved Kubernetes/VM capacity, and control needs (custom networking, sidecars) grow — migrate threshold crossed. Measure cost at your traffic shape, not list-price intuition.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +568,29 @@ cold_start_penalty = P(cold) x cold_latency; minimise with min_instances for SLO
 <p><strong>Q3. Long-running agent design?</strong> Model answer: async job + queue + status/streaming channel; HTTP request only submits and polls/subscribes.</p>
 <p><strong>Q4. Cost break-even?</strong> Model answer: model instance-seconds at traffic shape versus dedicated capacity; sustained high utilisation favours dedicated/reserved.</p>
 <p><strong>Q5. Platform differences that matter?</strong> Model answer: scale-to-zero, concurrency model, GPU availability, timeout/streaming limits, identity and VPC integration.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="derivation-break-even-utilisation-and-concurrency-economics">Derivation: break-even utilisation and concurrency economics</h3>
+<p>Serverless containers price instance-seconds; always-on capacity prices provisioned instance-hours regardless of use. Break-even utilisation \(u^*\) is where the two costs cross: if serverless unit cost per busy second is \(k\) times dedicated cost per provisioned second, serverless wins whenever average utilisation is below \(1/k\). With \(k\) often in the 1.5–3 range once requests and egress are included, the threshold sits around 33–67% sustained utilisation — spiky agent APIs live far below it, steady inference far above. Concurrency per instance shifts the curve: an instance handling \(c\) concurrent mostly-waiting requests (typical agent orchestration waiting on model APIs) divides its per-second cost across \(c\) requests, so high concurrency makes serverless dramatically cheaper for I/O-bound agents and irrelevant for CPU-bound ones, where concurrency just queues.</p>
+<div class="math-display">\[u^* = \frac{\text{dedicated cost per provisioned second}}{\text{serverless cost per busy second}}, \qquad \text{cost/request} \approx \frac{\text{instance-second price}\times\text{duration}}{\text{concurrency}}\]</div>
+<p>Cold-start expected penalty is \(P(\text{cold})\times\text{cold latency}\); minimum instances buy down \(P(\text{cold})\) at a flat hourly price, so the decision is comparing that price against SLO-violation cost on the affected route, not against zero.</p>
+<h3 id="second-quantified-hypothetical">Second quantified hypothetical</h3>
+<p>Second quantified hypothetical (distinct from the worked example above): a document-processing agent API averages 3 requests/second over 24 hours but peaks at 40/second for two hours; each request runs 6 seconds, mostly waiting on model calls, at concurrency 25 per instance. Average concurrent requests are \(3\times6=18\), under one instance at full concurrency; peak needs \(40\times6/25\approx10\) instances. Serverless bills roughly the integral of instances: assume an average of 1.2 instances over the day at a hypothetical $0.00005 per instance-second for the chosen size — about $5.18/day plus request fees. Always-on capacity sized for peak with redundancy (12 instances) at a hypothetical $0.09/instance-hour costs about $25.92/day. Sensitivity: if average load grows to a sustained 30 requests/second, concurrency demand is 180, needing about 8 instances continuously; serverless cost rises to roughly $34.56/day while dedicated capacity for 10 instances stays near $21.60/day — the crossover arrives through average load, not peak. Monitoring average utilisation against \(u^*\) monthly catches the migration point before finance does.</p>
+<h3 id="edge-cases-and-failure-signatures">Edge cases and failure signatures</h3>
+<p>Request timeouts shorter than agent task duration, forcing async job patterns that teams discover after building synchronous flows. Streaming responses buffered by platform or proxy layers, destroying token-streaming UX while health checks pass. Background work after the response is returned being frozen or killed, so audit writes and cache updates silently vanish. Egress and cross-region data charges dwarfing instance cost for document-heavy agents. Scale-to-zero interacting with connection pools and downstream rate limits: a burst of fresh instances each opening pools can stampede a database that steady replicas never threatened.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If sustained utilisation exceeds roughly 50–60% of provisioned-equivalent capacity, then price dedicated Kubernetes/VM capacity; serverless premium likely dominates.</li>
+<li>If requests are I/O-bound waiting on model/tool APIs, then set concurrency high and verify downstream limits; if CPU-bound, keep concurrency near vCPU count.</li>
+<li>If task duration approaches platform request timeouts, then design async job plus polling/webhook from the start, not as a retrofit.</li>
+<li>If cold starts affect a latency-SLO route, then set minimum instances for that route and treat the cost as SLO insurance with a named budget.</li>
+<li>If GPU inference is required, then verify per-platform GPU availability, quota and cold-start weight-loading in the target region before committing; CPU serverless success does not transfer.</li>
+</ul>
+<p>Observability must be designed for ephemeral instances: structured logs with request and trace IDs shipped off-instance immediately, metrics aggregated by service rather than instance, and cold-start counts tracked as their own signal. When an instance disappears after serving one slow request, the only evidence is what was emitted during its life, so local log files and instance-level dashboards are forensics dead ends.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://cloud.google.com/run/docs/overview/what-is-cloud-run">Google Cloud Run — what is Cloud Run</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html">AWS Fargate — Amazon ECS developer guide</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Containers without nodes; pay per instance-second/request.</li>
@@ -564,7 +610,7 @@ cold_start_penalty = P(cold) x cold_latency; minimise with min_instances for SLO
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0416-kubernetes-compared-eks-vs-gke-vs-aks.html'>&larr; Kubernetes compared: EKS vs GKE vs AKS</a><a class='next' href='0418-functions-compared-lambda-vs-cloud-functions-vs-azure-functions.html'>Functions compared: Lambda vs Cloud Functions vs Azure Functions &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#derivation-break-even-utilisation-and-concurrency-economics'>Derivation: break-even utilisation and concurrency economics</a><a class='toc-3' href='#second-quantified-hypothetical'>Second quantified hypothetical</a><a class='toc-3' href='#edge-cases-and-failure-signatures'>Edge cases and failure signatures</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

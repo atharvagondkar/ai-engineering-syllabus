@@ -4,6 +4,9 @@
 <title>Kubernetes compared: EKS vs GKE vs AKS · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="kubernetes-compared-eks-vs-gke-vs-aks">Kubernetes compared: EKS vs GKE vs AKS</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Kubernetes compared: EKS vs GKE vs AKS</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,737 words · ~9 min read</div><article><h1 id="kubernetes-compared-eks-vs-gke-vs-aks">Kubernetes compared: EKS vs GKE vs AKS</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Managed Kubernetes — Amazon EKS, Google GKE, Azure AKS — runs containerised AI services (agent APIs, inference servers, tool workers) with cloud-operated control planes, node pools including GPU nodes, autoscaling, ingress and workload identity integration. The choice is mostly ecosystem and operational defaults; the Kubernetes API is the portable layer.</p>
@@ -493,7 +496,27 @@ node_cost = GPU node hourly x hours; utilisation = busy GPU time / provisioned G
 upgrade_cadence: control plane + node pools, version skew policy, drain behaviour for GPU pods</code></pre>
 <p>AI specifics: GPU node scarcity and quota per region/zone, image size (CUDA stacks multi-GB) slowing scale-out, model-weight loading time before readiness, readiness probes that reflect model-loaded state, pod disruption budgets protecting inference capacity during upgrades.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Kubernetes compared: EKS vs GKE vs AKS</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Managed control plane; you still own nodes, GPU capacity,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">upgrades, cost</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Workload identity per pod; no static keys</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Scale inference on queue/TTFT, nodes on pending pods</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Readiness = model loaded and warm, not process started</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Kubernetes compared: EKS vs GKE vs AKS                             |
 +--------------------------------------------------------------------+
                                   |
@@ -516,7 +539,7 @@ upgrade_cadence: control plane + node pools, version skew policy, drain behaviou
                                   v
 +--------------------------------------------------------------------+
 | 4. Readiness = model loaded and warm, not process started          |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: containerised agent API + vLLM inference on EKS (mapping to GKE/AKS analogous). CPU node pool for API/tools, GPU pool (g5/p-class) tainted for inference, Karpenter provisions GPU nodes on pending pods, HPA scales API on request rate, inference replicas scale on queue-depth custom metric with min floor for cold-start cover. IRSA gives inference pods read-only model-bucket access; private subnets, internal ALB, WAF at edge. Rolling upgrade: new model image canary 10% traffic via ingress weights, readiness gate on model load + warmup, PDB ensures capacity. Failure drill: zone loss — GPU capacity in remaining zones and quota headroom decide whether SLO holds.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +567,29 @@ upgrade_cadence: control plane + node pools, version skew policy, drain behaviou
 <p><strong>Q3. Autoscaling inference?</strong> Model answer: queue depth/TTFT-driven replica scaling plus node provisioning; account cold start with warm floor and predictive capacity.</p>
 <p><strong>Q4. GPU sharing?</strong> Model answer: MIG slices for small models, time-slicing with caution, whole GPU for large/latency-critical; measure interference.</p>
 <p><strong>Q5. Upgrade strategy?</strong> Model answer: version-skew-aware control plane then node pools, PDBs, canary workloads, rollback via GitOps.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="derivation-bin-packing-gpus-and-the-utilisation-latency-trade">Derivation: bin-packing GPUs and the utilisation–latency trade</h3>
+<p>Inference replicas are bin-packing with indivisible GPUs: a model needing 40 GB on an 80 GB GPU wastes half the device unless MIG partitioning or multi-model packing reclaims it, and fragmentation across nodes strands capacity that aggregate dashboards call free. Utilisation and latency trade through queueing: as GPU utilisation \(\rho\) approaches 1, waiting time grows roughly as \(\rho/(1-\rho)\), so running at 90% utilisation implies about nine service-times of queueing delay versus one at 50%. Autoscaling on queue depth rather than CPU follows directly — the controlled variable should be waiting requests per replica, with replica count set so that \(\rho\) stays where the latency SLO survives bursts. Cold-start arithmetic bounds scale-out speed: node provisioning plus image pull (multi-GB CUDA images) plus weight loading can take minutes, during which existing replicas absorb the burst or shed it.</p>
+<div class="math-display">\[W_q \propto \frac{\rho}{1-\rho}\times \text{service time}, \qquad \text{replicas} \ge \frac{\text{peak concurrent requests}}{\text{concurrency per replica at target } \rho}\]</div>
+<p>Pod IP and node-count ceilings from the networking layer reappear here as scheduling constraints: a cluster can have GPU quota and still fail to scale because subnet IPs or node-pool maximums bind first.</p>
+<h3 id="second-quantified-hypothetical">Second quantified hypothetical</h3>
+<p>Second quantified hypothetical (distinct from the worked example above): a vLLM service handles 120 requests/second at peak, each replica sustaining 15 requests/second at target latency, so 8 replicas are needed at peak and 2 at overnight trough. GPU nodes cost a hypothetical $3.50/hour each with one replica per node. Running 8 replicas around the clock costs about $672/day; autoscaling between 2 and 8 with a daily shape averaging 4.5 replicas costs about $378/day, saving roughly 44%. Sensitivity: if scale-out takes 6 minutes (node plus image plus weights) and traffic ramps in 2 minutes, the queue during ramp reaches roughly \(4\ \text{minutes}\times\) excess demand; holding 2 extra warm replicas during ramp hours costs about $28/day and may be cheaper than breached SLOs. If the model fits a MIG half-slice, packing two replicas per GPU halves node cost but couples their latency under contention — the saving is real only if p99 latency still holds at combined peak, which must be load-tested, not assumed.</p>
+<h3 id="edge-cases-and-failure-signatures">Edge cases and failure signatures</h3>
+<p>GPU nodes in zones without capacity: the cluster autoscales CPU pools happily while inference pods stay pending, and alerts watch the wrong pool. Readiness probes passing on process start, routing traffic to replicas still loading weights and causing cascading timeouts that look like model slowness. Pod disruption budgets set to protect all replicas, blocking node upgrades indefinitely; or absent, letting upgrades evict every replica in a zone. Spot GPU reclamation during peak with no on-demand floor. Image-pull storms after a deploy, where every node pulls a 15 GB image simultaneously and registry bandwidth becomes the rollout bottleneck.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If p99 latency matters, then target GPU utilisation around 50–70% at peak, not 90%; queueing maths punishes the last increment of utilisation.</li>
+<li>If scale-out time exceeds traffic ramp time, then hold warm minimum replicas sized to the ramp, or pre-pull images and pre-load weights.</li>
+<li>If a model uses under ~60% of GPU memory, then evaluate MIG or packing with load tests at combined peak before banking the saving.</li>
+<li>If inference pods can be pending while dashboards look green, then alert on pending-pod age and GPU quota headroom per zone specifically.</li>
+<li>If upgrades cannot drain GPU nodes within the maintenance window, then fix disruption budgets and replica spread before the next Kubernetes version deadline forces it.</li>
+</ul>
+<p>Cluster upgrades deserve a rehearsed cadence rather than deadline panic: upgrade staging first, watch inference latency and error budgets through a full traffic cycle, then roll node pools zone by zone. GPU driver and device-plugin compatibility with the new Kubernetes version is the usual surprise, so validate a GPU pod scheduling and running a real inference smoke test on upgraded nodes before declaring the version safe.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html">Amazon EKS — what is EKS</a></li>
+<li><a href="https://cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview">Google Kubernetes Engine — overview</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Managed control plane; you still own nodes, GPU capacity, upgrades, cost.</li>
@@ -564,7 +610,7 @@ upgrade_cadence: control plane + node pools, version skew policy, drain behaviou
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0415-hybrid-connectivity-direct-connect-vs-cloud-interconnect-vs-expressroute-vpn.html'>&larr; Hybrid connectivity: Direct Connect vs Cloud Interconnect vs ExpressRoute (+ VPN)</a><a class='next' href='0417-serverless-containers-compared-ecs-fargate-vs-cloud-run-vs-azure-container-apps.html'>Serverless containers compared: ECS/Fargate vs Cloud Run vs Azure Container Apps &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#derivation-bin-packing-gpus-and-the-utilisation-latency-trade'>Derivation: bin-packing GPUs and the utilisation–latency trade</a><a class='toc-3' href='#second-quantified-hypothetical'>Second quantified hypothetical</a><a class='toc-3' href='#edge-cases-and-failure-signatures'>Edge cases and failure signatures</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

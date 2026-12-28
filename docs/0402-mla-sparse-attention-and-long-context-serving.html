@@ -4,6 +4,9 @@
 <title>MLA, sparse attention and long-context serving · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mla-sparse-attention-and-long-context-serving">MLA, sparse attention and long-context serving</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MLA, sparse attention and long-context serving</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,576 words · ~8 min read</div><article><h1 id="mla-sparse-attention-and-long-context-serving">MLA, sparse attention and long-context serving</h1>
 <blockquote>L17. Models, post-training &amp; AI security latest (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>MLA (multi-head latent attention), sparse/sliding-window attention and context parallelism are techniques for serving very long contexts without KV-cache memory and attention compute exploding. MLA compresses keys/values into a low-dimensional latent vector per token; sparse attention restricts which positions each token attends to; context parallelism shards the sequence across GPUs.</p>
@@ -494,7 +497,27 @@ attention FLOPs/token (decode) ~= 2 x context_len x hidden (order of magnitude)
 context parallelism: shard seq across P GPUs, ring-exchange KV blocks</code></pre>
 <p>Context parallelism (ring attention) splits sequence positions across GPUs; each computes attention for its query shard against KV blocks circulated around the ring, overlapping communication with compute. It serves contexts whose KV or prefill compute exceeds one GPU.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">MLA, sparse attention and long-context serving</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. KV/token formulas decide long-context feasibility</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. MLA compresses KV latently; GQA shares heads</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Sliding/sparse bounds cost, risks long-range recall - test</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">retrieval</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Context parallelism shards sequence</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | MLA, sparse attention and long-context serving                     |
 +--------------------------------------------------------------------+
                                   |
@@ -517,7 +540,7 @@ context parallelism: shard seq across P GPUs, ring-exchange KV blocks</code></pr
                                   v
 +--------------------------------------------------------------------+
 | 4. Context parallelism shards sequence                             |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical comparison at 128k context, 60 layers, hidden 5,120, FP8 KV. MHA with 40 heads x 128 dim: KV/token = <code>2x60x40x128 = 614,400</code> bytes ≈ 600 KB; one 128k sequence needs ~79 GB — a whole GPU for one user. GQA with 8 KV heads: ~120 KB/token, ~15.7 GB per sequence. MLA with latent+rope ~576 dims/layer: <code>60x576 = 34,560</code> bytes/token, ~4.4 GB per 128k sequence. These are illustrative magnitudes, but they explain why MLA/GQA models can offer long context at viable concurrency while MHA models cannot, and why context length pricing must reflect KV occupancy, not just tokens processed.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +567,25 @@ context parallelism: shard seq across P GPUs, ring-exchange KV blocks</code></pr
 <p><strong>Q3. Sparse attention risk?</strong> Model answer: relevant distant tokens excluded; validate with needle/retrieval and long-document QA evals, not just perplexity.</p>
 <p><strong>Q4. When context parallelism?</strong> Model answer: prefill/KV exceeds one GPU or TTFT at extreme context needs parallel prefill; pay ring communication complexity.</p>
 <p><strong>Q5. Why does decode slow as context grows?</strong> Model answer: each step reads entire KV cache; bandwidth-bound attention cost scales linearly with context per token.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Multi-head latent attention compresses the KV cache by caching a low-dimensional latent vector per token instead of separate keys and values for every head, then up-projecting during attention. The compression ratio against multi-head attention is set by comparing \(2 n_h d_h\) cached elements per layer with the latent dimension plus any decoupled rotary key component. Sparse attention attacks the other term: even with a small cache, attending over \(S\) cached positions costs compute and memory reads linear in \(S\) per generated token, so selecting a subset of blocks or tokens caps decode cost while risking missing the one distant token that matters.</p>
+<div class="math-display">\[M_{\mathrm{MHA/token}}=2L n_h d_h b,\qquad M_{\mathrm{MLA/token}}=L(d_c+d_r)b,\qquad \mathrm{ratio}=\frac{2 n_h d_h}{d_c+d_r}\]</div>
+<p>With \(n_h=64\) heads, \(d_h=128\), latent \(d_c=512\) and rotary part \(d_r=64\), the ratio is \(16384/576\approx28\)x per layer before dtype choices, which is why MLA models can sustain far more concurrent long-context sessions. The catch is compute: absorbing up-projections into query and output paths avoids materialising full keys and values, but naive implementations that decompress the cache each step give back the bandwidth saving. Sparse methods add an indexer or block-scoring pass whose own cost must stay well below the attention work it saves, and whose recall determines quality.</p>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Consider 61 layers, MLA cache of 576 BF16 elements per layer per token, giving about 70 KB per token. A 200k-token legal document session then occupies roughly 14 GB of KV cache; on a GPU with 50 GB free for cache after weights, only three such sessions fit concurrently, even though each individual request looks feasible. Sensitivity: quantising cache to FP8 halves occupancy to about 7 GB and doubles sessions to seven, if quality holds; if typical sessions are 40k tokens rather than 200k, occupancy falls to 2.8 GB and concurrency rises to about 17; adding sparse attention that reads only 8k selected positions per decode step cuts attention reads by roughly 25x at 200k length, but does nothing for cache capacity, so admission control still binds first.</p>
+<p>Edge cases follow from what compression and sparsity discard. Latent compression is learned, so distribution shift or aggressive cache quantisation can degrade exact retrieval before perplexity moves. Sparse selection can miss rare but decisive tokens, such as a single negation or a defined term, and needle tests with one planted fact may overstate robustness versus multi-hop reasoning over many scattered facts. Long-context serving also suffers prefill spikes: one 200k prompt can monopolise compute for many seconds unless chunked prefill interleaves decode, and prefix cache reuse for shared documents changes effective cost dramatically. Positional extrapolation beyond trained length, attention sink handling and sliding-window interactions each create failure modes that only appear at the lengths being marketed.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If KV cache per session at p95 context exceeds about a quarter of free HBM, then concurrency, pricing and admission must be designed around cache occupancy explicitly.</li>
+<li>If decode attention reads dominate step time at target length, then evaluate sparse attention by retrieval recall at that length, not by kernel speed alone.</li>
+<li>If cache quantisation saves memory but drops exact-retrieval accuracy beyond the agreed gate, then keep higher-precision cache and reduce advertised context or concurrency.</li>
+<li>If shared documents are common, then prefix caching and session affinity may beat architectural changes; measure hit rate first.</li>
+<li>If p99 prompt length is under 32k in production, then do not pay long-context complexity costs for a headline context window users do not exercise.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2405.04434">DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model</a></li>
+<li><a href="https://arxiv.org/abs/2502.11089">Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>KV/token formulas decide long-context feasibility; compute before promising.</li>
@@ -555,7 +597,7 @@ context parallelism: shard seq across P GPUs, ring-exchange KV blocks</code></pr
 </ul>
 <p>Capacity governance matters as much as kernels: per-tenant context quotas, maximum concurrent long-context sessions, and pricing that reflects KV occupancy-time prevent a handful of 200k-token sessions from evicting hundreds of ordinary chats. Expose context-length distribution and KV occupancy by tenant in dashboards; long-context features fail commercially when their true resource cost stays invisible until the fleet saturates.</p></article><nav class='pager'><a href='0401-moe-serving-and-routing.html'>&larr; MoE serving and routing</a><a class='next' href='0403-ssm-mamba-and-hybrid-architectures.html'>SSM/Mamba and hybrid architectures &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

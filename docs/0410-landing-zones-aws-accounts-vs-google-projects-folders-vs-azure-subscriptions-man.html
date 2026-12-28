@@ -4,6 +4,9 @@
 <title>Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="landing-zones-aws-accounts-vs-google-projects-folders-vs-azure-subscriptions-management-groups">Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,767 words · ~9 min read</div><article><h1 id="landing-zones-aws-accounts-vs-google-projects-folders-vs-azure-subscriptions-management-groups">Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A cloud landing zone is the pre-built foundation of accounts/projects/subscriptions, organisational hierarchy, identity, networking, policy guardrails and logging into which workloads deploy. AWS expresses it as Organizations with accounts and SCPs; Google Cloud as organisation/folders/projects with organisation policies; Azure as management groups/subscriptions with Azure Policy. For AI platforms it separates environments and blast radii before the first model is deployed.</p>
@@ -492,7 +495,36 @@
 design rule: prod data and prod inference isolated from dev credentials and dev networks
 quota_plan = GPU quota per account/project/region aligned to capacity forecast</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 740" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Landing zones: AWS accounts vs Google projects/folders vs Azure</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">subscriptions/management groups</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">1. Account/project/subscription is the blast-radius unit</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. AWS SCPs, Google org policies/VPC-SC, Azure Policy: inherited</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">guardrails</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Separate security/logging, network, platform, data,</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">environments, sandbox</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">4. GPU quota lives per account/project/region - plan it in the</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">landing zone</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Landing zones: AWS accounts vs Google projects/folders vs Azure    |
 | subscriptions/management groups                                    |
 +--------------------------------------------------------------------+
@@ -518,7 +550,7 @@ quota_plan = GPU quota per account/project/region aligned to capacity forecast</
 +--------------------------------------------------------------------+
 | 4. GPU quota lives per account/project/region - plan it in the     |
 | landing zone                                                       |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical AI platform on AWS, mapped to equivalents: management account (Organizations, billing), security/log-archive account (CloudTrail org trail, immutable storage), network account (Transit Gateway hub), platform-prod account (inference clusters, model registry), data-prod account (training/eval datasets, KMS keys), product accounts per team/environment, sandbox OU with SCPs denying production data access, budget alerts and auto-shutdown. Google mapping: org → folders (platform, products, sandbox) → projects per environment, org policies restricting regions/external IPs, VPC-SC perimeters around data projects. Azure mapping: management groups mirroring the same tree, subscriptions per environment, Azure Policy denying public endpoints on AI/data services. The tree shape transfers; policy languages and quota mechanics differ.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -546,6 +578,29 @@ quota_plan = GPU quota per account/project/region aligned to capacity forecast</
 <p><strong>Q3. Google/Azure equivalents?</strong> Model answer: folders/projects with org policies and VPC-SC; management groups/subscriptions with Azure Policy. Same tree, different policy mechanics.</p>
 <p><strong>Q4. Environment separation for AI?</strong> Model answer: dev/stage/prod accounts with separate data, credentials, quotas and networks; promotion via pipeline, not credential sharing.</p>
 <p><strong>Q5. Preventive vs detective guardrails?</strong> Model answer: preventive for irreversible/high-risk (public exposure, region, encryption), detective+auto-remediation for drift; measure policy violation rates.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="derivation-inheritance-ceilings-and-the-combinatorics-of-account-sprawl">Derivation: inheritance, ceilings and the combinatorics of account sprawl</h3>
+<p>Landing-zone policy is set intersection down a tree. An action is possible only if every ancestor's ceiling permits it and some identity policy grants it: effective permission equals grants intersected with each inherited ceiling, minus explicit denies. This gives preventive guardrails their power — one SCP or org policy at the root removes an action from thousands of accounts at once — and their danger, because a wrong ceiling also propagates everywhere instantly. Account count has its own trade-off curve: isolation benefit grows with separation, but each account adds fixed overhead (network attachments, logging pipelines, quota requests, patching baselines). Total overhead scales roughly linearly in accounts \(A\) while blast radius per workload falls roughly as \(1/A\) only if workloads are actually partitioned; empty structure buys cost without isolation.</p>
+<div class="math-display">\[\text{effective} = \text{grants}\ \cap\ \bigcap_{\text{ancestors}} \text{ceiling}_{\text{ancestor}}\ -\ \text{explicit denies}, \qquad \text{overhead}\approx A\cdot c_{\text{fixed}}\]</div>
+<p>Quota arithmetic belongs in the same derivation. GPU quota is granted per account/project and region, so splitting inference across \(A\) accounts fragments quota: each fragment must independently cover peak plus failover headroom, and unused quota in one account cannot rescue another during a zone event. Consolidation pools quota but enlarges blast radius — the landing zone is where that exchange rate is set deliberately instead of discovered during an outage.</p>
+<h3 id="second-quantified-hypothetical">Second quantified hypothetical</h3>
+<p>Second quantified hypothetical (distinct from the worked example above): a platform team chooses between 6 and 30 accounts for 12 product teams. Assume fixed overhead per account of 4 engineer-hours monthly (baseline patching, log pipeline checks, quota and budget reviews) at a hypothetical $80/hour: 6 accounts cost about $1,920 monthly in overhead, 30 cost $9,600. Against that, a compromised dev credential in the 6-account design reaches shared staging data for 4 teams, while per-team accounts confine it to one. Sensitivity: if automation cuts per-account overhead to 0.5 hours, the 30-account design costs only $1,200 monthly and isolation is nearly free — the right account count is mostly a function of platform automation maturity, not ideology. GPU quota cuts the other way: 30 accounts each needing 16 GPUs of headroom fragment 480 GPUs of quota requests, versus 96 pooled across 6, and quota approval latency becomes the binding constraint on launches.</p>
+<h3 id="edge-cases-and-failure-signatures">Edge cases and failure signatures</h3>
+<p>Sandbox accounts that quietly accumulate production data copies for debugging, voiding the isolation the tree diagram claims. SCP/org-policy changes tested in one OU and rolled to root, breaking a service that depended on the denied action in a single region. Log-archive accounts writable by workload admins, so the evidence boundary fails exactly when needed. Network hub as single point of congestion or failure for every spoke, including inference traffic that never needed to hairpin. Account vending that takes weeks, teaching teams to share accounts and defeating the design socially rather than technically.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If account vending is not automated to under a day, then fix vending before mandating per-team accounts; slow vending manufactures shared accounts.</li>
+<li>If a workload handles regulated or production data, then it gets its own account/project boundary — shared-account exceptions require written expiry dates.</li>
+<li>If GPU demand is spiky and quota-constrained, then pool inference into fewer platform accounts and isolate by namespace/IAM inside them.</li>
+<li>If a ceiling policy is new, then deploy it in audit/detective mode or a canary OU first; root-level preventive policies are production changes.</li>
+<li>If log-archive or security accounts are reachable by workload admin roles, then treat audit guarantees as absent until that path is closed.</li>
+</ul>
+<p>Migration into a landing zone should be treated as re-platforming, not renaming: workloads move account by account with network, identity and logging re-pointed, and the old account is emptied and closed rather than left as a shadow estate. Budget the migration explicitly, sequence low-risk workloads first to prove the vending and guardrail machinery, and let the hardest regulated workload move only after detective controls have run clean for a full cycle.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html">AWS Organizations — introduction</a></li>
+<li><a href="https://cloud.google.com/resource-manager/docs/creating-managing-organization">Google Cloud — resource hierarchy and organisation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Account/project/subscription is the blast-radius unit; design hierarchy first.</li>
@@ -565,7 +620,7 @@ quota_plan = GPU quota per account/project/region aligned to capacity forecast</
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0409-guardrail-systems-and-audit-for-regulated-ai.html'>&larr; Guardrail systems and audit for regulated AI</a><a class='next' href='0411-cloud-iam-compared-aws-iam-vs-google-iam-vs-microsoft-entra-id.html'>Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#derivation-inheritance-ceilings-and-the-combinatorics-of-account-sprawl'>Derivation: inheritance, ceilings and the combinatorics of account sprawl</a><a class='toc-3' href='#second-quantified-hypothetical'>Second quantified hypothetical</a><a class='toc-3' href='#edge-cases-and-failure-signatures'>Edge cases and failure signatures</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

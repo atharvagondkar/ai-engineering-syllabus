@@ -4,6 +4,9 @@
 <title>Parallelism: tensor, pipeline, expert, data, context · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="parallelism-tensor-pipeline-expert-data-context">Parallelism: tensor, pipeline, expert, data, context</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Parallelism: tensor, pipeline, expert, data, context</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,692 words · ~8 min read</div><article><h1 id="parallelism-tensor-pipeline-expert-data-context">Parallelism: tensor, pipeline, expert, data, context</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Model parallelism splits a model across GPUs: tensor parallelism (TP) shards individual layers/matrices, pipeline parallelism (PP) assigns layer ranges to stages, expert parallelism (EP) places MoE experts on different devices, data parallelism (DP) replicates the model for independent requests, and context parallelism (CP) shards sequence length. Serving design picks the combination that fits memory while minimising communication on the available interconnect.</p>
@@ -492,7 +495,27 @@ TP_comm_per_token ~= layers x 2 all-reduces x hidden_size x dtype_bytes (order o
 latency_step = compute_time + comm_time;  comm_time = bytes / link_bandwidth + hops x latency</code></pre>
 <p>Rules of thumb: fit on one GPU if possible (DP across replicas); TP within a node over NVLink for large dense models; PP across nodes when TP group exceeds node size; EP for MoE with expert placement and load balancing; CP only when context length itself breaks memory/latency.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Parallelism: tensor, pipeline, expert, data, context</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. DP first if it fits; TP within NVLink node</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. TP tax: all-reduce per layer on decode critical path</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Memory/GPU = sharded weights+KV plus replicated parts - count</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">both</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Communication bytes/token scale with layers x hidden size</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Parallelism: tensor, pipeline, expert, data, context               |
 +--------------------------------------------------------------------+
                                   |
@@ -515,7 +538,7 @@ latency_step = compute_time + comm_time;  comm_time = bytes / link_bandwidth + h
                                   v
 +--------------------------------------------------------------------+
 | 4. Communication bytes/token scale with layers x hidden size       |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: 70B model, FP8 weights 70 GB, KV and overhead need 40 GB at target concurrency. One 80 GB GPU cannot hold it. TP=2 over NVLink: ~35 GB weights per GPU, KV sharded by heads, all-reduce traffic per token roughly <code>80 layers x 2 x 8192 hidden x 1 byte ≈ 1.3 MB/token</code> before reduction efficiencies — trivial bandwidth at 50 tokens/s per sequence but multiplied by batch. TP=8 across nodes over 25 GB/s Ethernet would make all-reduce latency dominate decode steps. Alternative: quantise to INT4 (~35 GB) and run DP replicas on single GPUs if quality passes — often the best serving answer is avoiding parallelism entirely.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -541,6 +564,25 @@ latency_step = compute_time + comm_time;  comm_time = bytes / link_bandwidth + h
 <p><strong>Q3. MoE parallelism plan?</strong> Model answer: EP for experts with all-to-all over fast fabric, TP/DP for attention parts, expert replication for hot experts, capacity/load monitoring per expert.</p>
 <p><strong>Q4. When PP over TP?</strong> Model answer: crossing node boundaries or very large models where TP group would span slow links; PP communicates far less per token.</p>
 <p><strong>Q5. How does quantisation change the plan?</strong> Model answer: smaller weights may eliminate sharding entirely, enabling DP replicas — usually better latency, fault isolation and scaling than a sharded giant.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Tensor parallelism pays for sharding with a collective whose cost is set by message size, not by how much arithmetic each rank saved. For a decode step with batch \(B\), hidden width \(h\), \(L\) layers and \(b\) bytes per element, a Megatron-style block normally needs two all-reduces, after attention output projection and after the MLP down-projection. A ring all-reduce over \(N\) ranks moves approximately \(2(N-1)/N\) times the tensor size per rank, so the per-rank traffic is not divided by \(N\) even though the weights are. That asymmetry is the whole design problem: weight memory falls as \(1/N\), activation communication stays roughly constant, and collective latency grows with rank count and topology.</p>
+<div class="math-display">\[V_{\mathrm{rank}}\approx 2\ \mathrm{collectives}\times L\times \frac{2(N-1)}{N}\times B h b,\qquad t_{\mathrm{comm}}\approx \frac{V_{\mathrm{rank}}}{W_{\mathrm{eff}}}+2L\alpha(N)\]</div>
+<p>Here \(W_{\mathrm{eff}}\) is achieved collective bandwidth and \(\alpha(N)\) is per-collective latency, including synchronisation waiting for the slowest rank. Pipeline parallelism instead moves one activation tensor per micro-batch boundary, \(B_{\mathrm{micro}}hb\) bytes, but serialises stages; expert parallelism moves dispatched tokens in all-to-all; context parallelism exchanges key/value blocks or partial attention outputs whose size grows with the local sequence shard. Data parallelism moves nothing during a request, which is why it wins whenever a replica fits and its single-replica latency already meets the service objective.</p>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Consider a 32-layer model with \(h=4096\), BF16 activations, decode batch \(B=64\), and TP\(=8\). One all-reduce tensor is \(64\times4096\times2=512\) KiB; ring traffic per rank is about \(2\times7/8\times512\approx896\) KiB, and 64 collectives per token step give roughly 56 MiB per rank per step. At an achieved 200 GB/s that is about 0.28 ms of bandwidth time, but if each collective adds 8 microseconds of latency and straggler wait, latency alone contributes \(64\times8=512\) microseconds, exceeding the bandwidth term. Sensitivity is therefore inverted versus intuition: doubling batch doubles bytes yet leaves latency fixed, so large-batch prefill tolerates TP far better than small-batch decode; doubling layers doubles both terms; moving the same TP group from NVLink to a 25 GB/s fabric multiplies only the bandwidth term by eight, turning 0.28 ms into about 2.2 ms before latency.</p>
+<p>Edge cases follow from indivisibility and imbalance. KV heads may not divide by TP degree, forcing replication or uneven shards; vocabulary parallelism creates an all-gather at sampling; pipeline stages with embedding or LM-head layers are heavier than middle stages, so equal layer counts are not equal time. A single slow rank, thermal throttle, or noisy neighbour delays every collective, making tail latency a property of the maximum rank rather than the mean. Context parallelism can also be defeated by attention sinks and by prefill kernels that need global softmax statistics, while expert parallelism fails when routing concentrates tokens on few devices. Finally, shrinking per-GPU weights can increase total KV capacity yet lower goodput if collectives consume the decode step.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If weights plus target KV fit with at least 15% memory headroom on one GPU, then prefer DP replicas and spend effort on routing, not TP.</li>
+<li>If TP is required, then keep the group inside one NVLink domain; if estimated \(t_{\mathrm{comm}}\) exceeds 20% of the decode step, reduce TP, quantise, or enlarge batch before crossing nodes.</li>
+<li>If the model spans nodes, then prefer PP across nodes and TP within nodes, provided micro-batch count keeps the pipeline bubble below about 10%.</li>
+<li>If MoE routing skew makes the hottest expert device exceed 1.3 times mean expert load, then fix placement or replication before adding EP ranks.</li>
+<li>If context length, not weights, exhausts memory, then evaluate CP or KV compression; if prompt length is under roughly 32k and KV fits, CP complexity is rarely repaid.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1909.08053">Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism</a></li>
+<li><a href="https://arxiv.org/abs/2310.01889">Ring Attention with Blockwise Transformers for Near-Infinite Context</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>DP first if it fits; TP within NVLink node; PP across nodes; EP for MoE; CP for extreme context.</li>
@@ -558,7 +600,7 @@ latency_step = compute_time + comm_time;  comm_time = bytes / link_bandwidth + h
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0391-quantisation-latest-fp8-nvfp4-mxfp4-awq-gptq-gguf.html'>&larr; Quantisation latest: FP8, NVFP4/MXFP4, AWQ, GPTQ, GGUF</a><a class='next' href='0393-cuda-graphs-torch-compile-and-kernel-optimisation-awareness.html'>CUDA graphs, torch.compile and kernel optimisation awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

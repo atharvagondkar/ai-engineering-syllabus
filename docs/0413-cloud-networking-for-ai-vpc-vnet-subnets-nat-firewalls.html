@@ -4,6 +4,9 @@
 <title>Cloud networking for AI: VPC/VNet, subnets, NAT, firewalls · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="cloud-networking-for-ai-vpc-vnet-subnets-nat-firewalls">Cloud networking for AI: VPC/VNet, subnets, NAT, firewalls</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Cloud networking for AI: VPC/VNet, subnets, NAT, firewalls</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,663 words · ~8 min read</div><article><h1 id="cloud-networking-for-ai-vpc-vnet-subnets-nat-firewalls">Cloud networking for AI: VPC/VNet, subnets, NAT, firewalls</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Cloud networking for AI designs VPC/VNet topology — subnets, route tables, NAT, firewalls/security groups, DNS, load balancers and API gateways — so model, data and tool tiers are private by default, egress is controlled, and only intended entry points are public. AWS VPC, Google VPC and Azure VNet implement the same ideas with different scoping (regional vs global VPC, subnet models, firewall constructs).</p>
@@ -492,7 +495,24 @@ design goal: data tier reachable only from app tier; internet egress only allow-
 CIDR plan: size subnets for node/pod IP demand (K8s IP exhaustion is a classic outage)</code></pre>
 <p>GPU inference specifics: high-bandwidth intra-cluster networking for tensor/expert parallelism (placement groups, RDMA fabrics) separate from service networking; model-weight downloads and dataset ingestion need planned egress/ingress bandwidth without exposing data tier.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Cloud networking for AI: VPC/VNet, subnets, NAT, firewalls</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Public only at edge; app/data tiers private across AZs</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Default-deny filtering; tier-to-tier allows explicit</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Egress allow-list by FQDN for agent/tool traffic</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Private endpoints + private DNS for data/model services</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Cloud networking for AI: VPC/VNet, subnets, NAT, firewalls         |
 +--------------------------------------------------------------------+
                                   |
@@ -514,7 +534,7 @@ CIDR plan: size subnets for node/pod IP demand (K8s IP exhaustion is a classic o
                                   v
 +--------------------------------------------------------------------+
 | 4. Private endpoints + private DNS for data/model services         |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical private RAG service: public ALB+WAF → API gateway (auth, quotas) → agent service in private app subnets (3 AZs) → vector DB and document bucket via private endpoints in data subnets; model API reached via private endpoint; tool egress through NAT + FQDN allow-list proxy (CRM, ticketing domains only); no inbound internet to app/data tiers; DNS private zones for internal services; flow logs to security account. Compromised agent pod can reach vector DB (needed) but cannot exfiltrate to attacker URL (egress proxy denies), cannot reach other tenants' data services (security groups + IAM), and cannot be reached directly from internet. Each control is testable with reachability analyser / firewall rule tests in CI.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -542,6 +562,29 @@ CIDR plan: size subnets for node/pod IP demand (K8s IP exhaustion is a classic o
 <p><strong>Q3. Security groups vs NACLs/firewall rules?</strong> Model answer: stateful instance-level groups for tier-to-tier allows; stateless NACLs/firewall policies for subnet/network guardrails; default deny both.</p>
 <p><strong>Q4. Kubernetes IP planning?</strong> Model answer: size subnets for nodes+pods at peak scale plus growth; consider overlay/CNI choices and secondary ranges before launch.</p>
 <p><strong>Q5. Prove segmentation?</strong> Model answer: reachability analysis, automated rule tests in CI, flow-log review, penetration test from compromised-pod assumption.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="derivation-cidr-sizing-and-nat-port-exhaustion">Derivation: CIDR sizing and NAT port exhaustion</h3>
+<p>A subnet with prefix length \(p\) holds \(2^{32-p}\) IPv4 addresses, minus cloud-reserved addresses (five per AWS subnet). Kubernetes multiplies demand: nodes times pods per node, because each pod typically consumes a VPC IP. A /24 offers 251 usable addresses; 20 nodes running 30 pods each need 600, so the subnet exhausts during scale-out, not at steady state — sizing must use peak pod count plus surge during rolling deploys, when old and new pods coexist. NAT gateways have the analogous finite resource: about 65,536 ports per destination tuple per public IP. An agent fleet opening many short connections to one model API endpoint through one NAT gateway consumes a port per concurrent connection, held through TIME_WAIT, so exhaustion appears as intermittent connection failures to that single destination while everything else works.</p>
+<div class="math-display">\[\text{usable IPs} = 2^{32-p} - \text{reserved}, \qquad \text{demand} = \text{nodes}_{\text{peak}} \times \text{pods/node} \times (1+\text{surge})\]</div>
+<div class="math-display">\[\text{NAT capacity per destination} \approx 65{,}536\ \text{ports} \times \text{public IPs}, \quad \text{consumption} = \text{conn/s} \times \text{hold seconds}\]</div>
+<h3 id="second-quantified-hypothetical">Second quantified hypothetical</h3>
+<p>Second quantified hypothetical (distinct from the worked example above): an agent platform runs 60 pods, each opening connections to a single external tool API at 20 connections per second with 60-second port hold including TIME_WAIT. Consumption is \(60\times20\times60=72{,}000\) ports against one NAT gateway's roughly 65,536 per destination — exhaustion, despite modest bandwidth. Sensitivity: connection reuse (keep-alive pooling) cutting new connections to 2 per second per pod drops consumption to 7,200 ports, a tenfold margin with no infrastructure change. Adding a second NAT public IP only doubles capacity to about 131,000 and leaves the design fragile to traffic doubling. The durable fix order is pooling first, private endpoints to remove NAT from the path second, more NAT IPs last. The same fleet in a /23 (507 usable IPs) with 60 nodes at 30 pods would need 1,800 pod IPs, so subnet sizing fails before NAT does — both calculations belong in the same design review.</p>
+<h3 id="edge-cases-and-failure-signatures">Edge cases and failure signatures</h3>
+<p>Security-group rules referencing other security groups break silently across VPC peering or account boundaries where references are unsupported. Egress allow-listing by IP instead of FQDN fails when SaaS endpoints rotate addresses, pressuring teams to open 0.0.0.0/0. DNS resolution returning public addresses for services that have private endpoints, because private zones were linked to some VPCs but not the new one. Flow logs enabled after an incident rather than before, leaving the exfiltration question unanswerable. IPv6 dual-stack paths bypassing IPv4-only firewall assumptions.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If peak pod IP demand exceeds ~60% of usable subnet addresses, then enlarge or add subnets before launch; IP exhaustion cannot be fixed quickly mid-incident.</li>
+<li>If NAT port consumption to any single destination exceeds ~50% of capacity at peak, then implement connection pooling and add NAT IPs or private endpoints.</li>
+<li>If egress rules name IP addresses for SaaS tools, then replace with FQDN-aware firewall/proxy rules or expect breakage-driven over-opening.</li>
+<li>If a tier has no business receiving internet traffic, then it gets no public IPs and no inbound route — verify with reachability tests in CI, not diagrams.</li>
+<li>If flow logs are not shipping to the security account, then network forensics capability is assumed absent in incident planning.</li>
+</ul>
+<p>Address planning should reserve contiguous blocks per environment and region with room to double, because renumbering a live VPC is effectively a rebuild. Document which blocks are allocated, which are reserved for peering or hybrid routes, and which must never overlap on-premises ranges; overlapping CIDRs discovered during a Direct Connect or peering project are a classic schedule-killer that a one-page IPAM register prevents entirely.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html">AWS VPC — NAT gateways</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview">Azure Virtual Network — overview</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Public only at edge; app/data tiers private across AZs.</li>
@@ -560,7 +603,7 @@ CIDR plan: size subnets for node/pod IP demand (K8s IP exhaustion is a classic o
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0412-agent-identity-in-the-cloud.html'>&larr; Agent identity in the cloud</a><a class='next' href='0414-private-connectivity-privatelink-vs-private-service-connect-vs-azure-private-lin.html'>Private connectivity: PrivateLink vs Private Service Connect vs Azure Private Link &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#derivation-cidr-sizing-and-nat-port-exhaustion'>Derivation: CIDR sizing and NAT port exhaustion</a><a class='toc-3' href='#second-quantified-hypothetical'>Second quantified hypothetical</a><a class='toc-3' href='#edge-cases-and-failure-signatures'>Edge cases and failure signatures</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Continuous batching in depth · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="continuous-batching-in-depth">Continuous batching in depth</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Continuous batching in depth</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,712 words · ~9 min read</div><article><h1 id="continuous-batching-in-depth">Continuous batching in depth</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Continuous batching (iteration-level scheduling) admits and retires requests at every decode step rather than waiting for a whole batch to finish. At each iteration the engine forms a batch from currently active sequences, generates one token for each, drops finished sequences, and backfills slots with waiting requests whose prefill can be scheduled.</p>
@@ -494,7 +497,27 @@ latency_ITL         ~= step_time + scheduling/queue delay</code></pre>
 <p>With outputs uniform between 50 and 1,000 tokens, static batching wastes most slots most of the time; continuous batching keeps batch size near the cap whenever a queue exists. The trade-off is tail latency: a very large batch raises per-step time, so each user's inter-token latency grows even as aggregate throughput climbs. Admission control, priority classes and preemption policy decide whose latency is protected.</p>
 <p>Preemption handles KV exhaustion: pause a sequence, free its blocks, recompute its KV when rescheduled (or swap blocks to CPU memory). Recompute costs a fresh prefill of its context; swapping costs PCIe/NVLink bandwidth both ways. For short contexts recompute is usually cheaper; for very long contexts swapping can win if bandwidth is free.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Continuous batching in depth</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Admit/retire per decode step</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Decode is bandwidth-bound: batching amortises weight reads</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Cap batch by ITL SLO and KV capacity, not by maximum the engine</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">allows</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Pair with chunked prefill so admissions do not stall decodes</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Continuous batching in depth                                       |
 +--------------------------------------------------------------------+
                                   |
@@ -517,7 +540,7 @@ latency_ITL         ~= step_time + scheduling/queue delay</code></pre>
                                   v
 +--------------------------------------------------------------------+
 | 4. Pair with chunked prefill so admissions do not stall decodes    |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: batch cap 64, outputs averaging 200 tokens, step time 25 ms at full batch. Static batches of 64 with max length ~900 tokens take about <code>900 x 25 ms = 22.5 s</code> while producing <code>64 x 200 = 12,800</code> tokens: ~570 tokens/s, and short requests wait for the longest. Continuous batching holding ~64 active sequences produces <code>64 / 0.025 = 2,560</code> tokens/s — roughly 4.5x — and a 50-token request finishes in about <code>50 x 25 ms = 1.25 s</code> plus queueing. Numbers are illustrative; step time grows with batch and context, but the direction and rough magnitude are typical for varied-length traffic.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -542,6 +565,18 @@ latency_ITL         ~= step_time + scheduling/queue delay</code></pre>
 <p><strong>Q3. Recompute or swap on preemption?</strong> Model answer: compare context length: recompute cost scales with prefill FLOPs, swap with KV bytes over bus bandwidth. Short context → recompute; long context and idle bus → swap.</p>
 <p><strong>Q4. How do you protect interactive latency in a shared pool?</strong> Model answer: priority scheduling, reserved sequence/token budget, separate replicas for bulk work, and admission limits per tenant.</p>
 <p><strong>Q5. What metrics prove it works?</strong> Model answer: batch-size distribution, tokens/s, TTFT/ITL percentiles, queue time, preemption count, and SLO goodput before/after at equal traffic mix.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Continuous batching reschedules at iteration granularity: finished sequences leave after a decode step and waiting requests join without waiting for the slowest member of a fixed batch. The throughput identity is simple but often misread. With \(B\) active sequences and step time \(t(B)\), output throughput is \(B/t(B)\) tokens per second, while each individual user experiences inter-token latency near \(t(B)\). Batching helps because decode is frequently memory-bandwidth bound: model weights are read once per step and amortised across \(B\) tokens, whereas each sequence still reads its own growing KV cache. As \(B\) or context length rises, KV traffic and attention work eventually dominate, step time grows faster, and marginal throughput per unit of added latency collapses.</p>
+<div class="math-display">\[\text{throughput}(B)=\frac{B}{t(B)},\qquad \text{ITL}\approx t(B),\qquad \text{weight bytes per output token}\approx\frac{W}{B}\]</div>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Suppose measured step times on one replica are 18 ms at \(B=16\), 22 ms at \(B=32\), 31 ms at \(B=64\) and 48 ms at \(B=128\). Throughput is then about 889, 1,455, 2,065 and 2,667 tokens/s respectively. Moving from 32 to 64 gains 42% throughput but worsens inter-token latency from 22 to 31 ms; moving from 64 to 128 gains only 29% while latency rises another 55%. If the product SLO is 40 ms inter-token latency, \(B=128\) is not a valid operating point despite its higher token rate. Sensitivity to context is decisive: at 1k context the KV read per step may be modest, but at 32k context each sequence's attention traffic can make \(t(B)\) grow almost linearly, so the same batch cap that was efficient for chat becomes a latency trap for document workloads.</p>
+<p>The failure mode is admission without regard to residence time. A long-output request occupies a slot and KV blocks for hundreds of steps; many such requests can crowd out short interactive traffic even though no static-batch straggler exists. Prefill of newly admitted requests interferes with decode unless chunked or budgeted, creating periodic latency spikes that average throughput hides. Fairness also matters: first-come scheduling can let a tenant flooding long prompts monopolise the replica, while shortest-job policies need output-length predictions that users can game. Preemption under KV pressure converts apparent concurrency into repeated work. Finally, batching cannot fix a single-user latency problem when arrival rate is low; an empty replica still pays full weight-read time for one token.</p>
+<p>Set batch limits from the knee of the measured curve. If doubling \(B\) raises throughput by less than about 15% while inter-token latency rises by more than 25%, then stay at the lower cap for latency-sensitive traffic. If p99 inter-token latency is below half the SLO and queues are growing, then raise concurrency or token budget until one constraint binds. If average context length doubles, then re-measure \(t(B)\) before assuming the old cap still fits. If long-output jobs exceed roughly a third of occupied slot-time, then consider separate pools or weighted fair scheduling. If preemption or KV utilisation above about 95% appears, then reduce admission even if GPU compute utilisation looks low, because memory is the real batch limit.</p>
+<p>Arrival pattern matters as much as batch cap. Under steady load, continuous batching keeps slots full and smooths output; under bursty load, the queue alternates between empty and saturated, and tail latency is set by burst absorption rather than average throughput. Autoscaling that reacts after a minute cannot rescue a thirty-second burst, so admission control, request deadlines and graceful degradation decide user experience. Report goodput — requests meeting latency SLOs per GPU-hour — alongside raw tokens/s, because a configuration can raise token throughput by admitting more long jobs while reducing the number of users actually served within target. That distinction is the difference between a benchmark and a service.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.usenix.org/conference/osdi22/presentation/yu">Orca: iteration-level scheduling (OSDI 2022)</a></li>
+<li><a href="https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/">vLLM V1 user guide</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Admit/retire per decode step; never wait for the longest sequence.</li>
@@ -559,7 +594,7 @@ latency_ITL         ~= step_time + scheduling/queue delay</code></pre>
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0384-vllm-v1-engine-and-scheduler.html'>&larr; vLLM V1 engine and scheduler</a><a class='next' href='0386-chunked-prefill-and-ttft-itl-control.html'>Chunked prefill and TTFT/ITL control &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

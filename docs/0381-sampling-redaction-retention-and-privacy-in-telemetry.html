@@ -4,6 +4,9 @@
 <title>Sampling, redaction, retention and privacy in telemetry · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="sampling-redaction-retention-and-privacy-in-telemetry">Sampling, redaction, retention and privacy in telemetry</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Sampling, redaction, retention and privacy in telemetry</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,938 words · ~10 min read</div><article><h1 id="sampling-redaction-retention-and-privacy-in-telemetry">Sampling, redaction, retention and privacy in telemetry</h1>
 <blockquote>L15. Telemetry &amp; observability deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Telemetry privacy controls decide which traces, prompts, completions, tool arguments and metadata are captured, how personal or secret values are removed, how long each class is retained, and who may read it. In an LLM system the sensitive payload is usually not the span name; it is <code>gen_ai.input.messages</code>, retrieved documents, tool results, embeddings of private text, and free-form error messages. Sampling reduces volume, redaction reduces content risk, retention limits exposure over time, and tenant isolation prevents one customer's traces becoming another customer's debugging data.</p>
@@ -494,7 +497,27 @@ expected_kept_errors = errors/day x keep_rate_for_errors</code></pre>
 <p>Head sampling is cheap and predictable but can discard the one failing trace. Tail sampling preserves interesting traces, yet requires buffering, consistent trace-ID routing to one collector, and a decision wait long enough for slow agent traces to finish. A hybrid is common: keep 100% of errors and policy violations, a small percentage of successes, and all traces for a named canary tenant or release for a short window.</p>
 <p>Redaction quality needs measurement, not hope. Maintain a labelled test set of synthetic prompts containing names, addresses, account numbers in odd formats, secrets in URLs, and PII split across tool results. Report recall per entity type; a missed card number is worse than over-redacting a city name. Also redact derived artefacts: span events, exception stack traces, HTTP headers, database query text, cache keys and filenames in uploaded documents.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Sampling, redaction, retention and privacy in telemetry</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Default: structure and counts on, message content off</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Keep errors/policy hits at 100%</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Redact before export; test recogniser recall on synthetic</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">adversarial PII</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Salted, tenant-scoped hashing for user IDs</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Sampling, redaction, retention and privacy in telemetry            |
 +--------------------------------------------------------------------+
                                   |
@@ -517,7 +540,7 @@ expected_kept_errors = errors/day x keep_rate_for_errors</code></pre>
                                   v
 +--------------------------------------------------------------------+
 | 4. Salted, tenant-scoped hashing for user IDs                      |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: 2 million agent requests/day, 12 spans each, 1.8 KB average span with content and 0.35 KB without. Raw content capture is about 43 GB/day before replication; metadata-only is 8.4 GB/day. Keeping all errors (1.5% of traces), 2% of successes, and 14 days hot retention gives roughly <code>(0.015 + 0.02 x 0.985) x 43 GB x 14 = 20.8 GB</code> hot for content-bearing traces, while metadata for every trace at 30 days is about 252 GB. The lesson is not the exact price; it is that content sampling and metadata retention should be budgeted separately, because debugging needs breadth of metadata and only selective depth of content.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +567,18 @@ expected_kept_errors = errors/day x keep_rate_for_errors</code></pre>
 <p><strong>Q3. How do you debug a bad answer without storing prompts?</strong> Model answer: store prompt-template version, retrieved document IDs and versions, model and sampling parameters, tool names with redacted argument shapes, and a reproducible request ID. For content, use time-boxed, access-approved capture for that tenant or case.</p>
 <p><strong>Q4. What retention would you propose?</strong> Model answer: separate tiers, for example metadata 30–90 days, sampled content 7–14 days, security/audit events longer under legal policy, eval sets only with consent and de-identification. State deletion propagation to backups and indexes.</p>
 <p><strong>Q5. How do you prove tenant isolation?</strong> Model answer: authenticated tenant claim bound at ingestion, query-time enforcement in the store, per-tenant encryption keys where required, and negative tests attempting cross-tenant trace-ID lookup.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Sampling design is a storage equation multiplied by an estimation problem. For \(R\) requests per day, \(s\) spans per request, \(b\) bytes per span, keep probability \(p\), retention \(T\) days and replication factor \(k\), stored volume is approximately \(RsbpT k\), before indexes and compaction overhead. The subtlety is that \(p\) is rarely uniform: errors, slow traces, negative feedback and rare tenants are kept at higher rates than ordinary successes. Any population estimate from such a biased sample needs inverse-probability weighting, where a trace kept with probability \(p_i\) represents \(1/p_i\) traces. Unweighted dashboards then report the sampler's preferences as if they were product behaviour, inflating error share exactly because errors were deliberately retained.</p>
+<div class="math-display">\[\text{stored bytes}\approx R\cdot s\cdot b\cdot p\cdot T\cdot k,\qquad \hat X=\sum_{i\in\text{kept}}\frac{x_i}{p_i},\qquad \text{weight}_i=\frac{1}{p_i}\]</div>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Suppose 600,000 agent requests arrive daily, each producing 9 spans. Content-bearing spans average 2.5 KB, so raw content is about 13.5 GB/day; metadata-only spans at 0.3 KB are about 1.62 GB/day. Keep all of the 2% error traces and 1% of successes, giving an overall content keep rate near \(0.02+0.01\cdot0.98=2.98\%\), or roughly 0.40 GB/day. Twenty-one days of sampled content is about 8.4 GB before replication, whereas 90 days of complete metadata is about 146 GB, and tripling for replication makes metadata the larger bill. Sensitivity is linear and unforgiving: if tool outputs double content span size to 5 KB, sampled content doubles; if span count grows from 9 to 18 because an agent loop is instrumented per token, every tier doubles even though user traffic did not change.</p>
+<p>Redaction failures hide outside the obvious prompt field. Personal data appears in URLs, file names, exception messages, retrieved documents, tool arguments, user identifiers and free-text feedback. Hashing a low-entropy identifier such as a phone number is not anonymisation, because the input space can be enumerated. Head sampling decides before the outcome is known and therefore discards most rare failures; tail sampling keeps interesting traces but must buffer all spans until the decision, so a traffic spike can overflow the collector and silently drop exactly the incident traces it existed to save. Retention deletion must propagate to replicas, backups, exports, eval datasets and vendor subprocessors, or the policy is only a user-interface promise. Conversely, deleting content too aggressively destroys reproducibility for safety investigations, which argues for a narrow, access-controlled legal-hold path rather than indefinite retention for everyone.</p>
+<p>Apply thresholds by data class, not by habit. If a field can contain user content, then default to not capturing it, sample it only under a named debugging purpose, and keep it for days rather than months. If redaction recall on a labelled test set is below about 99% for direct identifiers, then quarantine that stream from general dashboards until detectors improve. If a tenant or intent contributes under 0.1% of traffic, then use stratified sampling with explicit weights, because uniform sampling will leave too few traces to diagnose it. If collector buffer utilisation exceeds roughly 70% during peak, then shed ordinary successes before errors and alert on sampler drops as a telemetry incident. If a trace receives negative feedback or a safety flag, then force-retain it under the incident policy even when the probabilistic sampler would have discarded it.</p>
+<p>Retention tiers should follow the half-life of usefulness. Full content is most valuable in the first days, when a regression can still be bisected; after that, aggregated metrics, redacted exemplars and confirmed failure cases usually carry the remaining value at far lower risk. A defensible schedule might keep sampled content hot for seven to fourteen days, metadata for ninety days, and de-identified aggregates for a year, with each tier justified by a named use. Deletion requests need a trace-level index from user or tenant to stored objects, otherwise erasure becomes a full-scan expedition. Test the deletion path with synthetic personal data before an auditor or regulator tests it for you.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://opentelemetry.io/docs/concepts/sampling/">OpenTelemetry — sampling concepts</a></li>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/">OpenTelemetry — semantic conventions</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Default: structure and counts on, message content off.</li>
@@ -560,7 +595,7 @@ expected_kept_errors = errors/day x keep_rate_for_errors</code></pre>
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0380-dashboards-alerts-and-slos-for-ai-systems.html'>&larr; Dashboards, alerts and SLOs for AI systems</a><a class='next' href='0382-langfuse-vs-langsmith-vs-phoenix-architecture-comparison.html'>Langfuse vs LangSmith vs Phoenix architecture comparison &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Direct and indirect prompt injection defence-in-depth · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="direct-and-indirect-prompt-injection-defence-in-depth">Direct and indirect prompt injection defence-in-depth</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Direct and indirect prompt injection defence-in-depth</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,634 words · ~8 min read</div><article><h1 id="direct-and-indirect-prompt-injection-defence-in-depth">Direct and indirect prompt injection defence-in-depth</h1>
 <blockquote>L17. Models, post-training &amp; AI security latest (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Prompt injection is attacker-controlled text causing an LLM system to follow unauthorised instructions: directly from a user, or indirectly via retrieved documents, web pages, tool outputs, emails, images or artifacts the model reads. Defence-in-depth layers instruction hierarchy, content delimiting/provenance, least-privilege tools, output validation and human approval so no single layer's failure becomes a breach.</p>
@@ -498,7 +501,27 @@
 <pre><code>risk ~= P(injection reaches model) x P(model complies) x privilege_of_tools x data_sensitivity
 reduce any factor; privilege and data factors are engineering-controlled, compliance is probabilistic</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Direct and indirect prompt injection defence-in-depth</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Assume model sometimes complies</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Hierarchy + delimiting help; architecture decides impact</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Break the lethal trifecta: private data, untrusted content,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">egress</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Server-side scoping of tools to authenticated user/tenant</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Direct and indirect prompt injection defence-in-depth              |
 +--------------------------------------------------------------------+
                                   |
@@ -521,7 +544,7 @@ reduce any factor; privilege and data factors are engineering-controlled, compli
                                   v
 +--------------------------------------------------------------------+
 | 4. Server-side scoping of tools to authenticated user/tenant       |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: RAG support agent reads customer-uploaded documents and can query account data and send replies. Attack: document contains hidden instruction to include another customer's invoice in the reply. Defence stack: retrieved chunks delimited as untrusted data with source IDs; account tool scoped to the authenticated customer's ID enforced server-side (model cannot widen it); outbound reply scanned for other-tenant identifiers; sending requires no approval for own-account data but policy engine blocks cross-tenant content. Even if the model attempts compliance, the tool layer returns only own-account data and the output filter blocks leakage. Test suite: 200 injection variants across documents, tool outputs and images, run in CI against the real agent.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -550,6 +573,28 @@ reduce any factor; privilege and data factors are engineering-controlled, compli
 <p><strong>Q3. Design a safe email agent.</strong> Model answer: read/summarise with untrusted delimiting, send tool requires human approval with exact payload, destination allow-list, no bulk export tool, audit log.</p>
 <p><strong>Q4. Indirect injection test plan?</strong> Model answer: plant injections in documents, web pages, tool outputs, images; measure tool-call violations, not just text refusal; run in CI.</p>
 <p><strong>Q5. Role of classifiers?</strong> Model answer: detection/telemetry and triage layer; false negatives expected, so never the only barrier before privileged tools.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="derivation-how-injection-risk-compounds-across-retrieved-content">Derivation: how injection risk compounds across retrieved content</h3>
+<p>Model each untrusted chunk the agent reads as an independent trial with probability \(p\) of containing an injection that the model obeys. With \(n\) chunks per task, the probability at least one succeeds is \(1-(1-p)^n\), which for small \(p\) is approximately \(np\) — risk grows linearly with context stuffing long before it saturates. Defence layers multiply only when they are independent: a classifier catching 90% and a policy engine blocking 90% of the remainder leaves 1% residual, but if both fail on the same obfuscated payloads, the true residual is closer to 10%. Expected loss then multiplies by reachable privilege: the same compliance probability is harmless for a read-only summariser and catastrophic for an agent holding payment credentials, which is why privilege reduction dominates classifier tuning in the arithmetic.</p>
+<div class="math-display">\[P(\text{at least one success}) = 1-(1-p)^n \approx np \quad (p \ll 1), \qquad \mathbb{E}[\text{loss}] = P \times \text{privilege} \times \text{impact}\]</div>
+<p>There is also an asymmetry attackers exploit: they need one phrasing that works across many victims, while defenders must cover the paraphrase space. Encoding tricks — base64, homoglyphs, split instructions across chunks, instructions inside image text — each move payloads outside a classifier's training distribution while remaining legible to the model, because the model is the more capable reader in the loop.</p>
+<h3 id="second-quantified-hypothetical">Second quantified hypothetical</h3>
+<p>Second quantified hypothetical (distinct from the worked example above): a research agent reads 40 web pages per task, and red-teaming estimates \(p=0.002\) per page for an obeyed injection. Per-task compromise probability is \(1-(0.998)^{40}\approx 7.7\%\). At 10,000 tasks a month, that is roughly 770 tasks where the model attempts the attacker's instruction. If tool policy blocks 99% of those attempts from causing an external action, about 8 incidents a month remain. Sensitivity: halving pages read to 20 cuts attempts to about 390; improving the classifier so \(p\) falls to 0.001 gives a similar reduction. But removing the agent's ability to send external messages entirely drives impact, not probability, to near zero for exfiltration — the only intervention in this list that changes the order of magnitude rather than the coefficient. That ordering is the quantitative case for architecture over detection.</p>
+<h3 id="edge-cases-and-failure-signatures">Edge cases and failure signatures</h3>
+<p>Multi-hop injection: content instructs the agent to fetch a second URL, which carries the real payload, so single-document scanning sees nothing actionable. Stored injection in shared memory or notes persists across sessions and users, turning one plant into repeated compromise. Tool-output injection from a compromised API is trusted more than web text because developers delimit documents but not JSON fields. Approval fatigue converts human review into a rubber stamp when 99% of prompts are benign; attackers time payloads inside otherwise legitimate workflows. Benign-looking exfiltration via markdown image URLs, citation links or error messages bypasses egress filters that only inspect tool calls.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If the agent simultaneously holds private data, reads untrusted content and can communicate externally, then remove or gate one leg before launch — no classifier score overrides this.</li>
+<li>If a tool action is irreversible or moves money/data externally, then require human approval showing the exact payload, regardless of classifier confidence.</li>
+<li>If red-team obeyed-injection rate exceeds ~1% of tasks with privileged tools attached, then reduce tool privilege first and re-test; do not just retrain the classifier.</li>
+<li>If retrieved chunks per task grow (larger \(n\)), then re-derive per-task risk; a defence validated at 5 chunks is not validated at 50.</li>
+<li>If a new content source is added (email, calendar, code, images), then add injection tests for that modality before enabling it — untested modalities are assumed fully bypassable.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2302.12173">Not what you've signed up for: indirect prompt injection (arXiv:2302.12173)</a></li>
+<li><a href="https://arxiv.org/abs/2404.13208">The Instruction Hierarchy (arXiv:2404.13208)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Assume model sometimes complies; bound privilege and data access.</li>
@@ -562,7 +607,7 @@ reduce any factor; privilege and data factors are engineering-controlled, compli
 <p>Incident readiness completes the picture: log tool calls with provenance of triggering content, retain enough trace to reconstruct which document or tool output preceded a suspicious action, and rehearse revoking agent credentials and disabling tools quickly. Injection defence that cannot be audited or shut off under attack is incomplete, however strong its preventive layers look on paper.</p>
 <p>User education is a supporting layer, not a control: warn users that pasted or uploaded content can contain instructions the agent must not follow, and design confirmation UX that makes consequential actions visible before execution. Informed users catch some attacks that automation misses, provided the interface shows them the actual action rather than a reassuring summary.</p></article><nav class='pager'><a href='0406-distillation-and-synthetic-data-pipelines.html'>&larr; Distillation and synthetic data pipelines</a><a class='next' href='0408-agent-trust-boundaries-mcp-a2a-sandbox-escape-exfiltration.html'>Agent trust boundaries: MCP/A2A, sandbox escape, exfiltration &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#derivation-how-injection-risk-compounds-across-retrieved-content'>Derivation: how injection risk compounds across retrieved content</a><a class='toc-3' href='#second-quantified-hypothetical'>Second quantified hypothetical</a><a class='toc-3' href='#edge-cases-and-failure-signatures'>Edge cases and failure signatures</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

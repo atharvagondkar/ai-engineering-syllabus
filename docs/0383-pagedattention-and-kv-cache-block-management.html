@@ -4,6 +4,9 @@
 <title>PagedAttention and KV-cache block management · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="pagedattention-and-kv-cache-block-management">PagedAttention and KV-cache block management</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>PagedAttention and KV-cache block management</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,493 words · ~7 min read</div><article><h1 id="pagedattention-and-kv-cache-block-management">PagedAttention and KV-cache block management</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>PagedAttention is vLLM's KV-cache memory management scheme: each sequence's key/value cache is stored in fixed-size blocks (pages) allocated on demand and located through a block table, instead of one contiguous preallocated buffer per request. It borrows virtual-memory paging from operating systems so cache memory is shared, reused and freed at block granularity.</p>
@@ -493,7 +496,27 @@ waste/sequence &lt; block_size tokens (last block only)</code></pre>
 <p>Attention kernels read through the block table: logical block <code>i</code> of a sequence maps to a physical block in GPU memory, so blocks need not be contiguous. Reference counting enables sharing: sequences with a common prefix (system prompt, few-shot examples, beam branches, parallel samples) point at the same physical blocks. Copy-on-write applies when a shared block must be appended to — allocate a new block, copy, then write — exactly like OS page sharing after fork.</p>
 <p>The block manager tracks free blocks, allocates during prefill and each decode step, and frees on completion or preemption. When free blocks run out, the scheduler preempts lower-priority sequences (recompute later or swap blocks to CPU) rather than crashing. Block size trades metadata/kernel efficiency against fragmentation: larger blocks improve memory-access regularity but waste more on short sequences and reduce prefix-sharing granularity.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">PagedAttention and KV-cache block management</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. KV/token = 2 x layers x kv_heads x head_dim x dtype_bytes</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Block table maps logical -&gt; physical blocks</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Waste &lt; 1 block per sequence</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Concurrency is usually KV-bound, not weight-bound, at long</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">context</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | PagedAttention and KV-cache block management                       |
 +--------------------------------------------------------------------+
                                   |
@@ -516,7 +539,7 @@ waste/sequence &lt; block_size tokens (last block only)</code></pre>
 +--------------------------------------------------------------------+
 | 4. Concurrency is usually KV-bound, not weight-bound, at long      |
 | context                                                            |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical model: 32 layers, 8 KV heads (grouped-query attention), head_dim 128, FP16 cache. KV per token = <code>2 x 32 x 8 x 128 x 2 bytes = 131,072 bytes = 128 KB/token</code>. A 4,096-token sequence needs 512 MB. On an 80 GB GPU with 16 GB weights and overhead, roughly 60 GB for KV holds about 117 such sequences at full length — but real traffic mixes lengths, so paging admits many short requests into space a contiguous max-length reservation would strand. With 16-token blocks, worst-case waste is under 16 tokens (2 MB) per sequence, versus reserving 8,192 tokens for a request that stops at 300.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -541,6 +564,18 @@ waste/sequence &lt; block_size tokens (last block only)</code></pre>
 <p><strong>Q3. How do parallel samples share memory?</strong> Model answer: sampled branches share prompt blocks by reference count; copy-on-write duplicates only the block being appended when branches diverge.</p>
 <p><strong>Q4. What happens when blocks run out mid-decode?</strong> Model answer: scheduler preempts some sequences — recompute their KV later or swap to CPU — protecting others' latency; frequent preemption signals over-admission.</p>
 <p><strong>Q5. How does PagedAttention relate to prefix caching?</strong> Model answer: paging is the mechanism; automatic prefix caching hashes full blocks so new requests reuse existing physical blocks for matching prefixes instead of recomputing prefill.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>PagedAttention separates a sequence's logical token positions from the physical blocks holding their keys and values. For \(L\) layers, \(H\) key-value heads, head dimension \(d\) and \(b\) bytes per element, each token stores one key and one value vector per layer, hence \(2LHdb\) bytes. Grouped-query attention reduces \(H\) below the query-head count, which is why two models with equal parameter counts can have very different cache footprints. With block size \(B\) tokens, a sequence of length \(n\) needs \(\lceil n/B\rceil\) blocks. The waste is only in the final block: if \(n \bmod B\) is roughly uniform, expected internal fragmentation is about \((B-1)/2\) tokens per sequence, replacing the external fragmentation and over-reservation of contiguous allocation.</p>
+<div class="math-display">\[\text{KV bytes/token}=2\cdot L\cdot H\cdot d\cdot b,\qquad \text{blocks}=\left\lceil\frac{n}{B}\right\rceil,\qquad \mathbb{E}[\text{waste}]\approx\frac{B-1}{2}\text{ tokens}\]</div>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Take \(L=48\), \(H=8\), \(d=128\) and FP8 cache storage with \(b=1\). Each token needs \(2\cdot48\cdot8\cdot128=98{,}304\) bytes, or 96 KiB. A 16-token block therefore occupies 1.5 MiB. A 3,000-token sequence uses \(\lceil3000/16\rceil=188\) blocks, allocating capacity for 3,008 tokens and wasting 8 tokens, about 768 KiB. If 40 GiB is available for KV, it holds roughly \(40\cdot1024^3/98{,}304\approx436{,}900\) tokens before metadata and reserved blocks. Sensitivity is stark: multi-head attention with \(H=32\) quadruples the per-token cost to 384 KiB and quarters token capacity, while BF16 cache doubles the FP8 figure. Raising \(B\) to 64 cuts block-table and scheduling overhead but raises expected tail waste to about 31.5 tokens per sequence, which matters when thousands of short chats share the pool.</p>
+<p>Sharing introduces reference counting and copy-on-write. A shared prefix block must not be mutated when one sequence appends into a partially filled block; the engine copies that block or ensures appends only occur in private blocks. Preemption is the pressure valve when blocks run out: recomputing a victim sequence wastes prefill work, while swapping its blocks to CPU consumes bandwidth and host memory. Sliding-window attention, hybrid recurrent layers and multi-head latent attention break the simple formula in different ways, because not every layer retains a full per-token key and value. Hash-based prefix reuse also needs model, adapter and tenant separation; a block that is numerically identical but produced under a different LoRA or cache salt is not interchangeable.</p>
+<p>Choose block size from sequence-length distribution, not folklore. If most sequences are under a few hundred tokens and concurrency is high, then smaller blocks usually win despite more metadata. If prompts are many thousands of tokens and prefix sharing is common, then larger blocks can improve kernel and transfer efficiency while tail waste becomes proportionally trivial. If KV capacity, computed from \(2LHdb\), cannot hold the target concurrency at p95 context length, then reduce cache precision, use grouped-query or latent-attention models, or add replicas before raising admission limits. If preemptions exceed roughly 1% of completed requests, then treat the system as over-admitted: lower maximum sequences or token budget rather than celebrating nominal batch size. If shared-prefix hit rate is high, then protect reference-counted blocks from eviction policy mistakes, because freeing one popular system-prompt block can trigger a recomputation storm.</p>
+<p>Block management also shapes kernel efficiency. Attention kernels iterate over block tables, gathering keys and values from non-contiguous memory; larger blocks improve locality and reduce table size, while smaller blocks improve sharing granularity and reduce tail waste. The optimum is therefore workload-dependent and hardware-dependent, not a universal constant. Watch two counters together: allocated blocks and actually occupied token slots. Their ratio is the real fragmentation measure, and it should be reported by sequence-length cohort, because a fleet of short requests can look fragmented while long-context traffic uses blocks almost perfectly. When occupancy falls, the remedy may be admission of more short requests rather than a block-size change.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2309.06180">PagedAttention / vLLM paper (arXiv:2309.06180)</a></li>
+<li><a href="https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/">vLLM documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>KV/token = <code>2 x layers x kv_heads x head_dim x dtype_bytes</code>.</li>
@@ -558,7 +593,7 @@ waste/sequence &lt; block_size tokens (last block only)</code></pre>
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0382-langfuse-vs-langsmith-vs-phoenix-architecture-comparison.html'>&larr; Langfuse vs LangSmith vs Phoenix architecture comparison</a><a class='next' href='0384-vllm-v1-engine-and-scheduler.html'>vLLM V1 engine and scheduler &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

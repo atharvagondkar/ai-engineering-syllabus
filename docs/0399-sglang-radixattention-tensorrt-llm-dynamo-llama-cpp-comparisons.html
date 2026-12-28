@@ -4,6 +4,9 @@
 <title>SGLang RadixAttention, TensorRT-LLM, Dynamo, llama.cpp comparisons · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="sglang-radixattention-tensorrt-llm-dynamo-llama-cpp-comparisons">SGLang RadixAttention, TensorRT-LLM, Dynamo, llama.cpp comparisons</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>SGLang RadixAttention, TensorRT-LLM, Dynamo, llama.cpp comparisons</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,666 words · ~8 min read</div><article><h1 id="sglang-radixattention-tensorrt-llm-dynamo-llama-cpp-comparisons">SGLang RadixAttention, TensorRT-LLM, Dynamo, llama.cpp comparisons</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>SGLang, TensorRT-LLM, NVIDIA Dynamo and llama.cpp are alternative inference stacks: SGLang emphasises structured generation and RadixAttention prefix reuse; TensorRT-LLM compiles models into optimised NVIDIA engines; Dynamo orchestrates disaggregated, large-scale serving on top of engines; llama.cpp runs GGUF models efficiently on CPUs and edge GPUs.</p>
@@ -493,7 +496,24 @@
 prefix_reuse_gain grows with shared-prefix fraction and branching factor
 compile_rigidity_cost grows with model/variant churn</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">SGLang RadixAttention, TensorRT-LLM, Dynamo, llama.cpp comparisons</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. SGLang: radix-tree prefix reuse + structured generation</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. TensorRT-LLM: compiled NVIDIA peak performance, rigid builds</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Dynamo: disaggregated fleet orchestration above engines</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. llama.cpp: GGUF CPU/edge</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | SGLang RadixAttention, TensorRT-LLM, Dynamo, llama.cpp comparisons |
 +--------------------------------------------------------------------+
                                   |
@@ -515,7 +535,7 @@ compile_rigidity_cost grows with model/variant churn</code></pre>
                                   v
 +--------------------------------------------------------------------+
 | 4. llama.cpp: GGUF CPU/edge                                        |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical decision: (1) Cloud agent platform, many tenants, shared system prompts, structured tool calls, model changes monthly → vLLM or SGLang; SGLang if prefix branching and structured generation benchmarks show better goodput. (2) Fixed 70B model, NVIDIA fleet, latency-critical, stable for quarters → TensorRT-LLM candidate; validate compile pipeline and fallback. (3) Hundreds of GPUs, disaggregated pools, KV-aware routing needed → Dynamo-style orchestration over chosen engine. (4) On-device assistant, 8B model, laptop CPU/NPU → llama.cpp with GGUF Q4/Q5. Same organisation may run three of these in different tiers; the mistake is forcing one stack everywhere.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -541,6 +561,25 @@ compile_rigidity_cost grows with model/variant churn</code></pre>
 <p><strong>Q3. What does Dynamo add over an engine?</strong> Model answer: fleet-level KV-aware routing, disaggregated pool orchestration, autoscaling and transfer management across nodes.</p>
 <p><strong>Q4. Edge deployment choice?</strong> Model answer: llama.cpp/GGUF for CPU/consumer GPU, quantisation sized to RAM, accept lower throughput for locality/privacy/offline.</p>
 <p><strong>Q5. How decide empirically?</strong> Model answer: replay production workload (prefix sharing, structured outputs, length mix) on each candidate, compare SLO goodput/dollar and operability, pin versions.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Comparing serving stacks is really comparing where each system spends its complexity budget. SGLang's RadixAttention keeps a radix tree of token sequences so shared prefixes, including branches from a common prompt, reuse KV cache with LRU eviction; the saving is proportional to shared prefix tokens that would otherwise be re-prefilled. TensorRT-LLM spends complexity at build time, compiling model-specific engines and kernels for NVIDIA hardware, trading flexibility for steady-state efficiency. Dynamo-style orchestration spends it at fleet level, routing across disaggregated prefill and decode pools with KV-aware placement. llama.cpp spends it on portability and quantised CPU or edge inference, where memory bandwidth and GGUF quantisation quality dominate.</p>
+<div class="math-display">\[\mathrm{prefill\ saved}\approx \frac{\mathrm{shared\ prefix\ tokens\ hit}}{\mathrm{total\ prompt\ tokens}},\qquad T_{\mathrm{decode}}\gtrsim \frac{\mathrm{weight\ bytes\ read}}{\mathrm{memory\ bandwidth}}\]</div>
+<p>The second relation explains edge behaviour: a 7B model at 4 bits is about 3.5 GB, so on a device with 50 GB/s effective bandwidth the decode floor is roughly 70 ms per token before overhead, regardless of framework cleverness. On datacentre GPUs the same bound is far lower and scheduling, batching and collectives dominate. A fair comparison therefore fixes model, quantisation, token-length distribution, cache state and SLO, then measures goodput and operability: startup time, model-swap cost, observability, failure recovery and upgrade cadence. Feature checklists mislead because a missing feature that forces a workaround in the gateway can cost more than a kernel-level win.</p>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Consider a coding assistant fleet where every request shares a 2,500-token system and tool-schema prefix, then adds 500 unique tokens and generates 300. Without prefix reuse, prefill processes 3,000 tokens per request; with perfect radix-tree hits it processes 500, a 6x prefill reduction, which at prefill-bound load could nearly double fleet goodput. Sensitivity: if tenants personalise the system prompt so the shared portion falls to 400 tokens, saving drops to about 13% of prefill and engine choice matters less than batching; if KV cache memory is small and eviction thrashes between many prefixes, hit rate collapses and the radix tree adds bookkeeping without benefit; if the model changes weekly, a compiled-engine pipeline whose build and validation takes a day consumes a large fraction of each release cycle, favouring a JIT-style engine even at slightly lower peak throughput.</p>
+<p>Edge cases are operational. Radix-tree cache sharing across tenants raises isolation questions: timing side channels can reveal whether another tenant's prefix is cached, so sensitive deployments may partition caches. Compiled engines can fail to build for a new architecture or quantisation scheme, leaving the fleet pinned to an old model. Disaggregated orchestration adds KV transfer over the network; if transfer bandwidth or placement logic lags, prefill and decode pools idle waiting for each other. On edge devices, thermal throttling makes sustained tokens per second far below burst benchmarks, and memory-mapped quantised weights behave differently under memory pressure. Every stack also has a debugging surface: when output is wrong, the team must determine whether tokenisation, sampling, cache reuse or kernels are at fault.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If shared prefix tokens exceed roughly 30% of prompt tokens and cache hit rate is measurable, then prioritise RadixAttention-style reuse in evaluation.</li>
+<li>If the model and hardware are fixed for quarters and latency SLO is tight, then evaluate compiled engines, provided build time fits the release cadence.</li>
+<li>If the fleet spans many GPUs with distinct prefill and decode bottlenecks, then evaluate disaggregated orchestration rather than a single-engine swap.</li>
+<li>If deployment is on-device or CPU-only, then start from quantised portable runtimes and budget by memory bandwidth, not datacentre benchmarks.</li>
+<li>If two stacks are within about 10% on SLO goodput, then choose the one your team can debug, upgrade and roll back fastest.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2312.07104">SGLang: Efficient Execution of Structured Language Model Programs</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp: LLM inference in C/C++</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>SGLang: radix-tree prefix reuse + structured generation.</li>
@@ -560,7 +599,7 @@ compile_rigidity_cost grows with model/variant churn</code></pre>
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0398-inference-benchmarking-throughput-latency-cost-done-right.html'>&larr; Inference benchmarking: throughput, latency, cost done right</a><a class='next' href='0400-reasoning-models-and-test-time-compute-engineering.html'>Reasoning models and test-time compute engineering &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

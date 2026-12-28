@@ -4,6 +4,9 @@
 <title>Hybrid connectivity: Direct Connect vs Cloud Interconnect vs ExpressRoute (+ VPN) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="hybrid-connectivity-direct-connect-vs-cloud-interconnect-vs-expressroute-vpn">Hybrid connectivity: Direct Connect vs Cloud Interconnect vs ExpressRoute (+ VPN)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Hybrid connectivity: Direct Connect vs Cloud Interconnect vs ExpressRoute (+ VPN)</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,708 words · ~9 min read</div><article><h1 id="hybrid-connectivity-direct-connect-vs-cloud-interconnect-vs-expressroute-vpn">Hybrid connectivity: Direct Connect vs Cloud Interconnect vs ExpressRoute (+ VPN)</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Hybrid connectivity links on-premises networks to cloud: dedicated circuits (AWS Direct Connect, Google Cloud Interconnect, Azure ExpressRoute) or IPsec VPN over internet, organised in hub-spoke/transit topologies. For AI, it feeds on-prem document corpora, databases and identity into cloud inference/training without exposing them publicly or hauling data over the open internet.</p>
@@ -492,7 +495,27 @@ interactive_budget: RTT on-prem&lt;-&gt;cloud + query time must fit agent tool-c
 redundancy: dual circuits, diverse carriers/paths, BGP failover tested, VPN as backup</code></pre>
 <p>AI patterns: (1) batch ingestion — replicate corpus to cloud storage on schedule, inference fully cloud; (2) federated query — cloud agent calls on-prem APIs/tools over link, data stays on-prem; (3) split inference — embeddings/retrieval on-prem near data, generation in cloud; (4) training data gravity — train where data lives, ship model. Choice driven by data volume, freshness, latency and sovereignty.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Hybrid connectivity: Direct Connect vs Cloud Interconnect vs</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">ExpressRoute (+ VPN)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">1. Dedicated circuits for sustained gravity</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Ingestion time = bytes/effective bandwidth</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Dual diverse circuits + tested BGP failover</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Segment routes: sandbox must not reach on-prem prod</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Hybrid connectivity: Direct Connect vs Cloud Interconnect vs       |
 | ExpressRoute (+ VPN)                                               |
 +--------------------------------------------------------------------+
@@ -515,7 +538,7 @@ redundancy: dual circuits, diverse carriers/paths, BGP failover tested, VPN as b
                                   v
 +--------------------------------------------------------------------+
 | 4. Segment routes: sandbox must not reach on-prem prod             |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: 40 TB on-prem document corpus, cloud inference. Full replication over 10 Gbps dedicated link at 60% effective utilisation: <code>40 TB / 6 Gbps ≈ 14.8 hours</code> initial, then incremental sync of daily changes (200 GB ≈ 4.4 minutes). Interactive agent tool calls to on-prem CRM: link RTT 18 ms, query 120 ms, fine within tool timeout. Design: dual Direct Connect/ExpressRoute-class circuits via diverse carriers, VPN backup, hub-spoke transit, route segmentation so sandbox VPCs cannot route to on-prem prod, encryption in transit, bandwidth monitoring with ingestion SLO alerts. If corpus were 2 PB with strict sovereignty, federated/split pattern wins instead of replication.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +566,29 @@ redundancy: dual circuits, diverse carriers/paths, BGP failover tested, VPN as b
 <p><strong>Q3. Redundancy design?</strong> Model answer: dual circuits, diverse paths/carriers, BGP failover, VPN backup, game-day failover tests.</p>
 <p><strong>Q4. Latency budgeting for tool calls?</strong> Model answer: measure RTT/jitter, set tool timeouts and retries accordingly, cache/reference data cloud-side where allowed.</p>
 <p><strong>Q5. Topology at scale?</strong> Model answer: hub-spoke transit aggregating VPCs/VNets and sites, route domains per environment, central firewall/inspection.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="derivation-bandwidth-delay-effective-throughput-and-resync-time">Derivation: bandwidth-delay, effective throughput and resync time</h3>
+<p>Link sizing starts from \(T = \text{bytes}/\text{effective bandwidth}\), where effective bandwidth is provisioned rate times achievable utilisation — protocol overhead, encryption, single-flow limits and competing traffic typically leave 50–80%. Interactive use adds the bandwidth-delay product: in-flight data needed to fill a pipe is bandwidth times round-trip time, so a 10 Gbps link at 30 ms RTT needs about 37.5 MB in flight; a single TCP flow with a 1 MB window caps near 267 Mbps regardless of circuit size. Parallel streams or larger windows are therefore part of hybrid design, not tuning trivia. Availability compounds similarly: two circuits with independent 99.9% availability give about 99.9999% combined only if failures are truly independent — shared carrier, shared conduit or shared router collapses the exponent back to single-circuit reality.</p>
+<div class="math-display">\[T_{\text{transfer}}=\frac{\text{bytes}}{B_{\text{provisioned}}\times u}, \qquad \text{BDP}=B\times \text{RTT}, \qquad A_{\text{dual}}=1-(1-A_1)(1-A_2)\ \text{only if independent}\]</div>
+<p>Resync after outage is the hidden sizing case: if data changes at rate \(r\) and the link is down for \(d\), backlog is \(rd\), and catch-up time is \(rd/(B_{\text{eff}}-r)\) — if effective bandwidth barely exceeds change rate, catch-up stretches toward infinity and freshness SLOs fail long after the link is restored.</p>
+<h3 id="second-quantified-hypothetical">Second quantified hypothetical</h3>
+<p>Second quantified hypothetical (distinct from the worked example above): a hospital group replicates imaging metadata and reports — 6 TB initial, 300 GB daily change — to cloud for AI triage, over a 1 Gbps circuit at 60% effective utilisation (600 Mbps). Initial sync takes \(6\times8\ \text{Tb}/0.6\ \text{Gbps}\approx22\) hours; daily change takes about 67 minutes. A 48-hour outage creates 600 GB backlog; catch-up at net \(600\ \text{Mbps} - 28\ \text{Mbps average change}\) takes roughly 2.3 hours beyond normal sync. Sensitivity: if daily change grows to 1.5 TB (new scanner), daily sync alone needs about 5.6 hours and a 48-hour backlog needs about 13 hours to clear — the 1 Gbps circuit still works on average but freshness SLOs break after every incident. Upgrading to 10 Gbps cuts all times tenfold but, at a hypothetical fivefold circuit cost, may lose to prioritised sync (reports first, images lazy) that keeps the clinically urgent subset fresh on the smaller link.</p>
+<h3 id="edge-cases-and-failure-signatures">Edge cases and failure signatures</h3>
+<p>BGP route advertisements from on-prem leaking broader prefixes than intended, blackholing cloud traffic or exposing sandbox segments to production on-prem networks. Encryption assumed but not present: dedicated circuits are private, not automatically encrypted, and MACsec/IPsec availability varies by provider and port type. MTU mismatches causing fragmentation or silent drops for large payloads such as image uploads. Carrier diversity that is diverse on invoices but shares a physical conduit into the building. VPN backup with far lower bandwidth than the primary, so failover preserves connectivity while ingestion silently falls days behind.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If catch-up time after a plausible 48-hour outage exceeds the freshness SLO, then size bandwidth for resync, not steady state, or implement prioritised sync.</li>
+<li>If a single flow must fill the circuit, then verify window scaling/parallelism against the bandwidth-delay product before blaming the carrier.</li>
+<li>If circuits share carrier, conduit or router, then model availability as a single circuit for SLO purposes.</li>
+<li>If sandbox/dev segments can route to on-prem production, then fix route segmentation before any agent gets tool access across the link.</li>
+<li>If backup VPN bandwidth is under ~25% of primary, then define in advance which workloads shed load during failover.</li>
+</ul>
+<p>Contract and carrier management are part of the engineering surface: know the circuit identifiers, demarcation points, escalation contacts and maintenance windows for every link, and rehearse opening a carrier ticket before an incident. Mean time to repair on physical circuits is measured in hours, so the runbook should assume the link stays down and specify which AI workloads degrade, queue or fail over to VPN in the meantime.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html">AWS Direct Connect — user guide</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction">Azure ExpressRoute — introduction</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Dedicated circuits for sustained gravity; VPN for backup/fast start.</li>
@@ -562,7 +608,7 @@ redundancy: dual circuits, diverse carriers/paths, BGP failover tested, VPN as b
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0414-private-connectivity-privatelink-vs-private-service-connect-vs-azure-private-lin.html'>&larr; Private connectivity: PrivateLink vs Private Service Connect vs Azure Private Link</a><a class='next' href='0416-kubernetes-compared-eks-vs-gke-vs-aks.html'>Kubernetes compared: EKS vs GKE vs AKS &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#derivation-bandwidth-delay-effective-throughput-and-resync-time'>Derivation: bandwidth-delay, effective throughput and resync time</a><a class='toc-3' href='#second-quantified-hypothetical'>Second quantified hypothetical</a><a class='toc-3' href='#edge-cases-and-failure-signatures'>Edge cases and failure signatures</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

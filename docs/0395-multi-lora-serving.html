@@ -4,6 +4,9 @@
 <title>Multi-LoRA serving · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="multi-lora-serving">Multi-LoRA serving</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Multi-LoRA serving</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,628 words · ~8 min read</div><article><h1 id="multi-lora-serving">Multi-LoRA serving</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Multi-LoRA serving runs many low-rank adapters on one shared base model in a single engine, routing each request to its adapter (or none) and applying adapter weights during the forward pass. It enables per-tenant, per-task or per-language customisation without a full model replica per variant.</p>
@@ -492,7 +495,27 @@
 max_resident_adapters = adapter_pool_bytes / avg_adapter_bytes</code></pre>
 <p>Throughput cost grows with distinct adapters per batch (segmented kernels less efficient than one big matmul) and rank. Latency risks come from adapter cache misses: loading from disk/object storage into GPU can add hundreds of ms to TTFT. Isolation: adapter identity must bind to authenticated tenant; a request must never run another tenant's adapter, and adapter files themselves are supply-chain artefacts needing provenance checks.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Multi-LoRA serving</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. One base, many rank-r deltas</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Adapter size scales with rank and adapted layers</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Cache misses hit TTFT; pre-warm hot adapters, route with</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">affinity</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Enforce tenant-adapter authorisation and artefact provenance</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Multi-LoRA serving                                                 |
 +--------------------------------------------------------------------+
                                   |
@@ -515,7 +538,7 @@ max_resident_adapters = adapter_pool_bytes / avg_adapter_bytes</code></pre>
                                   v
 +--------------------------------------------------------------------+
 | 4. Enforce tenant-adapter authorisation and artefact provenance    |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: 50 enterprise tenants, each with a rank-16 adapter of 80 MB, base 8B FP8 model on one GPU. All adapters total 4 GB — resident simultaneously, no swapping. Traffic mixes tenants uniformly, so a batch of 64 contains ~35 distinct adapters; segmented LoRA kernels add a hypothetical 8% step time versus base-only. Alternative of 50 replicas is absurd; alternative of merging each adapter into a full model and swapping models is worse. If instead adapters were rank-64 at 320 MB and numbered 500, pool capacity and cache-miss TTFT dominate design: pre-warm hot tenants, cap rank by policy, and route by adapter affinity across replicas.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -541,6 +564,25 @@ max_resident_adapters = adapter_pool_bytes / avg_adapter_bytes</code></pre>
 <p><strong>Q3. How handle cold adapter TTFT?</strong> Model answer: keep hot set resident, pre-warm on tenant activity signals, route with adapter affinity, and expose load time in metrics/SLOs.</p>
 <p><strong>Q4. Security model?</strong> Model answer: authenticated tenant→adapter binding, signed safetensors artefacts, size/rank limits, audit of adapter registration and use.</p>
 <p><strong>Q5. Base model upgrade plan?</strong> Model answer: adapters are versioned to base; canary new base with retrained/validated adapters, dual-serve during migration, never silently swap base under existing adapters.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A LoRA adapter replaces a full weight update with two thin matrices, so its memory scales with rank and with the sum of input plus output dimensions of every adapted projection. For one matrix \(W\in\mathbb{R}^{d_{\mathrm{out}}\times d_{\mathrm{in}}}\), the update \(\Delta W=BA\) with \(A\in\mathbb{R}^{r\times d_{\mathrm{in}}}\) and \(B\in\mathbb{R}^{d_{\mathrm{out}}\times r}\) stores \(r(d_{\mathrm{in}}+d_{\mathrm{out}})\) parameters instead of \(d_{\mathrm{in}}d_{\mathrm{out}}\). Serving many adapters is therefore a memory-pool and scheduling problem: the base model is shared and batched normally, while each request additionally reads its own adapter weights, which cannot be shared across tenants in the same step unless requests are grouped by adapter.</p>
+<div class="math-display">\[M_{\mathrm{adapter}}=b\,r\sum_{\mathrm{adapted}\ W}(d_{\mathrm{in}}+d_{\mathrm{out}}),\qquad \mathrm{FLOPs}_{\mathrm{extra/token}}\approx 2r\sum_{\mathrm{adapted}\ W}(d_{\mathrm{in}}+d_{\mathrm{out}})\]</div>
+<p>The extra arithmetic is small when \(r\ll d\), but decode is memory-bound, so the relevant cost is bytes read: a batch touching \(m\) distinct adapters reads \(m\) adapter copies per step, and segmented kernels must gather the right \(A\) and \(B\) for each sequence. Adapter residency thus competes directly with KV cache for HBM. Keeping adapters in CPU memory and paging them in, as S-LoRA does with unified paging, expands the catalogue enormously but adds a transfer on cache miss that lands in time-to-first-token.</p>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Consider a 32-layer model with hidden size 4096 adapting all seven projections per layer, approximated as dimension sum \(7\times8192=57{,}344\) per layer, hence about 1.83M parameters per unit rank across the model. At rank 32 in BF16, one adapter is roughly \(1.83\mathrm{M}\times32\times2\approx117\) MB. A 6 GB adapter pool then holds about 51 resident adapters; with 2,000 registered tenants and Zipf-like traffic where the top 50 draw 80% of requests, roughly one request in five risks a page-in. Transferring 117 MB over a 25 GB/s host link takes about 4.7 ms plus allocation and synchronisation, acceptable inside a 500 ms TTFT budget but ruinous if it recurs per token. Sensitivity: halving rank to 16 doubles resident count and halves transfer, while adapting only attention \(q\) and \(v\) cuts size by roughly 3.5x; conversely FP32 storage doubles everything for no serving benefit.</p>
+<p>Edge cases include rank heterogeneity breaking kernel assumptions, adapters trained against a different base revision silently degrading quality, and merged-versus-unmerged numerics differing enough to fail exact-match evaluations. Security isolation matters: a routing bug that applies tenant A's adapter to tenant B's request is both a correctness and a confidentiality incident, so adapter identity must be bound to the request and audited. Cache thrashing under adversarial or merely uniform traffic can make p99 TTFT dominated by paging, and evicting an adapter mid-generation must be prevented by reference counting. Long-tail adapters also complicate capacity planning because registration count, not traffic, drives storage and compliance review.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If resident pool capacity covers adapters producing at least 95% of traffic, then CPU paging for the tail is reasonable; below that, add replicas or shard tenants by adapter affinity.</li>
+<li>If a batch routinely touches more distinct adapters than about half its sequences, then expect segmented-kernel overhead and consider grouping or capping concurrent adapters per step.</li>
+<li>If rank exceeds 64 for routine tenants, then require justification, because memory and page-in cost scale linearly with rank.</li>
+<li>If page-in adds more than 10% to p95 TTFT, then pre-warm on tenant session start or pin hot adapters.</li>
+<li>If an adapter's base-model version does not match the served base exactly, then refuse to load it rather than serving degraded output.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation of Large Language Models</a></li>
+<li><a href="https://arxiv.org/abs/2311.03285">S-LoRA: Serving Thousands of Concurrent LoRA Adapters</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>One base, many rank-r deltas; segmented kernels batch mixed adapters.</li>
@@ -558,7 +600,7 @@ max_resident_adapters = adapter_pool_bytes / avg_adapter_bytes</code></pre>
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0394-structured-outputs-and-grammar-constrained-decoding-in-serving.html'>&larr; Structured outputs and grammar-constrained decoding in serving</a><a class='next' href='0396-multimodal-embedding-and-pooling-serving.html'>Multimodal, embedding and pooling serving &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

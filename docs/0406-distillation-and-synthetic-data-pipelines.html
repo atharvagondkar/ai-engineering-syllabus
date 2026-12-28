@@ -4,6 +4,9 @@
 <title>Distillation and synthetic data pipelines · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="distillation-and-synthetic-data-pipelines">Distillation and synthetic data pipelines</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Distillation and synthetic data pipelines</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,641 words · ~8 min read</div><article><h1 id="distillation-and-synthetic-data-pipelines">Distillation and synthetic data pipelines</h1>
 <blockquote>L17. Models, post-training &amp; AI security latest (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Distillation trains a smaller student model on a larger teacher's outputs — answers, reasoning traces, preference labels or soft distributions — while synthetic data pipelines generate training/eval data programmatically with quality gates. Together they convert frontier-model capability into cheaper, faster, deployable models and data assets.</p>
@@ -493,7 +496,27 @@ data_value ~= coverage x correctness x difficulty_match x diversity
 dedup: exact hash + near-dup (MinHash/embedding similarity) before training</code></pre>
 <p>Contamination control: synthetic eval data must not leak into training; hold out seed tasks, check overlap against benchmarks, and keep provenance (teacher model/version, prompt, filters) per example. Licensing/terms of teacher outputs must permit training use. Curriculum: difficulty matched to student capacity — traces too hard teach mimicry without understanding; rejection sampling (keep only verified-correct teacher outputs) raises correctness.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Distillation and synthetic data pipelines</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Distil behaviour on your task distribution, not generic text</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Verification and dedup decide data value more than volume</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Held-out human eval; never grade student against teacher-</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">generated answers alone</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Provenance and licence check per dataset</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Distillation and synthetic data pipelines                          |
 +--------------------------------------------------------------------+
                                   |
@@ -516,7 +539,7 @@ dedup: exact hash + near-dup (MinHash/embedding similarity) before training</cod
                                   v
 +--------------------------------------------------------------------+
 | 4. Provenance and licence check per dataset                        |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: distilling a frontier teacher into an 8B student for support-ticket classification+drafting. Generate 120k synthetic tickets across 40 categories with edge cases, teacher labels and drafts, verifier rules check format/policy, dedup removes 18%, human review samples 1% finding 96% label accuracy. Student SFT reaches 91% of teacher task score at 1/15 inference cost and 4x lower latency. Eval set is human-written held-out tickets, never synthetic, to avoid measuring agreement with teacher biases. Failure slice: rare categories with few seeds underperform — fix is targeted seed expansion, not more generic volume.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +567,29 @@ dedup: exact hash + near-dup (MinHash/embedding similarity) before training</cod
 <p><strong>Q3. Rationale vs answer-only?</strong> Model answer: traces help reasoning transfer but cost tokens and may be unfaithful; test both, consider trace training with answer-only inference via format control.</p>
 <p><strong>Q4. When distillation fails?</strong> Model answer: student too small for task complexity, teacher weak in domain, distribution mismatch; measure quality gap per slice.</p>
 <p><strong>Q5. Synthetic data quality gates?</strong> Model answer: verifiers where possible, classifier/judge filters with human audit samples, dedup, difficulty/diversity metrics, label-accuracy estimation.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="derivation-temperature-kl-and-what-soft-labels-actually-transfer">Derivation: temperature, KL and what soft labels actually transfer</h3>
+<p>Logit distillation matches temperature-softened distributions \(p_i=\exp(z_i/T)/\sum_j\exp(z_j/T)\) between teacher and student. At \(T=1\) the student mostly learns the teacher's argmax; as \(T\) rises, probability mass spreads to runner-up classes, exposing similarity structure — which wrong answers the teacher considers plausible. The gradient of the KL term scales as \(1/T^2\), so the standard recipe multiplies the soft loss by \(T^2\) to keep its magnitude comparable across temperatures. Sequence-level distillation has no such knob: the student sees one sampled string, so teacher uncertainty is destroyed unless multiple samples or logprobs are retained. That information loss is quantifiable: a teacher distribution with entropy \(H\) bits per token, collapsed to one sample, discards exactly the alternatives that would have taught calibration.</p>
+<div class="math-display">\[\mathcal{L}= \alpha T^2\, D_{\mathrm{KL}}\!\left(p_{\text{teacher}}^{(T)}\,\|\,p_{\text{student}}^{(T)}\right) + (1-\alpha)\,\mathcal{L}_{\text{CE}}(y_{\text{hard}})\]</div>
+<p>Synthetic-data value compounds multiplicatively, not additively. If generation correctness is \(c\), dedup keeps fraction \(d\) of unique patterns, and distribution match to real traffic is \(m\), effective examples scale roughly as \(N \cdot c \cdot m\) with diversity capped by \(dN\); doubling \(N\) while \(c\) falls from 0.95 to 0.80 can reduce effective data. Filtering is therefore a multiplication on quality, whereas generation is only an addition to volume.</p>
+<h3 id="second-quantified-hypothetical">Second quantified hypothetical</h3>
+<p>Second quantified hypothetical (distinct from the worked example above): distilling a teacher into a student for invoice-field extraction, 200,000 synthetic invoices at a hypothetical $0.02 generation cost each is $4,000. A verifier rejects 12%, dedup removes a further 15% of survivors, leaving about 149,600 usable examples — effective cost $0.027 per kept example, not $0.02. Human audit of 500 kept examples finds 97% field accuracy, so roughly 4,500 wrong labels remain in training. Sensitivity: tightening the verifier to reject 25% raises kept-example cost to about $0.031 but, if audit accuracy rises to 99.2%, wrong labels fall to roughly 1,000. If each wrong-label pattern costs more in downstream correction than the $0.004/example premium, the stricter filter wins; if the student will be retrained monthly anyway, the cheaper, noisier set may be rational. The decision hinges on error cost, not on dataset size pride.</p>
+<h3 id="edge-cases-and-failure-signatures">Edge cases and failure signatures</h3>
+<p>Mode collapse in self-instruct generation: seeds from a narrow template produce thousands of paraphrases that pass dedup thresholds yet cover one behaviour. Teacher style leakage — the student reproduces the teacher's refusal phrasing, formatting tics or watermark-like patterns, which can breach terms or confuse users. Rare-slice starvation hides inside aggregate accuracy: 97% overall can coexist with 60% on the 2% of traffic that is handwritten, non-English or adversarial. Synthetic eval contamination is subtler than train contamination: near-duplicates of eval items generated from shared seeds inflate scores without any exact match. Finally, rationale traces can be post-hoc rationalisations; training on them teaches confident explanation of wrong answers.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If audit label accuracy is below ~95% on any slice exceeding 5% of traffic, then fix generation/verification for that slice before scaling volume.</li>
+<li>If near-duplicate rate exceeds ~20%, then expand seed diversity; more samples from the same seeds buy almost no coverage.</li>
+<li>If student–teacher disagreement on sampled production traffic rises week over week, then schedule re-distillation; the student is freezing stale behaviour.</li>
+<li>If inference volume is under the break-even where generation plus training amortises within the model's useful life, then call the teacher (or a hosted small model) instead of distilling.</li>
+<li>If licence terms for teacher outputs are ambiguous, then treat the dataset as unusable for training until cleared — provenance records must name teacher, version, date and filter chain per example.</li>
+</ul>
+<p>A practical sequencing note: freeze the golden human-labelled set and slice definitions before the first generation run, because changing slices mid-pipeline makes successive students incomparable. Version every dataset with its filter thresholds, not just its teacher, since a threshold change alone can shift label accuracy by more than a teacher upgrade, and reproducibility demands knowing which knob moved.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1503.02531">Distilling the Knowledge in a Neural Network (arXiv:1503.02531)</a></li>
+<li><a href="https://arxiv.org/abs/2212.10560">Self-Instruct (arXiv:2212.10560)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Distil behaviour on your task distribution, not generic text.</li>
@@ -557,7 +603,7 @@ dedup: exact hash + near-dup (MinHash/embedding similarity) before training</cod
 <p>Cost accounting should include teacher generation at scale, human audit sampling, filtering infrastructure and retraining cycles, amortised against inference savings over expected query volume. Distillation that saves money only after two years of traffic may still be right for latency or data-residency reasons, but the justification should be explicit rather than assumed from per-query price ratios.</p>
 <p>Finally, keep a human-labelled golden set untouched by every generation and filtering iteration; it is the only stable yardstick across teacher versions, student sizes and pipeline changes over time.</p></article><nav class='pager'><a href='0405-post-training-latest-rlhf-dpo-grpo-rlvr.html'>&larr; Post-training latest: RLHF, DPO, GRPO/RLVR</a><a class='next' href='0407-direct-and-indirect-prompt-injection-defence-in-depth.html'>Direct and indirect prompt injection defence-in-depth &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#derivation-temperature-kl-and-what-soft-labels-actually-transfer'>Derivation: temperature, KL and what soft labels actually transfer</a><a class='toc-3' href='#second-quantified-hypothetical'>Second quantified hypothetical</a><a class='toc-3' href='#edge-cases-and-failure-signatures'>Edge cases and failure signatures</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

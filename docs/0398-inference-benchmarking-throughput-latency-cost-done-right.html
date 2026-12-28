@@ -4,6 +4,9 @@
 <title>Inference benchmarking: throughput, latency, cost done right · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="inference-benchmarking-throughput-latency-cost-done-right">Inference benchmarking: throughput, latency, cost done right</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Inference benchmarking: throughput, latency, cost done right</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,630 words · ~8 min read</div><article><h1 id="inference-benchmarking-throughput-latency-cost-done-right">Inference benchmarking: throughput, latency, cost done right</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Inference benchmarking measures serving performance as users experience it: time to first token (TTFT), inter-token latency (ITL/TPOT), end-to-end latency percentiles, throughput at a stated latency SLO (goodput), and cost per million tokens or per completed task — under a declared model, hardware, precision, prompt/output length distribution and arrival pattern.</p>
@@ -494,7 +497,27 @@ cost_per_1M_output_tokens = GPU_hourly_cost x replicas / (goodput_tokens_s x 360
 cost_per_task = total serving cost / successful tasks (eval-defined success)</code></pre>
 <p>Report percentiles (p50/p95/p99), not means; latency distributions are heavy-tailed. Sweep concurrency/request rate to find the knee where queueing explodes, and report performance at the knee with headroom, not at saturation. Separate input vs output token costs: prefill and decode have different economics, and cached input tokens cheaper still.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Inference benchmarking: throughput, latency, cost done right</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Pin workload: length distributions, arrival pattern, cache</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">state, precision</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. TTFT + ITL percentiles + goodput under SLO + cost/task</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Open-loop load; sweep to the knee</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Separate input, cached-input and output token economics</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Inference benchmarking: throughput, latency, cost done right       |
 +--------------------------------------------------------------------+
                                   |
@@ -517,7 +540,7 @@ cost_per_task = total serving cost / successful tasks (eval-defined success)</co
                                   v
 +--------------------------------------------------------------------+
 | 4. Separate input, cached-input and output token economics         |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: two configs on identical GPUs, workload p50 prompt 1,200 tokens, p95 6,000, outputs p50 300. Config A (huge batch): 9,000 tokens/s aggregate, TTFT p95 2.8 s, ITL p95 180 ms. Config B (tuned budget): 6,500 tokens/s, TTFT p95 550 ms, ITL p95 65 ms. SLO: TTFT p95 &lt; 800 ms, ITL p95 &lt; 100 ms. Config A goodput is near zero at peak load despite higher raw throughput; Config B delivers 6,500 goodput tokens/s. At a hypothetical $3/GPU-hour, B costs about <code>$3/(6500x3600) x 1e6 ≈ $0.13</code> per 1M output tokens before input-token and platform costs. The benchmark conclusion reverses the headline number.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +568,25 @@ cost_per_task = total serving cost / successful tasks (eval-defined success)</co
 <p><strong>Q3. Throughput doubled, users unhappy — how?</strong> Model answer: larger batches/queues raise aggregate tokens/s while TTFT/ITL breach SLO; goodput fell while throughput rose.</p>
 <p><strong>Q4. Open vs closed loop?</strong> Model answer: open-loop fixes arrival rate regardless of server speed, exposing queueing; closed-loop fixes concurrency and self-throttles, understating latency under overload.</p>
 <p><strong>Q5. Cost metric for leadership?</strong> Model answer: cost per successful task at SLO, with cost/1M input/output/cached tokens as supporting detail.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Inference benchmarking is an exercise in defining the estimand before measuring anything: throughput at what latency, over what token-length distribution, with what cache state, and counting which tokens. The central relationship is that aggregate throughput rises with batch size while per-sequence latency worsens, tracing a Pareto frontier rather than a single number. Goodput cuts this frontier with service objectives, counting only work completed inside TTFT and inter-token latency bounds. Cost per million tokens then divides hourly system cost by goodput, not by raw throughput, which is why a configuration can win a leaderboard and lose a production decision.</p>
+<div class="math-display">\[\mathrm{goodput}=\frac{\mathrm{tokens\ from\ requests\ meeting\ SLO}}{\mathrm{elapsed\ time}},\qquad \mathrm{cost/Mtok}=\frac{\mathrm{hourly\ cost}}{\mathrm{goodput}\times3600}\times10^6\]</div>
+<p>Measurement design must control confounders: warmup and compilation, prefix cache hits from repeated benchmark prompts, tokeniser differences that change token counts for identical text, sampling parameters that change output length, and open-loop versus closed-loop load generation. Closed-loop clients with fixed concurrency hide queueing by slowing down when the server slows, understating tail latency at a given offered load; open-loop arrival processes expose overload honestly but require care to avoid measuring the load generator itself. Percentiles need enough samples: a p99 estimate from 200 requests rests on two observations and should be reported with that uncertainty.</p>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Suppose a benchmark reports 12,000 output tokens/s using 512-token prompts repeated verbatim, so prefix caching serves most prefill. Production prompts average 3,000 unique tokens with 200 output tokens; prefill work per request rises roughly sixfold while decode work falls, and the same fleet sustains only 3,500 output tokens/s at SLO. At a hypothetical 2.40 dollars per GPU-hour, the benchmark implies about 0.056 dollars per million output tokens, whereas production goodput implies about 0.19 dollars, a 3.4x budgeting error. Sensitivity: enabling chunked prefill may recover inter-token latency but not total prefill FLOPs; raising prompt cache hit rate from 0% to 50% roughly halves prefill demand and could lift goodput toward 5,500 tokens/s; shortening outputs further makes the system prefill-bound, so output-token throughput becomes a misleading denominator and cost should be quoted per request or per total token.</p>
+<p>Edge cases include benchmark overfitting to one shape, where kernel autotuning and CUDA graph buckets flatter the tested batch size; silent truncation when prompts exceed context; and comparing quantised against full-precision models without an accuracy gate, which prices speed bought with quality. Energy and cost boundaries matter too: excluding host CPU, networking, idle headroom and failed requests understates true cost per token. Long-tail behaviour during autoscaling, model loading and cache cold start belongs in a separate cold benchmark, not averaged away. Finally, reporting mean latency for a streaming product misleads, because users experience TTFT and the slowest inter-token gaps, not the average.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If a result lacks prompt and output length distributions, cache state and concurrency or arrival rate, then treat it as marketing, not evidence.</li>
+<li>If p95 TTFT or inter-token latency breaches SLO at the tested load, then report goodput at the highest load that meets SLO instead of peak throughput.</li>
+<li>If benchmark prompts repeat, then run a cache-cold variant with unique prompts and report both numbers.</li>
+<li>If two systems differ by under about 5% on goodput, then decide on operability, accuracy and cost boundary rather than declaring a winner.</li>
+<li>If cost per million tokens excludes headroom and failures, then recompute with production utilisation before using it in pricing.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://mlcommons.org/benchmarks/inference-datacenter/">MLCommons MLPerf Inference benchmarks</a></li>
+<li><a href="https://github.com/ray-project/llmperf">LLMPerf: LLM performance benchmarking tool</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Pin workload: length distributions, arrival pattern, cache state, precision.</li>
@@ -563,7 +605,7 @@ cost_per_task = total serving cost / successful tasks (eval-defined success)</co
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0397-openai-compatible-serving-routing-and-autoscaling.html'>&larr; OpenAI-compatible serving, routing and autoscaling</a><a class='next' href='0399-sglang-radixattention-tensorrt-llm-dynamo-llama-cpp-comparisons.html'>SGLang RadixAttention, TensorRT-LLM, Dynamo, llama.cpp comparisons &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

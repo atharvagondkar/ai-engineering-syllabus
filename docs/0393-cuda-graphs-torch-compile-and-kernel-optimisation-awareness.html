@@ -4,6 +4,9 @@
 <title>CUDA graphs, torch.compile and kernel optimisation awareness · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="cuda-graphs-torch-compile-and-kernel-optimisation-awareness">CUDA graphs, torch.compile and kernel optimisation awareness</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>CUDA graphs, torch.compile and kernel optimisation awareness</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,657 words · ~8 min read</div><article><h1 id="cuda-graphs-torch-compile-and-kernel-optimisation-awareness">CUDA graphs, torch.compile and kernel optimisation awareness</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>CUDA graphs capture a fixed sequence of GPU kernel launches into a replayable graph, eliminating per-kernel CPU launch overhead. <code>torch.compile</code> JIT-compiles PyTorch model code into fused kernels (via TorchInductor/Triton). Kernel optimisation — FlashAttention-class attention, fused RMSNorm/RoPE/MLP operations, persistent matmuls — reduces memory traffic and launch count inside the model. Serving engines such as vLLM combine all three, with piecewise/full graph modes and attention-backend selection.</p>
@@ -493,7 +496,24 @@ graph_gain ~= launches_eliminated x launch_overhead / step_time
 memory_traffic_fused &lt; sum of unfused intermediate reads/writes</code></pre>
 <p>FlashAttention tiles attention in SRAM, avoiding materialising the <code>seq x seq</code> score matrix in HBM — memory linear in sequence length, large speedups at long context. Attention backend choice (FlashAttention, FlashInfer, Triton, native) interacts with head dimension, dtype, sliding window, MLA and paged KV support; the fastest backend on one model may not support another's features.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">CUDA graphs, torch.compile and kernel optimisation awareness</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Graphs remove launch overhead</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Gains largest at small batch/model</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Static shapes required: padding and capture-size choice matter</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Startup cost (compile+capture) is part of autoscaling design</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | CUDA graphs, torch.compile and kernel optimisation awareness       |
 +--------------------------------------------------------------------+
                                   |
@@ -515,7 +535,7 @@ memory_traffic_fused &lt; sum of unfused intermediate reads/writes</code></pre>
                                   v
 +--------------------------------------------------------------------+
 | 4. Startup cost (compile+capture) is part of autoscaling design    |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: 8B model, batch 8 decode, eager step 18 ms of which CPU launch/scheduling gaps total 6 ms (GPU idle bubbles). CUDA graphs cut launch overhead to near zero: step ~12.5 ms, ITL improves ~30%, throughput rises similarly. At batch 128, step is 45 ms mostly GPU compute; graphs save the same ~5 ms, about 11%. Compilation adds fusion gains in both cases but costs, say, 3 minutes startup — unacceptable for scale-to-zero cold starts unless compile cache is baked into the image and warmup is budgeted. Measure startup, steady-state and tail separately; optimising one can wreck another.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -541,6 +561,25 @@ memory_traffic_fused &lt; sum of unfused intermediate reads/writes</code></pre>
 <p><strong>Q3. torch.compile risks in production?</strong> Model answer: startup/compile time, graph breaks, harder debugging, version sensitivity; mitigate with compile cache in image, warmup budget and eager fallback alerts.</p>
 <p><strong>Q4. How choose attention backend?</strong> Model answer: check feature support (paged KV, sliding window, MLA, dtype, head dim), then benchmark TTFT/ITL at production context lengths on target GPU.</p>
 <p><strong>Q5. Cold start budget?</strong> Model answer: image pull + weight load + compile + graph capture + warmup; each stage measured, cached or pre-warmed according to autoscaling SLO.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Kernel-launch overhead is a fixed tax per operator, so its importance is determined by arithmetic intensity and batch size rather than by model size alone. If a decode step launches \(K\) kernels, each costing \(\ell\) seconds of CPU launch and scheduling time that is not overlapped, eager step time is approximately GPU busy time plus the exposed launch gap. CUDA graphs capture the kernel sequence once and replay it with one launch, removing most per-kernel CPU work, but they do not make the kernels themselves faster. Compilation through Inductor additionally fuses elementwise chains and may choose better matmul templates, reducing both \(K\) and memory traffic; the two effects must be measured separately or gains get double-counted.</p>
+<div class="math-display">\[T_{\mathrm{eager}}\approx T_{\mathrm{GPU}}+K\ell_{\mathrm{exposed}},\qquad \mathrm{speedup}_{\mathrm{graph}}\approx \frac{T_{\mathrm{GPU}}+K\ell_{\mathrm{exposed}}}{T_{\mathrm{GPU}}+\ell_{\mathrm{replay}}}\]</div>
+<p>For a memory-bound decode step, \(T_{\mathrm{GPU}}\) is roughly weight bytes read divided by HBM bandwidth, nearly independent of small batch, whereas \(K\ell\) is also fixed; hence graphs matter most at batch 1 to 16. As batch grows, matmuls become compute-bound, \(T_{\mathrm{GPU}}\) rises, and the same absolute saving becomes a small percentage. Graph capture also pins static input and output buffers and often a private memory pool per captured shape, so capturing many batch sizes trades HBM that could hold KV cache for launch savings.</p>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Suppose a 3B FP8 model reads about 3 GB of weights per decode step; at 2 TB/s effective HBM bandwidth the weight-streaming floor is 1.5 ms, and attention plus sampling bring GPU time to 2.2 ms. With 600 kernels and 4 microseconds exposed launch cost each, eager time is \(2.2+2.4=4.6\) ms; graph replay at 0.05 ms gives about 2.25 ms, roughly a 2x inter-token latency improvement. Sensitivity: if fusion first cuts kernel count to 250, eager time falls to 3.2 ms and the graph gain shrinks to about 30%; if batch rises to 64 and GPU time becomes 9 ms, the same 2.4 ms launch tax is only about 21% of eager time; if the runtime already overlaps launches on another stream, exposed \(\ell\) may be near zero and graphs add risk without benefit.</p>
+<p>Edge cases are mostly correctness and operability traps. Data-dependent control flow, dynamic shapes, CPU synchronisation inside the captured region, and allocations during capture either break capture or force graph breaks and recompiles. Padding to captured batch buckets wastes compute when request counts fall between buckets, and a bucket ladder that is too fine consumes memory and warmup time. Compiled kernels can regress on unseen shapes, change numerics through fusion and reduced-precision accumulation, or silently fall back for an unsupported operator, so a benchmark on one shape does not certify the fleet. Cold start is the other failure: autotuning and capture during scale-up can make a new replica miss its readiness deadline even while steady-state latency improves.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If profiling shows GPU idle gaps above 15% of decode step time, then enable CUDA graphs for decode before buying larger GPUs.</li>
+<li>If batch is routinely above 64 and idle gaps are under 5%, then prioritise fusion, quantisation and scheduling over graph capture.</li>
+<li>If captured-shape memory would displace more than about 10% of KV capacity, then use a coarse bucket ladder such as powers of two and pad.</li>
+<li>If compile plus capture exceeds the autoscaling readiness budget, then bake caches into the image, warm up offline, or serve eager until graphs are ready.</li>
+<li>If a compiled build changes outputs beyond the agreed numeric tolerance on regression prompts, then block rollout regardless of speed.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.pytorch.org/docs/main/generated/torch.compile.html">PyTorch documentation: torch.compile</a></li>
+<li><a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#cuda-graphs">NVIDIA CUDA C++ Programming Guide: CUDA Graphs</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Graphs remove launch overhead; compile fuses ops; FlashAttention cuts HBM traffic.</li>
@@ -558,7 +597,7 @@ memory_traffic_fused &lt; sum of unfused intermediate reads/writes</code></pre>
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0392-parallelism-tensor-pipeline-expert-data-context.html'>&larr; Parallelism: tensor, pipeline, expert, data, context</a><a class='next' href='0394-structured-outputs-and-grammar-constrained-decoding-in-serving.html'>Structured outputs and grammar-constrained decoding in serving &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

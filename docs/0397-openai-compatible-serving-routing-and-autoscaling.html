@@ -4,6 +4,9 @@
 <title>OpenAI-compatible serving, routing and autoscaling · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="openai-compatible-serving-routing-and-autoscaling">OpenAI-compatible serving, routing and autoscaling</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>OpenAI-compatible serving, routing and autoscaling</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,683 words · ~8 min read</div><article><h1 id="openai-compatible-serving-routing-and-autoscaling">OpenAI-compatible serving, routing and autoscaling</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>OpenAI-compatible serving exposes chat/completions/embeddings APIs in the de-facto OpenAI request/response format (as <code>vllm serve</code> and similar engines do), behind a router/load balancer that distributes requests across replicas, with autoscaling driven by queue depth, latency SLOs and GPU capacity signals rather than CPU utilisation.</p>
@@ -493,7 +496,27 @@ queue_time_budget = TTFT_SLO - prefill_time - network_time
 scale_trigger: predicted queue time &gt; budget for N minutes, or queue depth &gt; threshold</code></pre>
 <p>Admission control protects SLOs: bounded queues, per-tenant concurrency/token quotas, load shedding with 429/503 and retry-after, priority classes for interactive vs batch traffic.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">OpenAI-compatible serving, routing and autoscaling</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. OpenAI-compatible API is the ecosystem interface</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Route for cache warmth with queue guardrails</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Autoscale on queue time and SLO goodput, never CPU</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Cold start is minutes: pre-warm, cache weights, keep a replica</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">floor</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | OpenAI-compatible serving, routing and autoscaling                 |
 +--------------------------------------------------------------------+
                                   |
@@ -516,7 +539,7 @@ scale_trigger: predicted queue time &gt; budget for N minutes, or queue depth &g
 +--------------------------------------------------------------------+
 | 4. Cold start is minutes: pre-warm, cache weights, keep a replica  |
 | floor                                                              |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: peak 300 requests/s, average 800 prompt + 250 output tokens, replica goodput at SLO is 6,000 output tokens/s with TTFT p95 under 600 ms. Output demand is 75,000 tokens/s, needing ~13 replicas plus headroom → 16. Cold start 4 minutes means autoscaling reacting to queue depth alone breaches TTFT during a 2x traffic spike; mitigation is predictive/pre-warmed capacity for known peaks, minimum replica floor, and shedding batch traffic first. Prefix-aware routing raising cache hit rate from 40% to 70% cuts prefill demand materially, effectively adding replicas for free — measure hit rate by route.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +566,25 @@ scale_trigger: predicted queue time &gt; budget for N minutes, or queue depth &g
 <p><strong>Q3. Overload behaviour?</strong> Model answer: bounded queues, priority shedding (batch first), per-tenant quotas, fast 429 with retry-after; protect interactive SLO goodput.</p>
 <p><strong>Q4. Cold-start reduction?</strong> Model answer: node-local weight cache, pre-pulled images, compile/graph cache in image, warmup requests, minimum warm replicas.</p>
 <p><strong>Q5. Compatibility risks?</strong> Model answer: tool calling, structured outputs, streaming semantics and usage accounting vary; maintain contract tests against the exact engine version.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>An OpenAI-compatible surface is a compatibility contract, not a capacity model: identical request JSON can hide wildly different token counts, cache states and sampling costs. Capacity planning must therefore convert requests into token work. By Little's law, mean concurrency equals arrival rate times mean residence time, and residence time for generation is dominated by output tokens divided by per-sequence decode rate, which itself falls as batch grows. Autoscaling on request rate or GPU utilisation alone misses this, because a replica at 100% utilisation may be delivering excellent goodput or may be queueing so deeply that every request misses its latency objective.</p>
+<div class="math-display">\[C=\lambda W,\qquad \lambda_{\mathrm{out}}=\lambda\,\mathbb{E}[T_{\mathrm{out}}],\qquad N_{\mathrm{replicas}}\geq \frac{\lambda_{\mathrm{out}}}{G_{\mathrm{replica}}(SLO)}\times(1+\mathrm{headroom})\]</div>
+<p>Here \(G_{\mathrm{replica}}(SLO)\) is measured goodput: output tokens per second while meeting TTFT and inter-token latency targets at a representative prompt-length mix. Routing interacts with capacity through prefix cache locality; sending a request to the replica holding its system prompt or conversation prefix converts prefill compute into a cache hit, effectively raising \(G\). But affinity routing concentrates load, so the router must balance cache benefit against queue depth, typically with a score combining estimated wait and prefix match length. Streaming responses complicate load balancing because connections are long-lived and a replica can look idle in request count while carrying many active generations.</p>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Imagine an internal platform at 120 requests/s with mean 1,500 prompt and 400 output tokens, where one replica sustains 4,800 output tokens/s inside SLO. Output demand is 48,000 tokens/s, requiring 10 replicas before headroom, or 13 with 30% headroom. Mean residence time at 35 tokens/s per sequence is about 11.4 s, so Little's law implies roughly 1,370 concurrent generations, a number that surprises teams who sized connection pools for hundreds. Sensitivity: if a product change doubles mean output length to 800 tokens, replica need doubles even though request rate is flat; if prefix-aware routing lifts cache hit rate enough to cut effective prefill by 40%, goodput per replica might rise to about 6,000 tokens/s and replica need falls to 11; if cold start is 6 minutes and traffic can double in 3 minutes, reactive autoscaling mathematically cannot hold SLO without a warm floor.</p>
+<p>Edge cases live in protocol semantics. Clients assume streaming chunks, finish reasons, usage accounting and error shapes; a gateway that buffers streams, miscounts cached tokens, or returns a different error code breaks SDK retries and billing reconciliation. Retries are a load amplifier: a client retrying a timed-out generation duplicates token work, and idempotency keys rarely exist for completions, so gateway timeouts must exceed realistic generation time or shed load explicitly. Model name aliasing is another trap, where silently rerouting a pinned model name to a newer checkpoint changes behaviour for every tenant at once. Multi-tenant fairness needs token-based quotas, because one tenant sending 100k-token prompts can starve others while staying under a request-rate limit.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If autoscaling signals disagree, then scale on queued token work and SLO goodput, not raw GPU utilisation or request count.</li>
+<li>If cold start exceeds the traffic ramp time, then maintain a warm floor or predictive pre-warming for known peaks; reactive scaling alone will breach TTFT.</li>
+<li>If prefix cache hit rate differs by more than about 20 points between routing policies, then adopt cache-aware routing with a queue-depth guardrail.</li>
+<li>If p95 output length is more than 3 times the mean, then capacity-plan on token percentiles and cap max tokens per tenant tier.</li>
+<li>If retry traffic exceeds roughly 5% of generations, then fix timeouts, backoff and load shedding before adding replicas.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://platform.openai.com/docs/api-reference">OpenAI API reference</a></li>
+<li><a href="https://docs.vllm.ai/">vLLM documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>OpenAI-compatible API is the ecosystem interface; verify tool/structured/streaming details.</li>
@@ -561,7 +603,7 @@ scale_trigger: predicted queue time &gt; budget for N minutes, or queue depth &g
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0396-multimodal-embedding-and-pooling-serving.html'>&larr; Multimodal, embedding and pooling serving</a><a class='next' href='0398-inference-benchmarking-throughput-latency-cost-done-right.html'>Inference benchmarking: throughput, latency, cost done right &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

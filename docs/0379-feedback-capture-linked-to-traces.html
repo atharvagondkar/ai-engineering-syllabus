@@ -4,6 +4,9 @@
 <title>Feedback capture linked to traces · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="feedback-capture-linked-to-traces">Feedback capture linked to traces</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Feedback capture linked to traces</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,737 words · ~9 min read</div><article><h1 id="feedback-capture-linked-to-traces">Feedback capture linked to traces</h1>
 <h2 id="definition">Definition</h2>
 <p>Feedback capture linked to traces attaches user and system quality signals — thumbs up/down, star ratings, edits, regenerations, copy actions, escalations to humans, task completion/abandonment, explicit corrections — to the trace ID of the run that produced the output. The linkage is the point: a thumbs-down alone is a mood; a thumbs-down joined to the full span tree, versions, retrieved evidence and tool calls is a debuggable, curatable eval case. Feedback pipelines validate and deduplicate signals, join them to traces in the observability store, aggregate by slice/version, and route negative examples into failure review and golden-set curation.</p>
 <h2 id="intuition">Intuition</h2>
@@ -494,7 +497,30 @@
  -&gt; verify fixes against those cases; watch signal rates post-release</code></pre>
 <p>Bias awareness: feedback is self-selected — unhappy users and delighted users over-report; rates are comparable across versions/slices, not absolute quality. Denominators matter: negative-feedback rate per 1,000 completed tasks, split by intent, beats raw counts. Edit distance between model output and user-corrected version is a rich signal for writing/coding assistants. Privacy: comments may contain personal data; treat feedback store with production-data controls, sanitise before eval-set entry.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Feedback capture linked to traces</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Every feedback event carries trace ID</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Rates per completed task by slice/version - never raw counts</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Cluster negatives, curate confirmed failures into golden set,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">verify fixes</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Feedback is self-selected: compare across versions, not as</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">absolute quality</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Feedback capture linked to traces                                  |
 +--------------------------------------------------------------------+
                                   |
@@ -520,7 +546,7 @@
 | absolute quality                                                   |
 +--------------------------------------------------------------------+
                                   |
-  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: writing assistant with thumbs and edit tracking. After a prompt change, thumbs-down rate rises 1.9% → 2.6% overall; version-split aggregation shows the rise concentrated in formal-email intent (4.1%), while other intents are flat. Linked traces for 60 negative formal-email runs: judge-assisted clustering finds tone too casual in 70% — the conciseness prompt removed formality markers. Curated cases enter the golden set as a tone slice; prompt revised with intent-conditional formality; offline tone slice recovers, online negative rate returns to 1.8% within a week of canary. Without trace linkage, the team would have seen a vague satisfaction dip and debated anecdotes.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +571,18 @@
 <p><strong>Q: How do you encourage useful feedback?</strong> A: Low-friction signals at the moment of use, optional comment prompts on negative, and visible responsiveness. Never gate task completion on rating.</p>
 <p><strong>Q: Edit signals in coding/writing tools?</strong> A: Acceptance rate and edit distance per suggestion, by task type; large edits after acceptance indicate near-miss quality that thumbs miss.</p>
 <p><strong>Q: Retention policy?</strong> A: Feedback-linked traces retained through triage and curation; aggregates long-term; payloads under standard sensitive-data retention.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Treat feedback as a sampled, self-selected measurement, not as a census of quality. Let \(N\) be completed tasks in a window, \(n\) the tasks receiving any explicit signal, and \(x\) the negative signals. Two different rates answer different questions: the conditional negativity \(p=x/n\) describes people who bothered to react, whereas the population burden \(r=x/N\) estimates how often a served task provokes a complaint. Confusing them makes a user-interface change that merely makes the thumbs button more prominent look like a quality collapse, because \(n\) rises while underlying failures stay fixed. For the conditional rate, sampling uncertainty is approximately \(\sqrt{p(1-p)/n}\), so a slice with few reactions cannot support the same conclusion as the global stream even if its percentage looks dramatic.</p>
+<div class="math-display">\[r=\frac{x}{N},\qquad \hat p=\frac{x}{n},\qquad \mathrm{SE}(\hat p)\approx\sqrt{\frac{\hat p(1-\hat p)}{n}},\qquad \text{negatives per 1,000 tasks}=1000r\]</div>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Suppose a support copilot completes 400,000 tasks in a week, 0.8% receive feedback, and 12% of that feedback is negative. Then \(n=3{,}200\), \(x=384\), and the burden is \(0.96\) negatives per 1,000 tasks. A billing slice with 20,000 tasks, 160 reactions and 32 negatives has \(\hat p=20\%\), but its standard error is \(\sqrt{0.2\cdot0.8/160}\approx3.2\) percentage points, giving a rough 95% interval of 13.8% to 26.2%. That is still separated from 12%, so investigation is warranted, yet ranking billing against another slice at 17% would be noise-chasing. Sensitivity is dominated by propensity: if a new prompt solicits feedback mainly after long answers, \(n\) may double and \(\hat p\) may fall without any model improvement, while \(r\) can rise simply because more unhappy users were invited to speak. Always report \(N\), \(n\), \(x\), coverage \(n/N\), and the rate together, segmented by solicitation surface.</p>
+<p>Edge cases begin with identity and timing. A trace identifier returned to a browser is a capability if the feedback endpoint does not check that the caller owns that run; attackers can then poison another tenant's metrics or enumerate valid runs. Duplicate taps, retries, edited comments and a user changing thumbs-down to thumbs-up need an idempotency key and a last-write rule, otherwise one angry session becomes twenty failures. Late feedback is equally treacherous: a correction arriving after trace retention expires joins to nothing, while an edit made for personal style is not necessarily evidence that the original answer was wrong. Regeneration can mean “give me another variant”, abandonment can mean a phone call interrupted the task, and copy can precede pasting into a complaint. Free-text comments may contain credentials or personal data, so promotion into a golden set requires redaction and a check that the linked trace itself is legally retainable.</p>
+<p>Decision rules should combine magnitude, volume and corroboration. If a slice has \(n&lt;100\) reactions in the window, then aggregate it over a longer period and do not page on its percentage. If negatives per 1,000 tasks rise by at least 50% relative to a matched baseline, the confidence interval for \(\hat p\) excludes that baseline, and coverage changed by less than 20%, then open a quality incident and pull linked traces. If coverage jumps first, then treat the movement as instrumentation change until a holdout surface confirms it. If explicit negatives cluster on traces sharing a prompt, retriever or tool version, then freeze that version's rollout before debating global averages. If comments allege safety, privacy or financial harm, then route single cases immediately regardless of rate, because severity is not diluted by a large denominator.</p>
+<p>A further refinement is to weight signals by diagnostic value rather than counting every click equally. A bare thumbs-down says something failed; an edit with a large normalised edit distance shows where; an escalation after three regenerations reveals effort already spent. A practical triage score can rank traces by severity, novelty of the failure cluster and slice importance, so reviewers see a representative queue instead of the loudest recent complaints. Track the conversion from feedback to confirmed defect: if hundreds of negatives produce almost no reproducible cases, the capture surface may be collecting taste, latency frustration or misunderstanding of the product boundary. That distinction decides whether the fix belongs in the model, the interface copy or the onboarding flow.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://langfuse.com/docs/evaluation/scores/overview">Langfuse — evaluation scores attached to traces</a></li>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/">OpenTelemetry — semantic conventions</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Every feedback event carries trace ID; linked traces force-retained.</li>
@@ -559,7 +597,7 @@
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0378-retrieval-and-tool-spans.html'>&larr; Retrieval and tool spans</a><a class='next' href='0380-dashboards-alerts-and-slos-for-ai-systems.html'>Dashboards, alerts and SLOs for AI systems &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

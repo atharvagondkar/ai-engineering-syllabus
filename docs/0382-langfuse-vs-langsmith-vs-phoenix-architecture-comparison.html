@@ -4,6 +4,9 @@
 <title>Langfuse vs LangSmith vs Phoenix architecture comparison · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="langfuse-vs-langsmith-vs-phoenix-architecture-comparison">Langfuse vs LangSmith vs Phoenix architecture comparison</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Langfuse vs LangSmith vs Phoenix architecture comparison</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,786 words · ~9 min read</div><article><h1 id="langfuse-vs-langsmith-vs-phoenix-architecture-comparison">Langfuse vs LangSmith vs Phoenix architecture comparison</h1>
 <blockquote>L15. Telemetry &amp; observability deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Langfuse, LangSmith and Phoenix are LLM observability and evaluation platforms: they ingest traces of model calls, retrievals and tool steps, attach scores and human feedback, manage prompts/datasets, and run offline or online evaluations. The architectural choice is mainly about data gravity and operating model — self-hosted open source, vendor SaaS tied to a framework ecosystem, or OpenTelemetry-native tracing with evaluation layered on top.</p>
@@ -494,7 +497,27 @@ stored_GB    = events x avg_span_KB / 1e6 x retention_months x replication
 eval_cost    = dataset_size x variants x judge_tokens x judge_price</code></pre>
 <p>A platform that is cheap at 100k traces/month can dominate at 50M spans/month if pricing is per event and agent traces average 20 spans.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Langfuse vs LangSmith vs Phoenix architecture comparison</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Core model everywhere: trace -&gt; spans/observations -&gt; scores</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Langfuse: self-host control; LangSmith: LangChain-native SaaS</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">speed</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Emit OTel once; route to backends</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Price on spans/events and retention, not requests</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Langfuse vs LangSmith vs Phoenix architecture comparison           |
 +--------------------------------------------------------------------+
                                   |
@@ -517,7 +540,7 @@ eval_cost    = dataset_size x variants x judge_tokens x judge_price</code></pre>
                                   v
 +--------------------------------------------------------------------+
 | 4. Price on spans/events and retention, not requests               |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a support agent handles 1.2M requests/month, 14 spans each, 2 KB/span with sampled content. That is 16.8M events and about 34 GB/month ingested before indexes/replication. If a SaaS plan charges per event, the span count — not requests — sets the bill, so dropping noisy retrieval-child spans or sampling successes at 10% cuts events to roughly 2.5M/month while keeping all errors. Self-hosting flips the cost to infrastructure plus an engineer owning upgrades, backups and ClickHouse/Postgres capacity. The worked decision: regulated data plus existing Kubernetes platform team favours self-hosted Langfuse or Phoenix; a small LangGraph team wanting annotation queues tomorrow favours LangSmith SaaS.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +568,18 @@ eval_cost    = dataset_size x variants x judge_tokens x judge_price</code></pre>
 <p><strong>Q3. What breaks at 10x volume?</strong> Model answer: ingestion cost, span cardinality, query latency over long retention, and collector backpressure. Mitigate with sampling, span pruning, retention tiers and columnar storage.</p>
 <p><strong>Q4. How do evals integrate?</strong> Model answer: production traces sampled into datasets, offline experiments per prompt/model variant, online judge scores on sampled traffic, human annotation queues for disagreements; all scores versioned by judge and rubric.</p>
 <p><strong>Q5. LangChain shop — is LangSmith automatic?</strong> Model answer: often fastest, but still check data residency, per-event cost at agent span counts, and export/migration path. Convenience now versus switching cost later.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Compare these platforms as data systems with different centres of gravity, not as feature checklists. The ingest unit is usually the span or event, so monthly volume is requests multiplied by spans per request and by the fraction retained after sampling. Storage then multiplies by retention and replication, while query cost grows with the cardinality of dimensions such as user, session, prompt version and tool name. A useful total-cost model separates variable platform charges from fixed operating labour: SaaS converts volume into a bill, self-hosting converts it into infrastructure plus upgrades, backups, access control and on-call ownership. Break-even volume is where the per-event charge equals that fixed monthly burden, and it moves whenever instrumentation adds spans.</p>
+<div class="math-display">\[E_{\text{month}}=R\cdot s\cdot p,\qquad C_{\text{SaaS}}\approx E\cdot c_{\text{event}},\qquad E_{\text{break-even}}\approx\frac{C_{\text{infra}}+C_{\text{ops}}}{c_{\text{event}}}\]</div>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Imagine 5 million requests per month, 18 spans each, and sampling that retains all errors plus enough successes to keep 25% of events overall. Ingest is \(5\text{M}\cdot18\cdot0.25=22.5\) million events monthly. At a purely hypothetical $2 per 100,000 events, the variable charge is $450; at $10 per 100,000 it is $2,250, before seats or retention add-ons. If self-hosting costs $1,800 in infrastructure plus 0.15 of an engineer-month valued at $3,000, the fixed burden is $4,800, so SaaS wins on arithmetic until volume or unit price rises several-fold. Sensitivity is dominated by span discipline: instrumenting every retrieval chunk and agent retry can push $s$ from 18 to 40, more than doubling events without any user growth, while cutting success sampling from 25% to 5% can make an apparently expensive platform cheap and still preserve error traces.</p>
+<p>Architecturally, Langfuse is often chosen when prompts, scores, datasets and traces should live in one open, self-hostable system; LangSmith is strongest when the application already lives in LangChain or LangGraph and the team wants managed evaluation and annotation workflows with minimal platform work; Phoenix appeals when OpenTelemetry/OpenInference ingestion, local or self-hosted operation and framework neutrality matter most. Those are tendencies, not laws, and each product changes quickly. Edge cases include semantic-convention mismatches that make the same span appear as a generic function in one system and a retriever in another, dataset exports that lose score provenance, and prompt-management features quietly becoming a production dependency. Data residency can veto an otherwise winning SaaS, while a self-hosted deployment without tested restore is merely a slower way to lose traces. Multi-tenant products must also check project isolation, API-key scoping and whether end-user identifiers leak into shared dashboards.</p>
+<p>Decide with gates before scores. If regulated content cannot leave your cloud, then eliminate managed options that cannot meet residency and retention terms, regardless of interface quality. If the team has no platform owner and needs annotation queues this week, then prefer the managed product that matches your framework. If traces already arrive as OpenTelemetry from several languages, then weight Phoenix or Langfuse ingestion and export fidelity above framework-specific conveniences. If forecast retained events exceed break-even for two consecutive quarters and you have Kubernetes operations capacity, then pilot self-hosting with production-shaped load. If a two-week pilot cannot reproduce one incident, one eval dataset and one prompt rollback end to end, then do not migrate on the strength of a sales comparison table.</p>
+<p>Run the pilot as a bake-off on identical instrumentation rather than three separate demos. Emit the same traces to each candidate for two weeks, then score time to answer five questions: which prompt version caused a quality dip, which tool call dominates latency, what a session cost, which dataset case regressed, and how a trace is exported for an incident report. Measure ingestion lag, query latency at production cardinality and the effort to add a custom score. Also test exit costs early: export traces, prompts, datasets and annotations in open formats, because a platform that cannot be left will eventually price like it knows that.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://langfuse.com/docs">Langfuse documentation</a></li>
+<li><a href="https://arize.com/docs/phoenix">Arize Phoenix documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Core model everywhere: trace → spans/observations → scores; datasets and prompts alongside.</li>
@@ -561,7 +596,7 @@ eval_cost    = dataset_size x variants x judge_tokens x judge_price</code></pre>
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0381-sampling-redaction-retention-and-privacy-in-telemetry.html'>&larr; Sampling, redaction, retention and privacy in telemetry</a><a class='next' href='0383-pagedattention-and-kv-cache-block-management.html'>PagedAttention and KV-cache block management &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

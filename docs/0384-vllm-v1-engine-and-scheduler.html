@@ -4,6 +4,9 @@
 <title>vLLM V1 engine and scheduler · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="vllm-v1-engine-and-scheduler">vLLM V1 engine and scheduler</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>vLLM V1 engine and scheduler</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,758 words · ~9 min read</div><article><h1 id="vllm-v1-engine-and-scheduler">vLLM V1 engine and scheduler</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>The vLLM V1 engine is a re-architecture of vLLM's serving core that separates the API/tokenisation front end from a lean EngineCore process running the scheduler and model executor, with iteration-level, token-budget scheduling that can mix prefill and decode work in one step. It is the default engine in recent vLLM releases and the base for features like chunked prefill and prefix caching.</p>
@@ -493,7 +496,33 @@ step_time  ~= f(step_tokens, batch_seqs, KV length)   # attention grows with con
 goodput    = requests meeting TTFT/ITL SLO per second, not raw tokens/s</code></pre>
 <p>Prefix-cache hits reduce prefill tokens actually computed; the scheduler accounts cached tokens separately from compute tokens. Preemption occurs when KV blocks are insufficient: lowest-priority/latest sequences are paused for recompute. Structured-output grammar state, LoRA adapter selection and multimodal encoder outputs are carried as per-request state the scheduler must respect when forming batches.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">vLLM V1 engine and scheduler</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. V1 = decoupled API/tokenisation + EngineCore + token-budget</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">scheduler</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. One step mixes decode tokens and prefill chunks under</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">max_num_batched_tokens</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Bigger budget: better prefill throughput, worse ITL tail</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. max_num_seqs must respect KV block capacity or preemption</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">thrashes</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | vLLM V1 engine and scheduler                                       |
 +--------------------------------------------------------------------+
                                   |
@@ -518,7 +547,7 @@ goodput    = requests meeting TTFT/ITL SLO per second, not raw tokens/s</code></
 +--------------------------------------------------------------------+
 | 4. max_num_seqs must respect KV block capacity or preemption       |
 | thrashes                                                           |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: <code>max_num_batched_tokens=8192</code>, 120 sequences decoding, and a new 6,000-token prompt arriving. A phase-separated engine might run the whole prefill as one step, delaying 120 decodes by the full prefill time. V1-style budgeting can schedule, say, 2,048 prefill tokens plus 120 decode tokens per step across three steps, bounding the added inter-token latency per step while still admitting the prompt. Raising the budget to 32,768 improves prefill throughput/TTFT for long prompts but makes each step longer, worsening decode ITL tails; lowering it to 2,048 smooths ITL but queues prefills. The tuning knob is therefore an SLO dial, not a free throughput win.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +573,19 @@ goodput    = requests meeting TTFT/ITL SLO per second, not raw tokens/s</code></
 <p><strong>Q3. Why can throughput rise while user latency worsens?</strong> Model answer: larger steps amortise overhead but each decode waits longer between tokens; goodput under SLO is the metric that captures both.</p>
 <p><strong>Q4. Where does tokenisation run and why?</strong> Model answer: front-end processes, overlapped with GPU work, so prompt processing does not block the engine core loop.</p>
 <p><strong>Q5. How does the scheduler handle KV exhaustion?</strong> Model answer: admission by block availability, preemption of lower-priority sequences for recompute, and backpressure via waiting queue — visible as queue time in metrics.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The V1 scheduler's central object is a per-step token budget shared by decoding sequences, which contribute one token each, and prefilling requests, which can contribute a chunk. If the budget is \(T\), there are \(D\) running decodes and the scheduler admits \(P\) prefill tokens, the accounting constraint is \(D+P\le T\), alongside a sequence-count cap and available KV blocks. Step latency is not determined by token count alone: a useful local model is \(t_{\text{step}}\approx a+c(D+P)+g(\text{context lengths})\), where \(a\) captures launch and sampling overhead, \(c\) is marginal compute per scheduled token, and \(g\) grows as attention reads longer KV histories. Raising \(T\) therefore improves prefill throughput and time-to-first-token for queued prompts, but each step becomes longer for every user already streaming.</p>
+<div class="math-display">\[D+P\le T=\texttt{max\_num\_batched\_tokens},\qquad t_{\text{step}}\approx a+c(D+P)+g(\text{KV lengths}),\qquad \text{decode throughput}\approx\frac{D}{t_{\text{step}}}\]</div>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Let \(T=4{,}096\) and \(D=180\) sequences be decoding. At most 3,916 prefill tokens fit beside them, so a 12,000-token prompt needs four scheduling steps: three chunks of 3,916 and a final 252 tokens, ignoring prefix-cache hits. If a locally measured step takes 55 ms at this budget, the new request waits roughly 220 ms of engine time before its first token, while existing users see inter-token gaps near 55 ms rather than a single unchunked stall. Raising \(T\) to 16,384 could prefill the prompt in one step, but if step time scales to about 190 ms, every streaming user absorbs that gap. Sensitivity depends on \(D\): when decodes rise to 900, the same 4,096 budget leaves only 3,196 prefill tokens, and when \(D\) approaches \(T\), admission of new prompts nearly stops even though GPU compute may still be available for a different mix.</p>
+<p>Edge cases arise when token accounting and real work diverge. Multimodal placeholders, speculative-decoding verification positions, structured-output grammar work and LoRA adapter switching can make equal token counts unequal in cost. A very long prompt at the head of a first-come queue can block many short interactive requests unless chunking and fairness limits intervene; conversely, strict priority for short requests can starve document analysis indefinitely. KV-block exhaustion can force preemption after admission, turning scheduler optimism into recomputation. CUDA-graph padding may also make small batches cost like the next captured shape, so a theoretically smoother budget does not always produce proportionally faster steps.</p>
+<p>Tune from measured SLOs in a fixed order. If p99 inter-token latency breaches while time-to-first-token has headroom, then lower \(T\) before adding replicas. If p95 time-to-first-token breaches and inter-token latency is comfortably inside target, then raise \(T\) in steps such as 2k, 4k, 8k and 16k, watching preemption and KV utilisation at each point. If running sequences hit the sequence cap while token budget remains unused, then the workload is decode-heavy and needs more KV capacity or replicas, not a larger prefill budget. If one tenant's long prompts repeatedly delay interactive traffic, then separate pools or enforce per-tenant token quotas. If preemptions rise after a budget increase, then revert it: the scheduler admitted work the cache could not sustain.</p>
+<p>Operationally, log the scheduler's decisions, not only its outcomes. Per step, record running decodes, prefill tokens admitted, waiting time of the oldest request, KV-block utilisation and preemptions. Those five series explain most latency mysteries: a time-to-first-token spike with low token budget use points at queueing or admission policy, while the same spike at full budget points at genuine compute saturation. Also record how often the sequence cap binds before the token budget, because that pattern signals decode-heavy traffic. Without this decomposition, tuning becomes superstition, with engineers raising and lowering one knob while the binding constraint sits elsewhere.</p>
+<p>One more check is fairness across arrival classes: report waiting time and first-token latency separately for short interactive prompts and long document prompts, because a single average can hide systematic starvation of whichever class the budget policy disfavours.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/">vLLM V1 user guide</a></li>
+<li><a href="https://arxiv.org/abs/2309.06180">PagedAttention / vLLM paper (arXiv:2309.06180)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>V1 = decoupled API/tokenisation + EngineCore + token-budget scheduler.</li>
@@ -562,7 +604,7 @@ goodput    = requests meeting TTFT/ITL SLO per second, not raw tokens/s</code></
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0383-pagedattention-and-kv-cache-block-management.html'>&larr; PagedAttention and KV-cache block management</a><a class='next' href='0385-continuous-batching-in-depth.html'>Continuous batching in depth &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

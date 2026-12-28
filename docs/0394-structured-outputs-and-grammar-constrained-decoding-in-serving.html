@@ -4,6 +4,9 @@
 <title>Structured outputs and grammar-constrained decoding in serving · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="structured-outputs-and-grammar-constrained-decoding-in-serving">Structured outputs and grammar-constrained decoding in serving</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Structured outputs and grammar-constrained decoding in serving</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,687 words · ~8 min read</div><article><h1 id="structured-outputs-and-grammar-constrained-decoding-in-serving">Structured outputs and grammar-constrained decoding in serving</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Structured-output serving constrains generation so the model can only emit tokens that keep the output valid under a JSON Schema, regular expression, context-free grammar or enum. Engines integrate grammar state into decoding: at each step a mask of allowed tokens is computed from the parser state and applied to logits before sampling.</p>
@@ -492,7 +495,27 @@ logits_masked[t] = logits[t] if t in allowed else -inf
 overhead/step = mask_compute_time + mask_apply_time (must hide under GPU step)</code></pre>
 <p>Costs: schema compilation time (cache by schema hash), per-step mask computation scaling with batch and grammar complexity, and possible quality effects — forcing structure early can distort content choices, especially when the model must commit to a field before reasoning. Mitigations include reasoning/free-text fields before structured fields, or two-pass extraction. Validity is syntactic, not semantic: schema-valid JSON can still contain wrong values, hallucinated IDs or out-of-range numbers unless constraints encode them (enums, patterns, numeric bounds where supported).</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Structured outputs and grammar-constrained decoding in serving</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Grammar automaton + per-step logit mask = syntactic guarantee</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Cache compiled schemas by hash</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Validity is not correctness; keep semantic validation</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Give the model reasoning room before forced fields when</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">accuracy matters</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Structured outputs and grammar-constrained decoding in serving     |
 +--------------------------------------------------------------------+
                                   |
@@ -515,7 +538,7 @@ overhead/step = mask_compute_time + mask_apply_time (must hide under GPU step)</
 +--------------------------------------------------------------------+
 | 4. Give the model reasoning room before forced fields when         |
 | accuracy matters                                                   |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: invoice extraction, schema with 14 fields, enums for currency/tax type, regex for invoice number. Prompt-only baseline: 96.5% parseable JSON, retries cost 3.5% extra calls and add tail latency. Constrained decoding: 100% parseable, validity of enum/regex fields guaranteed, field accuracy unchanged within noise in this hypothetical eval. Overhead measured at batch 64: mask computation adds 1.2 ms/step against a 28 ms step (~4%) when cached; uncached complex schemas spike first-request latency by 200 ms compilation, solved by schema-hash caching and warmup. The win is reliability engineering, not model intelligence.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -541,6 +564,25 @@ overhead/step = mask_compute_time + mask_apply_time (must hide under GPU step)</
 <p><strong>Q3. Overhead at scale?</strong> Model answer: mask compute per step per distinct grammar state; caching, bitmask efficiency and CPU/GPU overlap decide. Benchmark at production batch and schema diversity.</p>
 <p><strong>Q4. JSON mode vs schema constraint?</strong> Model answer: JSON mode guarantees parseable JSON; schema constraint additionally enforces fields, types, enums and patterns.</p>
 <p><strong>Q5. What still needs validation?</strong> Model answer: semantic checks — referential integrity, arithmetic, ranges, business rules — plus refusal/empty cases the schema may not represent.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Grammar-constrained decoding works by intersecting the model's next-token distribution with the set of tokens that can legally continue the partial output. A finite-state machine or pushdown automaton tracks the parse state; at each step the engine computes an allowed-token mask over vocabulary \(V\), sets disallowed logits to negative infinity, and samples from the renormalised remainder. The cost therefore has two parts: advancing the automaton and materialising or applying a mask of size \(|V|\) for every sequence in the batch. Precomputing transitions per state helps only when many sequences share states, which is true for fixed JSON keys but false once free-text string values diverge.</p>
+<div class="math-display">\[T_{\mathrm{mask}}\approx B\left(c_{\mathrm{state}}+c_{\mathrm{apply}}|V|\right),\qquad p'(x)=\frac{p(x)\,\mathbb{1}[x\in A(s)]}{\sum_{y\in A(s)}p(y)}\]</div>
+<p>The denominator exposes a subtle quality effect: when the model places little probability mass on the allowed set \(A(s)\), renormalisation amplifies unlikely tokens, producing valid but semantically poor output. Constraint guarantees syntax, not truth. Mask application is also memory-bandwidth work on logits that sampling already touches, so a fused kernel that applies the mask while computing top-k or softmax can make overhead small; a separate CPU round-trip per step, by contrast, serialises the batch and destroys overlap. Token healing and trie-based vocabularies matter because token boundaries rarely align with grammar boundaries, especially for numbers, escapes and multi-byte characters.</p>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Take batch \(B=128\), vocabulary 151k, and a bitmask of one bit per token: each mask is about 19 KB, so the batch carries roughly 2.4 MB of mask data per step, trivial for HBM but expensive if built on CPU and copied with synchronisation. If mask construction costs 30 microseconds per sequence on CPU, that is 3.84 ms serial work against a hypothetical 25 ms decode step, about 15% overhead, before transfer. Sensitivity: caching masks by automaton state helps when 128 sequences share a handful of states at structural positions, collapsing cost by an order of magnitude, but during long free-text values each sequence sits in a distinct state and cache hit rate falls toward zero; conversely, restricting generation to an enum of 8 values makes the allowed set tiny, yet a naive full-vocabulary mask still pays \(|V|\) unless the implementation uses sparse allowed lists.</p>
+<p>Edge cases concentrate at boundaries. Grammars that permit unbounded whitespace, deeply nested arrays, or arbitrary string escapes can blow up state counts and compilation time, and a user-supplied schema becomes a denial-of-service surface unless size, depth and compile time are capped. Byte-level tokenizers can split a required literal across tokens in several ways, so the automaton must accept every tokenisation, not one canonical spelling. End-of-sequence handling is another trap: if EOS is masked until the structure closes, a model that wants to stop may ramble inside a string field until the token budget ends, yielding truncated invalid output despite constraints. Finally, constrained decoding can hide prompt or schema design errors by forcing plausible-looking values where an unconstrained model would have refused or asked for clarification.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If parse failure or retry cost exceeds about 1% of requests, then constrained decoding usually pays for itself; below that, validate-and-retry may be simpler.</li>
+<li>If mask overhead exceeds 10% of decode step time at production batch, then require fused GPU masking, state caching, or sparse allowed sets before rollout.</li>
+<li>If schemas are user-supplied, then cap schema size and nesting, cache by schema hash, and time-box grammar compilation with a safe fallback.</li>
+<li>If a field is genuinely free text, then leave it unconstrained inside the structure rather than forcing a regex that distorts content.</li>
+<li>If allowed-set probability mass is routinely tiny in logs, then fix the prompt, schema or fine-tune; the grammar is fighting the model.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://github.com/dottxt-ai/outlines">Outlines: structured text generation library</a></li>
+<li><a href="https://github.com/guidance-ai/guidance">Guidance: guidance language for controlling LLMs</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Grammar automaton + per-step logit mask = syntactic guarantee.</li>
@@ -558,7 +600,7 @@ overhead/step = mask_compute_time + mask_apply_time (must hide under GPU step)</
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0393-cuda-graphs-torch-compile-and-kernel-optimisation-awareness.html'>&larr; CUDA graphs, torch.compile and kernel optimisation awareness</a><a class='next' href='0395-multi-lora-serving.html'>Multi-LoRA serving &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

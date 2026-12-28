@@ -4,6 +4,9 @@
 <title>Multimodal/omni models engineering · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="multimodal-omni-models-engineering">Multimodal/omni models engineering</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Multimodal/omni models engineering</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,576 words · ~8 min read</div><article><h1 id="multimodal-omni-models-engineering">Multimodal/omni models engineering</h1>
 <blockquote>L17. Models, post-training &amp; AI security latest (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Multimodal/omni models accept and/or produce multiple modalities — text, image, audio, video — in one model, from vision-language chat to realtime speech-to-speech. Engineering them means budgeting encoder tokens, streaming audio pipelines, modality routing and latency across perception, reasoning and generation stages.</p>
@@ -493,7 +496,30 @@ human turn-taking gap ~= 200-500 ms; &gt;1 s feels broken
 audio_tokens = duration_s x tokens_per_second; image_tokens ~ (H/patch)x(W/patch)</code></pre>
 <p>Streaming design: voice activity detection and endpointing decide when the user finished; partial ASR/transcripts start LLM prefill early; TTS streams sentence/chunk-wise; barge-in cancels generation when the user interrupts. Modality routing sends text-only traffic to cheaper text models, image questions to VLM, realtime audio to omni/speech stack, based on input type, latency SLO and cost.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Multimodal/omni models engineering</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Count encoder tokens (image/audio/video) in prefill, KV and</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">cost</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Voice latency is a pipeline budget</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Cascade = control/logging; native omni = latency/prosody</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Stream everything: partials, clause-level TTS, barge-in</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">cancellation</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Multimodal/omni models engineering                                 |
 +--------------------------------------------------------------------+
                                   |
@@ -517,7 +543,7 @@ audio_tokens = duration_s x tokens_per_second; image_tokens ~ (H/patch)x(W/patch
 +--------------------------------------------------------------------+
 | 4. Stream everything: partials, clause-level TTS, barge-in         |
 | cancellation                                                       |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical realtime voice agent: endpointing 300 ms after speech ends, encoder/ASR finalisation 150 ms, LLM TTFT 400 ms (with partial-transcript prefill overlap saving 200 ms), first TTS chunk 180 ms, network/jitter 80 ms. Total perceived gap ≈ 1.1 s — too slow. Optimisations: speculative prefill on partials, smaller/faster model for first response with reasoning in background, streaming TTS at clause level, regional deployment cutting network RTT. Target under ~700 ms for acceptable conversation. Meanwhile a document-image question tolerates 3 s TTFT but needs high resolution: routing by modality and SLO, not one pipeline for everything.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +570,25 @@ audio_tokens = duration_s x tokens_per_second; image_tokens ~ (H/patch)x(W/patch
 <p><strong>Q3. Image token cost control?</strong> Model answer: resolution policy by task, tiling only when needed, encoder-output caching, count image tokens in capacity/pricing.</p>
 <p><strong>Q4. Modality routing design?</strong> Model answer: classify input/SLO/cost, route text→text model, image→VLM, realtime audio→speech stack; fallback paths per modality.</p>
 <p><strong>Q5. Multimodal safety/eval?</strong> Model answer: injection via image/audio text, subgroup ASR quality, hallucination grounding tests, transcript audit trails.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Omni models unify modalities by converting each into token streams with very different rates, and serving cost is set by the sum of those rates over time. Text arrives sparsely, images become hundreds or thousands of patch tokens at once, audio becomes a steady stream of frames or codec tokens, and video multiplies image cost by frame rate. A minute of video at one sampled frame per second with 256 tokens per frame is already about 15k visual tokens before audio, so context budget and prefill compute are consumed by sampling policy choices, not by user intent. Output side symmetry matters too: speech generation adds a second autoregressive stream whose tokens must stay ahead of playback.</p>
+<div class="math-display">\[T_{\mathrm{total}}=T_{\mathrm{text}}+f_{\mathrm{img}}N_{\mathrm{patch}}+r_{\mathrm{audio}}D+r_{\mathrm{video}}D,\qquad \mathrm{RTF}=\frac{\mathrm{compute\ time}}{\mathrm{audio\ duration}}\]</div>
+<p>Real-time factor below 1 is necessary but not sufficient for conversation; latency to first audio, jitter buffer depth and barge-in handling determine perceived quality. Architectures such as thinker-talker designs separate semantic reasoning from speech rendering so text and audio generation do not interfere, but they add a synchronisation contract between streams. Modality encoders also create a prefill profile unlike text: vision towers batch poorly across variable resolutions, audio encoders stream in chunks, and the language model cannot start until enough multimodal tokens are ready, unless partial-prefill overlap is engineered.</p>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Consider a meeting assistant ingesting one hour of video with frames sampled every 2 seconds at 196 tokens each, plus audio at 12.5 tokens per second. Visual tokens total \(1800\times196=352{,}800\) and audio tokens total 45,000, far beyond a 128k context, forcing summarisation, retrieval over segments, or aggressive token merging before the language model sees anything. Sensitivity: sampling every 10 seconds cuts visual tokens to about 70,560, fitting context with room for reasoning but risking missed slide changes or gestures; merging patches 4x has a similar effect with different quality loss; processing only diarised speech segments and keyframes detected by scene change can cut input by an order of magnitude, shifting cost into preprocessing pipelines whose errors then bound answer quality.</p>
+<p>Edge cases are cross-modal consistency failures. The model may answer from audio while ignoring contradictory on-screen text, misalign timestamps between speech and video, or hallucinate visual details at low resolution that higher resolution would refute. Streaming speech can drift from the text answer, pronounce numbers differently, or continue speaking after interruption if cancellation does not propagate to the talker and audio buffer. Privacy and consent risks expand because microphones and cameras capture bystanders, and retention policy for raw media differs from text logs. Evaluation must slice by modality combination, since strong text scores can hide weak audio reasoning, and latency must be measured as time to first meaningful audio under network jitter, not model TTFT alone.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If multimodal tokens exceed roughly half the context budget for typical inputs, then invest in sampling, merging or segment retrieval before larger context windows.</li>
+<li>If conversational latency target is under about 700 ms to first audio, then stream encoders, overlap partial prefill, and keep a fast first-response path.</li>
+<li>If speech output is required, then test barge-in cancellation and text-audio consistency explicitly; do not treat TTS as an afterthought.</li>
+<li>If one modality dominates errors in sliced evaluation, then route that modality to a specialist model or higher-resolution path rather than scaling the omni model uniformly.</li>
+<li>If raw audio or video retention is not consented, then process transiently, store transcripts or embeddings only, and enforce that boundary in the serving layer.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2503.20215">Qwen2.5-Omni Technical Report</a></li>
+<li><a href="https://arxiv.org/abs/2212.04356">Robust Speech Recognition via Large-Scale Weak Supervision (Whisper)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Count encoder tokens (image/audio/video) in prefill, KV and cost.</li>
@@ -557,7 +602,7 @@ audio_tokens = duration_s x tokens_per_second; image_tokens ~ (H/patch)x(W/patch
 <p>Data governance expands with each modality: voice recordings, images and video carry biometric and location metadata, consent requirements and retention rules stricter than text logs. Capture, redaction and deletion pipelines must handle raw media and derived transcripts/embeddings alike, with access controls reflecting that a voiceprint or face image is identifying in ways a text prompt may not be. Modality expansion without governance expansion is a compliance incident waiting for its trigger.</p>
 <p>Accessibility is a genuine multimodal dividend when engineered deliberately: captions, audio description, image alt-text and voice interfaces widen who can use the product, provided quality is evaluated with the users who depend on them.</p></article><nav class='pager'><a href='0403-ssm-mamba-and-hybrid-architectures.html'>&larr; SSM/Mamba and hybrid architectures</a><a class='next' href='0405-post-training-latest-rlhf-dpo-grpo-rlvr.html'>Post-training latest: RLHF, DPO, GRPO/RLVR &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

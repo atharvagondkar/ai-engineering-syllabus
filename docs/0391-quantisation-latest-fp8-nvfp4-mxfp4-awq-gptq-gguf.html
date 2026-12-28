@@ -4,6 +4,9 @@
 <title>Quantisation latest: FP8, NVFP4/MXFP4, AWQ, GPTQ, GGUF · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="quantisation-latest-fp8-nvfp4-mxfp4-awq-gptq-gguf">Quantisation latest: FP8, NVFP4/MXFP4, AWQ, GPTQ, GGUF</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Quantisation latest: FP8, NVFP4/MXFP4, AWQ, GPTQ, GGUF</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,684 words · ~8 min read</div><article><h1 id="quantisation-latest-fp8-nvfp4-mxfp4-awq-gptq-gguf">Quantisation latest: FP8, NVFP4/MXFP4, AWQ, GPTQ, GGUF</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Quantisation represents weights, activations or KV cache in lower-precision formats — FP8, FP4 variants (NVFP4, MXFP4), INT8/INT4 via AWQ/GPTQ, or GGUF files for llama.cpp-class runtimes — to cut memory, bandwidth and cost, ideally with negligible quality loss. The engineering task is choosing format, granularity and calibration per model and hardware, then proving quality on your own evals.</p>
@@ -493,7 +496,27 @@
 decode_ceiling_tokens_s ~= memory_bandwidth / weight_bytes_read_per_token (batch=1)</code></pre>
 <p>Granularity matters: per-tensor scales are crude; per-channel/per-group (e.g. group 128) scales track local range at small overhead. KV-cache FP8 halves cache bytes, doubling context/concurrency, with usually small quality effect — test long-context retrieval specifically.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Quantisation latest: FP8, NVFP4/MXFP4, AWQ, GPTQ, GGUF</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Bytes/token-step drive decode: fewer bits -&gt; less bandwidth,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">more KV room</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. FP8: balanced, native compute on recent GPUs</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. AWQ protects salient channels</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. GGUF = edge/CPU container and schemes, not a GPU serving format</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Quantisation latest: FP8, NVFP4/MXFP4, AWQ, GPTQ, GGUF             |
 +--------------------------------------------------------------------+
                                   |
@@ -516,7 +539,7 @@ decode_ceiling_tokens_s ~= memory_bandwidth / weight_bytes_read_per_token (batch
                                   v
 +--------------------------------------------------------------------+
 | 4. GGUF = edge/CPU container and schemes, not a GPU serving format |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a 32B model in BF16 needs 64 GB weights — one 80 GB GPU leaves little KV room. FP8 weights (32 GB) plus FP8 KV free roughly half the card for cache, enabling far higher concurrency; INT4 AWQ (~17 GB) might fit a 24 GB card entirely. Quality gate: run your task eval (say 2,000 labelled cases) plus perplexity and long-context needle tests for BF16 vs FP8 vs AWQ-INT4. If FP8 loses 0.2 points and AWQ loses 1.5 points on extraction accuracy, and the product SLO allows 0.5, FP8 ships and AWQ does not — regardless of benchmark claims from the model card. Calibration set must include your languages, code, tables and tool-call formats, not generic web text.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -542,6 +565,18 @@ decode_ceiling_tokens_s ~= memory_bandwidth / weight_bytes_read_per_token (batch
 <p><strong>Q3. How do you validate?</strong> Model answer: task evals with confidence intervals, perplexity, long-context retrieval, structured-output validity, and latency/throughput on target hardware — per format, before rollout, with canary after.</p>
 <p><strong>Q4. Why quantise KV cache?</strong> Model answer: halves cache bytes (FP8), raising concurrency/context; risk concentrated in long-context fidelity, so test retrieval at max context.</p>
 <p><strong>Q5. When is GGUF the answer?</strong> Model answer: CPU/edge/local deployment with llama.cpp, where its mixed-precision schemes and mmap loading beat GPU-oriented formats.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Quantisation trades numerical resolution for bytes moved and stored. For uniform \(b\)-bit quantisation over a range, the step size is \(\Delta=(\max-\min)/(2^b-1)\); under the usual high-resolution approximation, rounding error is uniform on \([-\Delta/2,\Delta/2]\) with variance \(\Delta^2/12\). Each added bit halves \(\Delta\) and quarters mean-squared error, the familiar roughly 6 dB of signal-to-noise ratio per bit. Real formats differ in how they spend metadata: group-wise INT4 with a 16-bit scale per 128 weights costs \(4+16/128=4.125\) bits per weight before zero-points, while block floating-point formats such as NVFP4 and MXFP4 attach shared exponents to small blocks so local dynamic range is preserved. FP8 keeps exponent range in every element, which helps activations and KV cache, whereas 4-bit weight formats rely on calibration, saliency protection or error compensation.</p>
+<div class="math-display">\[\Delta=\frac{\max-\min}{2^b-1},\qquad \mathrm{MSE}\approx\frac{\Delta^2}{12},\qquad \text{effective bits/weight}=b+\frac{\text{scale bits}}{\text{group size}}\]</div>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> A 70B-parameter model needs about 140 GB for BF16 weights, 70 GB in FP8, and roughly \(70\cdot4.125/8\approx36.1\) GB in group-128 INT4. If a GPU could sustain a hypothetical 2 TB/s purely reading weights for batch-one decode, the weight-only upper bounds are about 14, 29 and 55 tokens/s respectively, before KV reads, kernel inefficiency and sampling overhead. Sensitivity changes with batch size: at batch 32, weight reads amortise across sequences, compute and KV bandwidth matter more, and a format with slower dequantisation can lose despite smaller weights. Context length has the same effect through KV traffic; quantising weights while leaving a huge BF16 KV cache may disappoint on long-context serving, whereas FP8 KV can matter more than moving weights from FP8 to INT4.</p>
+<p>AWQ protects salient weight channels identified from activation magnitudes; GPTQ uses approximate second-order information to compensate remaining weights after rounding. Both depend on calibration data resembling deployment traffic, including languages, code, tables and tool-call syntax. NVFP4 and MXFP4 are attractive where hardware executes low-precision block formats natively; on older GPUs they may be dequantised into wider types and deliver memory savings without proportional speed. GGUF serves a different niche: CPU and edge inference with llama.cpp-style kernels, mixed-precision tensors and memory-mapped loading, rather than datacentre batch serving. Edge cases include outlier activations breaking per-tensor FP8 scales, structured-output validity degrading before perplexity moves, and long-context retrieval failing under aggressive KV quantisation while short benchmarks look unchanged.</p>
+<p>Choose by hardware path and measured task loss. If the GPU has native FP8 tensor cores and the model must serve high concurrency, then try FP8 weights and KV first as the low-risk baseline. If memory capacity is the binding constraint and calibration data are representative, then evaluate AWQ or GPTQ INT4 against FP8 on task accuracy, structured-output validity and long-context retrieval. If the deployment target is CPU, laptop or edge, then evaluate GGUF quantisation levels by tokens/s and perplexity on that device, not by GPU benchmarks. If a format loses more than your pre-set margin, for example 0.5 percentage points on the primary task or any material rise in invalid tool calls, then reject it regardless of memory savings. If kernels dequantise to BF16 on your hardware, then claim capacity benefits only and do not promise latency gains.</p>
+<p>Evaluation must separate weight, activation and KV quantisation, because their failure signatures differ. Weight-only INT4 mainly risks task accuracy; activation FP8 risks outlier-driven errors on unusual inputs; KV quantisation risks long-context fidelity while short tests stay clean. Change one axis at a time against the BF16 baseline, then combine the winners and retest, since errors compound. Report memory as a full budget — weights, scales, KV at target concurrency, activations and fragmentation — rather than weight size alone. A format that fits the model but leaves no room for the context length users need has not actually made the deployment feasible.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2306.00978">AWQ: activation-aware weight quantisation (arXiv:2306.00978)</a></li>
+<li><a href="https://arxiv.org/abs/2210.17323">GPTQ: accurate post-training quantisation (arXiv:2210.17323)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Bytes/token-step drive decode: fewer bits → less bandwidth, more KV room.</li>
@@ -559,7 +594,7 @@ decode_ceiling_tokens_s ~= memory_bandwidth / weight_bytes_read_per_token (batch
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0390-speculative-decoding-draft-models-eagle-mtp-n-gram.html'>&larr; Speculative decoding: draft models, EAGLE, MTP, n-gram</a><a class='next' href='0392-parallelism-tensor-pipeline-expert-data-context.html'>Parallelism: tensor, pipeline, expert, data, context &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

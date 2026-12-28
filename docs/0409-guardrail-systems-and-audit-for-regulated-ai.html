@@ -4,6 +4,9 @@
 <title>Guardrail systems and audit for regulated AI · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="guardrail-systems-and-audit-for-regulated-ai">Guardrail systems and audit for regulated AI</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Guardrail systems and audit for regulated AI</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,611 words · ~8 min read</div><article><h1 id="guardrail-systems-and-audit-for-regulated-ai">Guardrail systems and audit for regulated AI</h1>
 <blockquote>L17. Models, post-training &amp; AI security latest (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Guardrail systems are the policy-enforcement layer around an AI application: input classifiers, output validators, tool-call policy engines, human review queues and immutable audit trails that together keep behaviour within legal, safety and business rules — and produce evidence that they did, for regulated deployments.</p>
@@ -487,12 +490,47 @@
 <p>A model is probabilistic; regulated processes need deterministic boundaries. Guardrails convert policy ("never move money without dual approval", "never disclose another customer's data", "medical advice requires disclaimer and escalation") into code paths that execute regardless of what the model generates. The audit trail converts "trust us" into reconstructable evidence.</p>
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>Layers: (1) input guardrails — PII detection, injection/abuse classifiers, topic/policy routing, authentication context; (2) generation constraints — structured outputs, allow-listed tools, scoped credentials; (3) output guardrails — policy classifiers, factuality/grounding checks, PII/secret scanning, format validation; (4) action guardrails — policy engine evaluating tool calls (amount limits, destination allow-lists, dual approval, velocity checks); (5) human review — queues with SLAs for flagged or high-risk cases; (6) audit — append-only log of inputs (or hashes), model/prompt versions, guardrail decisions, tool calls, approvals and outputs.</p>
-<pre><code>decision = policy_engine(action, actor, context, risk_signals) -&gt; allow | deny | escalate
+<figure class="diagram"><svg viewBox="0 0 860 246" role="img" aria-label="How it works / Formal theory" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="50" rx="10"/>
+<text class="dg-text" x="208" y="35" text-anchor="middle">decision = policy_engine(action, actor, context,</text>
+<text class="dg-text" x="208" y="52" text-anchor="middle">risk_signals)</text>
+<line class="dg-arrow" x1="406" y1="39" x2="454" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="19" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="44" text-anchor="middle">allow | deny | escalate</text>
+<line class="dg-arrow" x1="430" y1="68" x2="430" y2="102" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="108" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="132" text-anchor="middle">false_positive_cost = blocked_legitimate x friction; false_negative_cost = allowed_harm x severity</text>
+<line class="dg-arrow" x1="430" y1="152" x2="430" y2="186" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="192" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="216" text-anchor="middle">tune thresholds by expected cost, per policy category, not one global threshold</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>decision = policy_engine(action, actor, context, risk_signals) -&gt; allow | deny | escalate
 false_positive_cost = blocked_legitimate x friction;  false_negative_cost = allowed_harm x severity
-tune thresholds by expected cost, per policy category, not one global threshold</code></pre>
+tune thresholds by expected cost, per policy category, not one global threshold</code></pre></details></figure>
 <p>Guardrail models themselves need evaluation: precision/recall per category, latency budget (classifiers in series add up; run in parallel where possible), drift monitoring as language and attacks evolve. Evidence design: tamper-evident storage (WORM/object-lock), retention per regulation, replay capability — given logged inputs and versions, reproduce the decision. Privacy tension: audit logs contain sensitive content; encrypt, access-control and redact with legal retention rules.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Guardrail systems and audit for regulated AI</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Policy as code: input, output, action and audit layers</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Model proposes; policy engine disposes - server-side</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">enforcement</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Tune thresholds by asymmetric harm costs per category</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Human approval with exact payloads, tiered by risk</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Guardrail systems and audit for regulated AI                       |
 +--------------------------------------------------------------------+
                                   |
@@ -515,7 +553,7 @@ tune thresholds by expected cost, per policy category, not one global threshold<
                                   v
 +--------------------------------------------------------------------+
 | 4. Human approval with exact payloads, tiered by risk              |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: agent authorised to issue refunds up to a limit. Policy: refunds ≤ $50 auto-approve with order verification; $50–500 require human approval with exact payload; &gt;$500 denied to agent channel; velocity cap 3 refunds/customer/day; destination must be original payment method. Guardrails: input classifier flags social-engineering patterns; tool-call policy engine enforces amount/destination/velocity server-side; output scan prevents card-number disclosure; every decision logged with actor, model version, policy version and approval identity. Metrics: auto-approval rate, escalation precision (fraction of escalations humans reject), false-block rate from appeals, audit completeness checks. The model can propose; only the policy engine disposes.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +581,29 @@ tune thresholds by expected cost, per policy category, not one global threshold<
 <p><strong>Q3. Audit evidence requirements?</strong> Model answer: append-only/WORM storage, actor/model/prompt/policy versions, inputs or hashes, decisions and approvals, retention and replay capability.</p>
 <p><strong>Q4. Guardrail latency budget?</strong> Model answer: deterministic checks first, classifiers parallel, small distilled models, cache decisions; measure added p95 per layer.</p>
 <p><strong>Q5. Human review design?</strong> Model answer: risk-tiered queues, exact payloads, reviewer tooling with context, SLAs, quality sampling of approvals, fatigue management.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="derivation-threshold-choice-under-asymmetric-costs">Derivation: threshold choice under asymmetric costs</h3>
+<p>A guardrail classifier emitting score \(s\) with threshold \(\tau\) trades false positives against false negatives. Expected cost per decision is \(C_{\mathrm{FP}}\cdot P(\text{benign}, s&gt;\tau) + C_{\mathrm{FN}}\cdot P(\text{harmful}, s\le\tau)\), minimised where the marginal trade equals the cost ratio — not where accuracy peaks. When a missed harm costs 100 times a false block, the optimal threshold sits far into false-positive territory, and reporting accuracy alone conceals that choice. Base rates dominate the operational picture: with harmful prevalence \(\pi\), precision is \(\pi\cdot\mathrm{TPR}/[\pi\cdot\mathrm{TPR}+(1-\pi)\cdot\mathrm{FPR}]\), so at \(\pi=0.001\) even a classifier with 99% recall and 1% false-positive rate yields precision near 9% — nine of ten escalations are noise, which is precisely how review queues collapse into rubber-stamping.</p>
+<div class="math-display">\[\tau^* = \arg\min_\tau\ C_{\mathrm{FP}}\,P(\text{benign},s&gt;\tau)+C_{\mathrm{FN}}\,P(\text{harmful},s\le\tau), \qquad \text{precision}=\frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR}+(1-\pi)\,\mathrm{FPR}}\]</div>
+<p>Audit completeness has its own arithmetic: reconstructing an incident needs every link — input, versions, decisions, approvals, tool calls. If each of six record types is captured with 99% reliability independently, complete reconstruction succeeds only about \(0.99^6\approx94\%\) of the time; correlated failures (one outage dropping all logs) make the true figure worse, arguing for transactional, append-only capture at decision time rather than best-effort logging after.</p>
+<h3 id="second-quantified-hypothetical">Second quantified hypothetical</h3>
+<p>Second quantified hypothetical (distinct from the worked example above): a claims-triage agent processes 50,000 cases monthly, of which 0.4% (200) are fraudulent or policy-violating. A guardrail at a chosen threshold catches 95% of violations (190) with a 2% false-positive rate on legitimate cases (about 996 escalations). Reviewers face roughly 1,186 escalations, precision near 16%; at 6 minutes each that is about 119 reviewer-hours monthly. Sensitivity: tightening the threshold to a 0.5% false-positive rate cuts escalations to about 439 and reviewer time to 44 hours, but if recall falls to 85%, missed violations rise from 10 to 30. If each missed violation costs a hypothetical $2,000 and reviewer time $60/hour, the loose threshold costs about $20,000 in misses plus $7,140 review; the tight one costs $60,000 plus $2,640. Loose wins under those prices — and loses immediately if miss cost is $200. The threshold is a pricing decision wearing a modelling costume.</p>
+<h3 id="edge-cases-and-failure-signatures">Edge cases and failure signatures</h3>
+<p>Guardrail–model version skew: the classifier was tuned against one model's output distribution and silently degrades after a model upgrade. Policy drift where business rules change in documents but not in the policy engine, so enforcement is confidently wrong. Redaction that destroys audit value — logs so scrubbed that reconstruction is impossible — versus logs so complete they become a breach target. Escalation queues without SLAs during attack spikes, where delay itself becomes denial of service. Deterministic checks (schema, allow-lists, limits) skipped in favour of ML classifiers for things code could decide exactly.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If harmful prevalence is under ~1%, then evaluate precision and reviewer-hours at the chosen threshold, not accuracy or recall alone.</li>
+<li>If escalation precision falls below ~20%, then re-tier: auto-allow low-risk, sample-review medium, human-review only high-severity, or reviewers will stop reading.</li>
+<li>If a rule can be expressed deterministically (amount, destination, schema), then enforce it in code; reserve classifiers for genuinely semantic judgements.</li>
+<li>If audit capture is not append-only and version-stamped (model, prompt, policy), then the deployment is not audit-ready regardless of classifier quality.</li>
+<li>If guardrail latency in series exceeds ~15% of the response-time budget, then parallelise independent checks and cache policy decisions per session where safe.</li>
+</ul>
+<p>Evidence retention deserves the same engineering as detection: define retention per record type from the governing regulation, test restoration from immutable storage quarterly, and record who accessed audit data itself. A guardrail programme that cannot produce last quarter's decisions, with versions, within a regulator's deadline has a governance failure independent of its classifier metrics, however strong those metrics look in dashboards.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.nist.gov/document/about-nist-ai-rmf">NIST AI Risk Management Framework</a></li>
+<li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf">NIST AI 600-1: Generative AI Profile (PDF)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Policy as code: input, output, action and audit layers.</li>
@@ -555,7 +616,7 @@ tune thresholds by expected cost, per policy category, not one global threshold<
 <p>Governance cadence keeps guardrails alive: policy changes reviewed like code, guardrail eval sets refreshed with new attack and edge cases, incident post-mortems feeding new rules, and periodic evidence drills proving audit retrieval works before a regulator or customer asks. A guardrail system that cannot demonstrate its own operation under scrutiny fails its regulated purpose even if it blocks attacks well.</p>
 <p>Regulatory mapping should be explicit: which guardrail implements which obligation (data protection, consumer protection, sector rules), who owns it, and what evidence proves operation. This traceability turns audits from archaeology into lookup, and reveals obligations with no implementing control before an external reviewer does. Keep the mapping versioned alongside policy code so historical evidence aligns with the rules then in force.</p></article><nav class='pager'><a href='0408-agent-trust-boundaries-mcp-a2a-sandbox-escape-exfiltration.html'>&larr; Agent trust boundaries: MCP/A2A, sandbox escape, exfiltration</a><a class='next' href='0410-landing-zones-aws-accounts-vs-google-projects-folders-vs-azure-subscriptions-man.html'>Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#derivation-threshold-choice-under-asymmetric-costs'>Derivation: threshold choice under asymmetric costs</a><a class='toc-3' href='#second-quantified-hypothetical'>Second quantified hypothetical</a><a class='toc-3' href='#edge-cases-and-failure-signatures'>Edge cases and failure signatures</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

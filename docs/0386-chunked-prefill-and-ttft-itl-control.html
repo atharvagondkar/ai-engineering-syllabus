@@ -4,6 +4,9 @@
 <title>Chunked prefill and TTFT/ITL control · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="chunked-prefill-and-ttft-itl-control">Chunked prefill and TTFT/ITL control</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Chunked prefill and TTFT/ITL control</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,713 words · ~9 min read</div><article><h1 id="chunked-prefill-and-ttft-itl-control">Chunked prefill and TTFT/ITL control</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Chunked prefill splits a long prompt's prefill computation into bounded chunks scheduled across multiple engine steps, interleaved with decode steps for running sequences. It controls the interference between compute-heavy prefill and latency-sensitive decode, trading some time-to-first-token (TTFT) for protected inter-token latency (ITL).</p>
@@ -493,7 +496,27 @@ ITL_worst       ~= step_time(max chunk + decodes)   # bounded by chunk size</cod
 <p>Attention cost in prefill grows quadratically with prompt length in FLOPs, though FlashAttention-class kernels keep memory linear. Chunking does not reduce total prefill FLOPs; it redistributes them, and can slightly increase overhead because each chunk re-reads weights and attends over growing KV. Smaller chunks smooth ITL but delay TTFT and reduce prefill efficiency; larger chunks do the reverse. Prefix-cache hits shrink the tokens needing compute, reducing both TTFT and interference before chunking even applies.</p>
 <p>Disaggregated prefill/decode is the architectural alternative: separate pools so interference vanishes, at the cost of KV transfer and fleet complexity. Chunked prefill is the single-pool compromise most deployments should tune first.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Chunked prefill and TTFT/ITL control</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Prefill = compute-bound burst</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Chunk budget bounds worst-case ITL</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Sweep chunk size; optimise TTFT p95 + ITL p99 jointly under</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">realistic mix</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Limit concurrent long prefills</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Chunked prefill and TTFT/ITL control                               |
 +--------------------------------------------------------------------+
                                   |
@@ -516,7 +539,7 @@ ITL_worst       ~= step_time(max chunk + decodes)   # bounded by chunk size</cod
                                   v
 +--------------------------------------------------------------------+
 | 4. Limit concurrent long prefills                                  |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: 100 sequences decoding at 20 ms/step, a 16,000-token prompt arrives, prefill throughput 40k tokens/s on the GPU. Unchunked prefill takes ~400 ms, so every decoding user sees a ~400 ms token gap — an ITL p99 breach if the SLO is 100 ms. With a 2,048-token chunk budget, each mixed step takes roughly <code>2048/40000 = 51 ms</code> plus decode time, the prompt needs 8 steps, TTFT becomes ~450–500 ms including queueing, and worst ITL is ~70 ms. The prompt's owner pays ~100 ms extra TTFT so 100 other users keep their latency SLO. Sweeping chunk sizes 512/1k/2k/4k/8k and plotting TTFT p95 against ITL p99 finds the knee for your mix.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -541,6 +564,19 @@ ITL_worst       ~= step_time(max chunk + decodes)   # bounded by chunk size</cod
 <p><strong>Q3. Chunked prefill or disaggregation?</strong> Model answer: chunking first — one pool, no KV transfer. Disaggregate when SLOs still conflict at scale and you can operate separate pools with fast interconnect.</p>
 <p><strong>Q4. Why not prioritise decode absolutely?</strong> Model answer: prefills would starve, TTFT and queue time explode, and new requests never start; token budgets guarantee both classes progress.</p>
 <p><strong>Q5. How does prefix caching change tuning?</strong> Model answer: cached prefix tokens skip compute, so effective prefill length shrinks; high hit rates allow larger chunks or smaller budgets at equal ITL.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Chunked prefill turns one long prompt-processing stall into several bounded scheduling steps. Let prompt length be \(P\), running decodes be \(D\), and the per-step token budget be \(T\). The prefill chunk that fits beside decodes is at most \(C=T-D\), so the prompt needs about \(\lceil P/C\rceil\) steps. Time-to-first-token is queueing delay plus those steps multiplied by step time, whereas worst inter-token latency for existing users is roughly the duration of one mixed step. The trade is therefore explicit: smaller chunks protect streaming users but add scheduling rounds and repeatedly attend over earlier prompt KV; larger chunks finish the new prompt sooner and use matrix multiplication more efficiently, at the cost of longer gaps for everyone decoding.</p>
+<div class="math-display">\[C\le T-D,\qquad \text{chunks}=\left\lceil\frac{P}{C}\right\rceil,\qquad \text{TTFT}\approx t_{\text{queue}}+\left\lceil\frac{P}{T-D}\right\rceil t_{\text{step}},\qquad \text{ITL}_{\max}\approx t_{\text{step}}\]</div>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> A 24,000-token prompt arrives while 64 sequences decode. With \(T=2{,}048\), each step can include \(1{,}984\) prefill tokens, requiring 13 chunks. At a hypothetical 55 ms mixed-step time, engine time to first token is about 715 ms and streaming users see gaps near 55 ms. Halving the budget to \(T=1{,}024\) leaves 960 prefill tokens per step, needs 25 chunks, and at 32 ms per step gives roughly 800 ms to first token with gentler 32 ms gaps. Sensitivity to decode load is immediate: if \(D\) rises to 512 under the 2,048 budget, chunk capacity falls to 1,536 tokens and the same prompt needs 16 steps. Prefix-cache hits change the calculation again, because only uncached suffix tokens consume prefill budget.</p>
+<p>Too-small chunks are not free. Each chunk's queries attend to keys from all previous chunks, so total attention work still grows quadratically with prompt length, and small matrix shapes may underuse tensor cores. Repeated kernel launches, block-table updates and sampling overhead add fixed cost per round. A scheduler that always prioritises decodes can also starve prefills when decode count approaches the token budget, producing excellent inter-token latency for incumbents and unbounded waiting for newcomers. Multimodal encoder work may not chunk in the same way as text prefill, so an image-heavy request can still stall the step. Priority inversion appears when a low-priority long prompt's chunks repeatedly consume budget ahead of a short urgent request that arrived later.</p>
+<p>Derive the budget from the streaming SLO first. If p99 inter-token latency must stay under 80 ms, then choose the largest \(T\) whose measured mixed-step p99 remains below about 64 ms, leaving headroom for context growth and jitter. If time-to-first-token for long prompts breaches while inter-token latency uses under half its budget, then raise \(T\) or route long prompts to a prefill-heavy pool. If chunk size falls below roughly 512 tokens and prefill throughput drops sharply, then prefer fewer, larger chunks or admission control over microscopic scheduling. If decode count regularly exceeds about 75% of \(T\), then add replicas or cap concurrency, because new requests are being starved by arithmetic. If most prompts share a cached prefix, then measure uncached tokens rather than raw prompt length before retuning.</p>
+<p>Measure chunked prefill with paired percentiles, never one metric alone. A sweep over token budgets should plot p95 time-to-first-token for long prompts against p99 inter-token latency for concurrent decoders, with queueing delay separated from engine time. The knee of that curve is the operating point; beyond it, large inter-token gains cost little first-token delay, and before it the reverse holds. Repeat the sweep for short-prompt traffic, because chunking a 600-token prompt adds rounds without protecting anyone. Many engines effectively need different budgets by traffic class, which is an argument for routing long-document work separately from interactive chat.</p>
+<p>Finally, include admission delay in the user-facing number: a perfectly chunked prefill that waited two seconds in queue still missed its first-token SLO, and blaming chunk size for queueing sends tuning in the wrong direction entirely.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2403.02310">Sarathi-Serve: chunked prefills (arXiv:2403.02310)</a></li>
+<li><a href="https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/">vLLM V1 user guide</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Prefill = compute-bound burst; decode = latency-sensitive trickle. Chunking meters the burst.</li>
@@ -559,7 +595,7 @@ ITL_worst       ~= step_time(max chunk + decodes)   # bounded by chunk size</cod
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0385-continuous-batching-in-depth.html'>&larr; Continuous batching in depth</a><a class='next' href='0387-automatic-prefix-caching-apc.html'>Automatic prefix caching (APC) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

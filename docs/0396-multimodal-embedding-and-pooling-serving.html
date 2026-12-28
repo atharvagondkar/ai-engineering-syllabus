@@ -4,6 +4,9 @@
 <title>Multimodal, embedding and pooling serving · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="multimodal-embedding-and-pooling-serving">Multimodal, embedding and pooling serving</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Multimodal, embedding and pooling serving</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,660 words · ~8 min read</div><article><h1 id="multimodal-embedding-and-pooling-serving">Multimodal, embedding and pooling serving</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Multimodal and pooling serving extends an inference engine beyond text generation: vision/audio encoders feed embeddings into a language model, while pooling endpoints produce embeddings, classifications or reranker scores without autoregressive decode. One engine may serve chat, embedding and reranking traffic with different scheduling and SLOs per type.</p>
@@ -494,7 +497,24 @@ rerank_cost = pairs x seq_len^2 attention term (cross-encoder)
 effective_batch_efficiency = real_tokens / padded_tokens</code></pre>
 <p>Sort/group by length to cut padding waste. Separate pools or priority classes prevent bulk embedding jobs (backfilling a corpus) from destroying chat TTFT.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Multimodal, embedding and pooling serving</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Count image/audio tokens in prefill and KV budgets</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Pooling = single forward pass</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Separate bulk embedding from interactive chat capacity</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Cache encoder outputs by content hash + preprocessing version</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Multimodal, embedding and pooling serving                          |
 +--------------------------------------------------------------------+
                                   |
@@ -516,7 +536,7 @@ effective_batch_efficiency = real_tokens / padded_tokens</code></pre>
                                   v
 +--------------------------------------------------------------------+
 | 4. Cache encoder outputs by content hash + preprocessing version   |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: support product with chat (multimodal, screenshots), retrieval embeddings (10M docs backfill, then 50k/day updates) and reranking top-50 per query. A screenshot at high resolution yields ~1,500 image tokens, so a "short" chat prompt is really 2k tokens of prefill — TTFT budgeting must count image tokens. Embedding backfill at a hypothetical 3,000 docs/s/GPU finishes 10M docs in ~1 GPU-hour... realistically longer with chunking overhead; running it on chat replicas would saturate prefill and breach TTFT, so backfill goes to a separate batch pool or off-peak quota. Reranking 50 pairs x 512 tokens per query costs roughly one short prefill; at 200 queries/s that is a dedicated capacity line, not a rounding error.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -542,6 +562,25 @@ effective_batch_efficiency = real_tokens / padded_tokens</code></pre>
 <p><strong>Q3. Embedding throughput optimisation?</strong> Model answer: length-grouped batching, token-budget batches, FP8/quantisation where quality allows, dedup by content hash, async backfill quotas.</p>
 <p><strong>Q4. Reranker placement?</strong> Model answer: after first-stage retrieval, top-k sized by latency budget; batch pairs, cap document length, measure quality gain per added ms.</p>
 <p><strong>Q5. Model upgrade for embeddings?</strong> Model answer: new index version, dual-write/re-embed, evaluate retrieval quality, cut over atomically; never mix vector spaces.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Pooling workloads invert the usual LLM serving shape: there is no autoregressive decode, so cost is one prefill-like forward pass whose output is a fixed-size vector, and throughput is governed by total input tokens rather than by steps. For a transformer encoder or decoder used as an embedder, attention cost grows quadratically with sequence length while projection cost grows linearly, so padding waste and length bucketing dominate efficiency at short lengths. Multimodal inputs add a token-multiplier: an image becomes a grid of patch tokens, often hundreds to thousands, so a request that looks short in characters can be long in compute. The serving unit to budget is therefore tokens per second at a stated length distribution, not requests per second.</p>
+<div class="math-display">\[T_{\mathrm{forward}}\approx L\left(c_1 S d^2 + c_2 S^2 d\right),\qquad \mathrm{padding\ waste}=1-\frac{\sum_i S_i}{B\,S_{\max}}\]</div>
+<p>Mean pooling, last-token pooling and CLS pooling also impose different correctness constraints: causal models need the final token to have seen the whole input, bidirectional encoders can average, and mixing the two conventions between indexing and query time silently destroys retrieval quality. Embedding dimensionality trades index memory against recall; storing \(N\) vectors of dimension \(d\) in FP16 costs \(2Nd\) bytes before index overhead, and quantising to int8 or binary codes cuts memory while shifting the recall curve. Rerankers are cross-encoders, so their cost multiplies by candidate count and cannot reuse document embeddings.</p>
+<p><strong>Second hypothetical (distinct from the worked example).</strong> Suppose a catalogue search service embeds 40 queries per second, each query carrying one product image at 784 image tokens plus 30 text tokens, and reranks 30 candidates of 220 tokens each. Query embedding alone consumes \(40\times814\approx32{,}600\) tokens/s of forward compute, while reranking consumes \(40\times30\times220=264{,}000\) tokens/s, eight times more, despite reranking being described as a small post-processing step. Sensitivity: halving image resolution quarters patch tokens to about 196, cutting embedding load by roughly 70% but possibly losing fine print legibility; cutting candidates from 30 to 10 reduces rerank cost by two-thirds with usually modest recall loss; batching queries by similar length removes padding waste that, with \(S_{\max}\) three times the mean, would otherwise waste about two-thirds of every batch.</p>
+<p>Edge cases are dominated by silent quality failures rather than crashes. Truncating long documents at the token limit discards the tail where specifications or prices may live, so chunking strategy is a relevance decision, not a preprocessing detail. Normalisation must match the index metric: cosine similarity on unnormalised vectors, or dot product after normalisation during training, produces plausible but wrong rankings. Model version skew between document embeddings and query embeddings is catastrophic yet invisible in latency dashboards, so index generations must be versioned and swapped atomically. Image preprocessing differences, colour space, aspect-ratio handling and tile overlap similarly shift embeddings without any error. Finally, pooling endpoints are easy to abuse for bulk scraping because one request can carry many inputs; per-request input caps and token-based rate limits are required.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If padding waste exceeds about 25%, then sort or bucket by length and use token-based batching before adding GPUs.</li>
+<li>If reranking consumes more than half of retrieval compute, then reduce candidate count, distil the reranker, or cache candidate scores for repeated queries.</li>
+<li>If image tokens exceed roughly 70% of multimodal prefill, then evaluate resolution caps or patch merging against task accuracy, not latency alone.</li>
+<li>If embedding model or preprocessing changes, then re-embed the corpus into a new index generation; never mix generations in one index.</li>
+<li>If bulk backfill shares replicas with online queries, then enforce a token quota so backfill cannot breach online p95 latency.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2103.00020">Learning Transferable Visual Models From Natural Language Supervision (CLIP)</a></li>
+<li><a href="https://arxiv.org/abs/2303.15343">Sigmoid Loss for Language Image Pre-Training (SigLIP)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Count image/audio tokens in prefill and KV budgets.</li>
@@ -559,7 +598,7 @@ effective_batch_efficiency = real_tokens / padded_tokens</code></pre>
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0395-multi-lora-serving.html'>&larr; Multi-LoRA serving</a><a class='next' href='0397-openai-compatible-serving-routing-and-autoscaling.html'>OpenAI-compatible serving, routing and autoscaling &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
