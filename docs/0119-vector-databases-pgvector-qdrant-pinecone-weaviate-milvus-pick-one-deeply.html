@@ -569,8 +569,8 @@ memory ≈ vectors × dimensions × bytes + index/graph overhead (implementation
 <p>Decision rules: benchmark with production-like filters, tenancy, and update rates, reporting recall against exact search and p95 latency together. Start with pgvector when PostgreSQL is already operated and scale is in the low millions; adopt a dedicated engine when filtered recall, sharding, or throughput measurements demand it, not when a leaderboard suggests it. Size memory from the formula above with headroom for build workspace, rehearse restore, test cross-tenant isolation adversarially, and verify delete propagation end to end. Version the index by embedding model and plan reindexing as a routine operation, because model upgrades and churn make it inevitable.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>pgvector project: https://github.com/pgvector/pgvector</li>
-<li>Malkov and Yashunin, Efficient and robust approximate nearest neighbor search using HNSW graphs (arXiv:1603.09320): https://arxiv.org/abs/1603.09320</li>
+<li>pgvector project: <a href="https://github.com/pgvector/pgvector">https://github.com/pgvector/pgvector</a></li>
+<li>Malkov and Yashunin, Efficient and robust approximate nearest neighbor search using HNSW graphs (arXiv:1603.09320): <a href="https://arxiv.org/abs/1603.09320">https://arxiv.org/abs/1603.09320</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

@@ -570,8 +570,8 @@ storage_bytes = num_vectors × dimensions × bytes_per_dimension</code></pre>
 <p>Decision rules: key the cache by model, preprocessing version, and text hash; checkpoint per batch so a crashed run resumes instead of restarting; reconcile source chunk counts against indexed plus dead-lettered counts every run. Enforce a maximum chunk length below the model limit and log truncations as defects. Treat a model change as a new index built in parallel, evaluated on labelled queries, and swapped atomically with the old index retained for rollback. Choose dimension and precision by measured recall per gigabyte and per millisecond on your corpus, per language where relevant, rather than by leaderboard position.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>OpenAI, Embeddings guide: https://platform.openai.com/docs/guides/embeddings</li>
-<li>Sentence Transformers documentation: https://www.sbert.net/</li>
+<li>OpenAI, Embeddings guide: <a href="https://platform.openai.com/docs/guides/embeddings">https://platform.openai.com/docs/guides/embeddings</a></li>
+<li>Sentence Transformers documentation: <a href="https://www.sbert.net/">https://www.sbert.net/</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

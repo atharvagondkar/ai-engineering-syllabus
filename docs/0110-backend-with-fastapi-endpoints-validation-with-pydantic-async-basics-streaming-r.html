@@ -586,8 +586,8 @@ async def chat(req: ChatRequest) -&gt; ChatResponse:
 <p>Decision rules: make every I/O call in an async endpoint async, offload CPU work to processes, and profile the loop for blocking when latency spikes under load rather than guessing; set explicit concurrency semaphores per downstream dependency, sized from provider quotas, with queueing timeouts that fail fast instead of stacking; validate and bound every input field, declare response models on all endpoints, and put auth in a dependency applied from the first route; stream with Server-Sent Events for browsers, flush per chunk, send periodic heartbeats so proxies do not kill idle-looking connections, and cancel generation on disconnect; and size workers from measured \(L = \lambda W\) with headroom for latency tails, behind health endpoints that report readiness only when dependencies are reachable.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>FastAPI documentation, "Concurrency and async / await" — https://fastapi.tiangolo.com/async/</li>
-<li>Pydantic documentation — https://docs.pydantic.dev/latest/</li>
+<li>FastAPI documentation, "Concurrency and async / await" — <a href="https://fastapi.tiangolo.com/async/">https://fastapi.tiangolo.com/async/</a></li>
+<li>Pydantic documentation — <a href="https://docs.pydantic.dev/latest/">https://docs.pydantic.dev/latest/</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

@@ -570,8 +570,8 @@ context_cost  = sum over retrieved chunks of (chunk_tokens + header_tokens)</cod
 <p>Decision rules: start structure-aware where headings exist, cap oversized sections and merge tiny ones, and fall back to recursive splitting for unstructured text. Prepend title and section path to the embedded text, keep metadata typed and filterable, enforce access control inside the query, and give every chunk a stable identifier derived from document and position or content hash. Tune size, overlap, and \(k\) together on a labelled question set, reporting recall and answer correctness, and revisit the choice when the corpus, embedding model, or question mix changes. If chunks must be small for matching but answers need context, adopt parent-child rather than compromising on one size for both jobs.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Anthropic, Introducing Contextual Retrieval: https://www.anthropic.com/engineering/contextual-retrieval</li>
-<li>Günther et al., Late Chunking (arXiv:2409.04701): https://arxiv.org/abs/2409.04701</li>
+<li>Anthropic, Introducing Contextual Retrieval: <a href="https://www.anthropic.com/engineering/contextual-retrieval">https://www.anthropic.com/engineering/contextual-retrieval</a></li>
+<li>Günther et al., Late Chunking (arXiv:2409.04701): <a href="https://arxiv.org/abs/2409.04701">https://arxiv.org/abs/2409.04701</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

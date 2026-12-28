@@ -570,8 +570,8 @@ ROLLBACK (automatic where feasible) if ANY of:
 <p>Decision rules that follow: pre-register thresholds, sample sizes, confidence level, and slice list before scoring the candidate; treat a narrow miss as a no-go or a logged override by the named owner, never as a redefinition of the bar; arm automatic rollback only on signals with a tested revert path and a false-trigger rate the on-call can tolerate (a trigger that fires spuriously twice will be disabled before it fires truly); rehearse the revert, including data-migration compatibility, before the canary starts; and review threshold calibration after each launch by comparing gate verdicts with production outcomes, tightening bars that repeatedly pass harmful changes and loosening bars that only ever block harmless ones.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Google SRE Workbook, "Canarying Releases" — https://sre.google/workbook/canarying-releases/</li>
-<li>NIST AI Risk Management Framework — https://www.nist.gov/itl/ai-risk-management-framework</li>
+<li>Google SRE Workbook, "Canarying Releases" — <a href="https://sre.google/workbook/canarying-releases/">https://sre.google/workbook/canarying-releases/</a></li>
+<li>NIST AI Risk Management Framework — <a href="https://www.nist.gov/itl/ai-risk-management-framework">https://www.nist.gov/itl/ai-risk-management-framework</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

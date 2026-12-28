@@ -558,8 +558,8 @@ LIMIT 20;</code></pre>
 <p>Decision rules: choose the store by query shape and consistency need, defaulting to Postgres (with pgvector) until a measured limit forces a specialised system; index columns used in filters and joins, verify with <code>EXPLAIN ANALYZE</code> on production-scale data, and drop indexes that write cost outweighs; always combine similarity search with metadata filters inside the retrieval step, and test cross-tenant isolation as a security property; parameterise every query and give LLM-generated SQL a read-only role with statement timeouts and row limits; and treat schema changes as migrations with backward-compatible steps, because the database is the one component every deploy shares.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>PostgreSQL documentation, "Indexes" — https://www.postgresql.org/docs/current/indexes.html</li>
-<li>pgvector project — https://github.com/pgvector/pgvector</li>
+<li>PostgreSQL documentation, "Indexes" — <a href="https://www.postgresql.org/docs/current/indexes.html">https://www.postgresql.org/docs/current/indexes.html</a></li>
+<li>pgvector project — <a href="https://github.com/pgvector/pgvector">https://github.com/pgvector/pgvector</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

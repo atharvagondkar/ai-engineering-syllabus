@@ -572,8 +572,8 @@ PR description: what + why + how verified (tests/evals) + risk/rollback note</co
 <p>Decision rules: branch from current main, keep branches alive for days not weeks, and merge small PRs behind feature flags rather than accumulating a long-lived feature branch; require CI — tests, lint, and an eval smoke suite for prompt or model-config changes — as a merge gate, with branch protection enforcing it rather than convention; write PR descriptions stating what changed, why, how it was verified, and the rollback note, because that text becomes the incident record later; use revert on shared branches, rebase only on private ones, and never force-push a branch others have based work on; route sensitive paths (prompts, eval data, auth code) through CODEOWNERS so review by the accountable team is structural, not remembered.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Git documentation, "git-bisect" — https://git-scm.com/docs/git-bisect</li>
-<li>GitHub Docs, "About pull requests" — https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests</li>
+<li>Git documentation, "git-bisect" — <a href="https://git-scm.com/docs/git-bisect">https://git-scm.com/docs/git-bisect</a></li>
+<li>GitHub Docs, "About pull requests" — <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests">https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

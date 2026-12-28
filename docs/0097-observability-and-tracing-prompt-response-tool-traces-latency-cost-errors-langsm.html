@@ -573,8 +573,8 @@ aggregates: p50/p95 latency by span, cost per task, error rate by tool/model,
 <p>Decision rules: instrument model, retrieval, and tool spans with version fields (model snapshot, prompt template, index version, flags) as non-negotiable attributes, since unattributable regressions are the costliest kind; keep 100% of failures, escalations, and negative feedback, sample successes stratified by intent and version, and weight estimates by inverse keep probability; alert on cost per successful task and critical-path p95, not raw spend or mean latency; set retention in tiers — full traces for weeks, aggregated metrics for quarters — and review trace-store access like production database access.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>OpenTelemetry, <em>Traces</em> (concepts documentation) — https://opentelemetry.io/docs/concepts/signals/traces/</li>
-<li>LangChain, <em>LangSmith documentation</em> — https://docs.smith.langchain.com/</li>
+<li>OpenTelemetry, <em>Traces</em> (concepts documentation) — <a href="https://opentelemetry.io/docs/concepts/signals/traces/">https://opentelemetry.io/docs/concepts/signals/traces/</a></li>
+<li>LangChain, <em>LangSmith documentation</em> — <a href="https://docs.smith.langchain.com/">https://docs.smith.langchain.com/</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

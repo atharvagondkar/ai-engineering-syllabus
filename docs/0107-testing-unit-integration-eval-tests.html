@@ -574,8 +574,8 @@ flaky test policy: quarantine with owner + expiry; never ignore silently</code><
 <p>Decision rules: place each check at the cheapest layer that can catch its failure class — pure logic in unit tests, wiring in integration tests with real components where feasible, behaviour quality in eval tests with bands derived from measured variance; mock the model client for deterministic layers and never assert exact generated text there; give every flaky test an owner and a quarantine expiry, deleting or fixing by that date; size eval suites from the smallest regression worth blocking, and state that number in the suite's documentation; and treat a newly found production bug as unfinished until a test at the appropriate layer reproduces it.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>pytest documentation — https://docs.pytest.org/en/stable/</li>
-<li>Python documentation, "unittest.mock" — https://docs.python.org/3/library/unittest.mock.html</li>
+<li>pytest documentation — <a href="https://docs.pytest.org/en/stable/">https://docs.pytest.org/en/stable/</a></li>
+<li>Python documentation, "unittest.mock" — <a href="https://docs.python.org/3/library/unittest.mock.html">https://docs.python.org/3/library/unittest.mock.html</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

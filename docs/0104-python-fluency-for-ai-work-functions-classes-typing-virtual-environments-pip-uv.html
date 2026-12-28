@@ -583,8 +583,8 @@ def score_cases(cases: list[EvalCase], model: str) -&gt; dict[str, float]:
 <p>Decision rules: graduate a notebook to a script the moment a second person, a schedule, or a rerun-after-a-month depends on it, and apply restart-and-run-all before trusting any notebook result meanwhile; commit <code>pyproject.toml</code> plus the lockfile, never the <code>.venv</code> directory; run the type checker in CI with errors treated as build failures, starting strict on new modules if the legacy code cannot comply at once; declare direct dependencies with compatible ranges and let the lockfile pin exact versions, rather than hand-pinning everything in the manifest; and schedule dependency updates as small, reviewed changes, because reproducibility is a property of the process, not of a frozen snapshot.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Python documentation, "venv — Creation of virtual environments" — https://docs.python.org/3/library/venv.html</li>
-<li>uv documentation, "Working on projects" — https://docs.astral.sh/uv/guides/projects/</li>
+<li>Python documentation, "venv — Creation of virtual environments" — <a href="https://docs.python.org/3/library/venv.html">https://docs.python.org/3/library/venv.html</a></li>
+<li>uv documentation, "Working on projects" — <a href="https://docs.astral.sh/uv/guides/projects/">https://docs.astral.sh/uv/guides/projects/</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

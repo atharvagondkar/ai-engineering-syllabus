@@ -573,8 +573,8 @@ freshness_lag = now - max(event_time)               &lt; 15 minutes</code></pre>
 <p>Decision rules: choose batch unless a named decision improves when data arrives sooner, and quantify that improvement. Land raw data append-only with schema version and ingestion timestamp, transform deterministically, quarantine rather than drop bad records, and gate publication on freshness, volume, uniqueness, completeness, and distribution drift. Parameterise every job by partition so backfills are routine, write to staging and swap atomically, and record lineage from source snapshot to model artefact. Set watermark and allowed-lateness values from measured lateness percentiles, reviewed when a new producer joins. If a pipeline cannot be replayed from raw inputs to the same output, treat that as a defect blocking model work, not as technical debt to note in passing.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Apache Kafka documentation: https://kafka.apache.org/documentation/</li>
-<li>Apache Beam programming guide: https://beam.apache.org/documentation/programming-guide/</li>
+<li>Apache Kafka documentation: <a href="https://kafka.apache.org/documentation/">https://kafka.apache.org/documentation/</a></li>
+<li>Apache Beam programming guide: <a href="https://beam.apache.org/documentation/programming-guide/">https://beam.apache.org/documentation/programming-guide/</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

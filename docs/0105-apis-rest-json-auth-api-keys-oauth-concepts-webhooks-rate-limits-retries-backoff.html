@@ -573,8 +573,8 @@ rate limits: respect Retry-After headers; client-side token bucket below provide
 <p>Decision rules: retry only 429, 5xx, and network errors, never other 4xx; cap total attempts and total retry elapsed time, whichever ends first; set connect timeout in low seconds, read timeout from the operation's latency distribution (streaming calls need an inter-chunk timeout instead of a total one), and a propagated deadline above both; treat API keys as rotatable secrets with least-privilege scopes, and prefer OAuth delegation whenever acting for a user; and verify webhook signatures before parsing trust into the payload, acknowledge fast, and process asynchronously with idempotent handlers.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>IETF RFC 9110, "HTTP Semantics" — https://www.rfc-editor.org/rfc/rfc9110.html</li>
-<li>IETF RFC 6749, "The OAuth 2.0 Authorization Framework" — https://www.rfc-editor.org/rfc/rfc6749.html</li>
+<li>IETF RFC 9110, "HTTP Semantics" — <a href="https://www.rfc-editor.org/rfc/rfc9110.html">https://www.rfc-editor.org/rfc/rfc9110.html</a></li>
+<li>IETF RFC 6749, "The OAuth 2.0 Authorization Framework" — <a href="https://www.rfc-editor.org/rfc/rfc6749.html">https://www.rfc-editor.org/rfc/rfc6749.html</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

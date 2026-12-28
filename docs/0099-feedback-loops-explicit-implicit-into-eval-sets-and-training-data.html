@@ -602,8 +602,8 @@ loop health: time from signal to verified fix; % of top clusters addressed per c
 <p>Decision rules: route cheapest-first — eval case, then prompt/retrieval/content fix, then training — and require evidence that cheaper routes plateaued before preference training; stratify and cap per-user and per-segment contribution to any training set, exclude policy-gated behaviour, and hold out feedback from a random traffic sample as an untouched audit stream; validate every feedback-trained candidate on offline evals including slices with low feedback propensity, and ship through canary gates watching the silent segments, not only the vocal ones; measure loop health by median signal-to-verified-fix time and share of top clusters addressed per cycle, since feedback volume alone measures interface placement, not learning.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Ouyang et al., <em>Training Language Models to Follow Instructions with Human Feedback</em> — https://arxiv.org/abs/2203.02155</li>
-<li>Rafailov et al., <em>Direct Preference Optimization: Your Language Model is Secretly a Reward Model</em> — https://arxiv.org/abs/2305.18290</li>
+<li>Ouyang et al., <em>Training Language Models to Follow Instructions with Human Feedback</em> — <a href="https://arxiv.org/abs/2203.02155">https://arxiv.org/abs/2203.02155</a></li>
+<li>Rafailov et al., <em>Direct Preference Optimization: Your Language Model is Secretly a Reward Model</em> — <a href="https://arxiv.org/abs/2305.18290">https://arxiv.org/abs/2305.18290</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

@@ -579,8 +579,8 @@ IDF(t) = ln(1 + (N - n_t + 0.5)/(n_t + 0.5))</code></pre>
 <p>Decision rules: apply access and metadata filters inside both retrievers, deduplicate by span before reranking, and log per-stage recall on a stratified query set covering identifiers, paraphrases, misspellings, and unanswerable questions. Start with RRF at \(k=60\), retrieve enough candidates that candidate recall plateaus, and tune \(k\), candidate count, and any lexical boost only against labelled data. Route exact-pattern queries toward lexical weight when measurements support it. Calibrate an abstention threshold so weak evidence produces a refusal or a clarifying question rather than a confident answer built on irrelevant context, and recalibrate after every index or model change.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Cormack, Clarke and Büttcher, Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods (SIGIR 2009): https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf</li>
-<li>Elasticsearch similarity module documentation: https://www.elastic.co/guide/en/elasticsearch/reference/current/index-modules-similarity.html</li>
+<li>Cormack, Clarke and Büttcher, Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods (SIGIR 2009): <a href="https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf">https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf</a></li>
+<li>Elasticsearch similarity module documentation: <a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/index-modules-similarity.html">https://www.elastic.co/guide/en/elasticsearch/reference/current/index-modules-similarity.html</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

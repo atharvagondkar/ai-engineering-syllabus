@@ -570,8 +570,8 @@ settings = Settings()  # fails fast at startup if required values are missing</c
 <p>Decision rules: one typed settings object, constructed once and injected, with required secrets having no defaults and numeric fields carrying range constraints. Commit an example file listing every variable with dummy values, keep real local files out of version control, and fail startup when required values are missing or malformed. Classify each setting as secret, behaviour-defining, or operational, and apply the strictest handling that fits. Give every flag an owner and an expiry date at creation, review flags older than one release cycle, and log effective non-secret config at startup so an incident responder can answer what the process believed. If a value must change faster than a deploy and affects answers, gate it like a deploy; if it never changes, consider whether it is code rather than config.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>The Twelve-Factor App, Config: https://12factor.net/config</li>
-<li>Pydantic Settings documentation: https://pydantic.dev/docs/validation/2.9/concepts/pydantic_settings/</li>
+<li>The Twelve-Factor App, Config: <a href="https://12factor.net/config">https://12factor.net/config</a></li>
+<li>Pydantic Settings documentation: <a href="https://pydantic.dev/docs/validation/2.9/concepts/pydantic_settings/">https://pydantic.dev/docs/validation/2.9/concepts/pydantic_settings/</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
