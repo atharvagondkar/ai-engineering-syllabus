@@ -4,6 +4,9 @@
 <title>Golden datasets: refresh discipline · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="golden-datasets-refresh-discipline">Golden datasets: refresh discipline</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Golden datasets: refresh discipline</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,750 words · ~9 min read</div><article><h1 id="golden-datasets-refresh-discipline">Golden datasets: refresh discipline</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Refresh discipline is the ongoing process of keeping a golden dataset representative and truthful: adding cases for new features, users, and failure modes; retiring cases whose expected behaviour is obsolete; updating labels when policy or facts change; and versioning every change so scores remain interpretable. A golden dataset is a living instrument, not a monument — without refresh, it gradually certifies a product that no longer exists, for users who no longer behave that way.</p>
@@ -494,7 +497,24 @@ report scores on: frozen core (trend) + current full set (coverage) — never si
 <p>The frozen-core pattern resolves the tension between comparability and coverage. Keep a stable subset unchanged for trend lines across releases, while the full living set grows around it. When the core itself must change — rubric redefined, policy rewritten — re-baseline explicitly: score the old system on the new set if possible, annotate the break, and never present pre/post numbers as a continuous trend.</p>
 <p>Retirement criteria matter as much as additions. Retire cases that are duplicates, that every candidate passes trivially and which no longer discriminate (keep a few as sanity checks), whose labels are disputed beyond adjudication, or whose expected behaviour the product intentionally changed. Additions should target observed gaps: failure clusters from production, under-represented segments, new languages, new attack patterns. Track set composition over time — strata proportions, segment coverage, label age — as health metrics of the instrument itself.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Golden set vN</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Add production/failure cases</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Retire obsolete, relabel changed</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Frozen core for trend</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">vN+1</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------------------+
 | Golden set vN                    |
 +----------------------------------+
                   |
@@ -518,7 +538,7 @@ report scores on: frozen core (trend) + current full set (coverage) — never si
 | vN+1                             |
 +----------------------------------+
                   |
-                &lt;-- repeat until stop condition / budget</code></pre>
+                &lt;-- repeat until stop condition / budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a travel assistant's golden set, built at launch, still shows 94% after a year while complaints rise. Audit finds: 18% of cases reference a discontinued fare class, no cases cover the new group-booking feature (now 25% of traffic), adversarial cases predate a known injection pattern seen in production, and labels encode an old cancellation policy. Refresh adds 150 production cases including group bookings, retires 70 obsolete, relabels 40 policy cases, and freezes a 200-case core for trends. Hypothetical re-score on the refreshed set: 86% overall, group-booking 78% — lower numbers, truer picture, and a fix list the old set could never have produced.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +564,22 @@ report scores on: frozen core (trend) + current full set (coverage) — never si
 <p><strong>Q3. What triggers a refresh besides schedule?</strong> Incidents, launches, policy changes, model swaps, new segments or languages, and observed divergence between offline scores and online metrics.</p>
 <p><strong>Q4. When do you retire a case?</strong> Obsolete expected behaviour, duplicates, non-discriminating trivial passes, unresolvable label disputes, or privacy deletion.</p>
 <p><strong>Q5. How do you know the set itself is healthy?</strong> Composition metrics: strata balance, segment coverage, label age, per-case pass-rate distribution, and correlation with online outcomes.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="staleness-as-a-measurable-quantity">Staleness as a measurable quantity</h3>
+<p>A golden set's validity decays through three channels: input drift (users ask different things), label drift (policy or facts change what counts as correct), and discrimination decay (cases every candidate now passes stop separating versions). Each is measurable. Input drift can be tracked by comparing the set's segment mix against current traffic, for example with population stability index over segment shares, \(\text{PSI}=\sum_h (a_h-b_h)\ln(a_h/b_h)\) for set share \(a_h\) versus traffic share \(b_h\). Label staleness is the fraction of cases whose expected behaviour references superseded policy, prices, or product behaviour, estimable by auditing a sample against current sources. Discrimination decay shows up as a rising share of cases with pass rates pinned near 100% across versions; those cases still guard against catastrophic regression but contribute almost no information about improvements, since a Bernoulli outcome near \(p=1\) has variance \(p(1-p)\) near zero.</p>
+<p>The frozen-core-plus-living-set design separates the two estimands: trend on the core, coverage on the full set. When the core must change, a bridging study — scoring the same system versions on old and new cores — estimates the instrument shift so the trend break is quantified rather than hidden.</p>
+<div class="math-display">\[\text{PSI}=\sum_h (a_h-b_h)\ln\frac{a_h}{b_h},\qquad \mathrm{Var}(\text{case outcome})=p(1-p)\]</div>
+<h3 id="second-worked-example-hypothetical-sensitivity-analysis">Second worked example (hypothetical sensitivity analysis)</h3>
+<p>Hypothetical: a set of 800 cases turns over through monthly intake of 60 production cases and retirement of 40 obsolete ones. After six months, roughly \(800-6\cdot40=560\) original cases remain if retirements hit originals, so 30% of the instrument is new — scores across that span mix system change with instrument change unless a frozen core anchors the trend. Suppose the 250-case frozen core shows 88% to 90% across two releases while the full living set shows 86% to 91%; the extra three points are composition, likely easier new cases or retired hard ones, and reporting only the full-set figure overstates progress. Sensitivity to label drift is sharper: if 12% of cases encode an old refund policy and the system now answers per new policy, those cases fail systematically, depressing the score by up to 12 points on affected segments and potentially blocking a correct launch. Auditing 100 sampled cases and finding 9 stale labels estimates staleness near 9% with a standard error around 2.9 points — enough to trigger a relabelling pass before the next gate. The arithmetic argues for budgeting refresh as a fixed fraction of eval effort, not as cleanup when time permits.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Refresh itself introduces failure modes. Adding only cases from recent incidents skews the set toward yesterday's failures and away from representative traffic, so intake quotas per stratum should survive incident enthusiasm. Retiring every case the system now passes removes regression protection precisely where a model swap could re-break behaviour; keep a deliberate residue of solved cases as canaries. Relabelling under a clarified rubric without re-baselining creates phantom improvements or regressions in trend lines. Version sprawl is an operational edge: if teams score against different snapshots, results stop being comparable and arguments multiply, so snapshot identifiers belong in every reported number. Privacy obligations also refresh — cases sourced from production may need deletion or re-redaction as retention expires, and a frozen core does not exempt anyone from that. Finally, adversarial strata need faster rotation than representative ones because attack patterns evolve and patched cases saturate, so a single refresh cadence for the whole set under-serves its most volatile part.</p>
+<h3 id="decision-rules-and-thresholds">Decision rules and thresholds</h3>
+<p>Run scheduled intake and review with event triggers: incidents, launches, policy changes, and model swaps each add cases and revalidate affected labels within a set window. Track instrument-health metrics — segment-mix PSI against traffic, audited stale-label rate, saturated-case share, median label age — with thresholds that force action, such as PSI above 0.1 prompting rebalancing or stale labels above 5% prompting relabelling before gating. Report frozen-core trend and full-set coverage side by side, annotate breaks, and bridge with overlapping scoring when the core changes. Cap the share of any single incident or template in intake, dedupe against existing cases, and give every case a review-by date with an owner. Treat a rising score on an unrefreshed set as a hypothesis about the instrument, not evidence about the product.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Gebru et al., <a href="https://arxiv.org/abs/1803.09010">Datasheets for Datasets</a> — maintenance, versioning and retirement documentation for datasets.</li>
+<li>NIST, <a href="https://www.nist.gov/itl/ai-risk-management-framework">AI Risk Management Framework</a> — measure and manage functions applied to ongoing monitoring.</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Refresh = add (new usage/failures) + retire (obsolete) + relabel (policy/facts), all versioned.</li>
@@ -554,7 +590,7 @@ report scores on: frozen core (trend) + current full set (coverage) — never si
 <li>Dataset health metrics: coverage, label age, strata balance, online correlation.</li>
 </ul></article><nav class='pager'><a href='0088-golden-datasets-inter-rater-agreement.html'>&larr; Golden datasets: inter-rater agreement</a><a class='next' href='0090-offline-evals-exact-match-rubric-scoring-pairwise-comparison.html'>Offline evals (exact match, rubric scoring, pairwise comparison) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#staleness-as-a-measurable-quantity'>Staleness as a measurable quantity</a><a class='toc-3' href='#second-worked-example-hypothetical-sensitivity-analysis'>Second worked example (hypothetical sensitivity analysis)</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules-and-thresholds'>Decision rules and thresholds</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

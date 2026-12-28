@@ -4,6 +4,9 @@
 <title>When RAG is wrong (3): live data → tools/APIs · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="when-rag-is-wrong-3-live-data-tools-apis">When RAG is wrong (3): live data → tools/APIs</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>When RAG is wrong (3): live data → tools/APIs</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,651 words · ~8 min read</div><article><h1 id="when-rag-is-wrong-3-live-data-tools-apis">When RAG is wrong (3): live data → tools/APIs</h1>
 <blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>When the needed information is live, personal, or transactional — account balances, order status, inventory, prices, availability — retrieval over indexed documents is the wrong mechanism. Tools and APIs fetch current state from systems of record at request time, and can also perform actions. RAG answers from copies; tools answer from the source, with freshness, authorisation, and side effects handled by the underlying system.</p>
@@ -492,7 +495,21 @@ tool call contract: typed params, auth context, timeout, idempotency key for wri
 answer must distinguish: retrieved policy (dated) vs live state (timestamped)</code></pre>
 <p>Tool results are untrusted input in the security sense: an API response or third-party feed containing instructional text must be treated as data. Authorisation is enforced by the API using end-user identity, never a broad service account that bypasses per-user permissions. Caching live data reintroduces staleness deliberately, with TTLs matched to tolerance — seconds for balances, minutes for inventory, hours for reference rates.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Question needs live state</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Tool/API call with auth</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Timestamped result</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Answer cites live value</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------+
 | Question needs live state |
 +---------------------------+
               |
@@ -509,7 +526,7 @@ answer must distinguish: retrieved policy (dated) vs live state (timestamped)</c
               v
 +---------------------------+
 | Answer cites live value   |
-+---------------------------+</code></pre>
++---------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a banking assistant initially RAG-indexes nightly account snapshots. Users ask "did my salary arrive?" and get yesterday's answer with confident phrasing; complaints and a compliance finding follow. Redesign: balance and transaction questions route to the core banking API with user-scoped tokens, policy questions stay on retrieval, and answers timestamp live figures ("as of 10:42"). Accuracy on state questions becomes effectively exact, snapshot indexing is deleted, and a whole class of stale-answer incidents disappears. The model did not improve; the mechanism finally matched the data's nature.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -540,6 +557,19 @@ answer must distinguish: retrieved policy (dated) vs live state (timestamped)</c
 <p><strong>Q3: Tool API down — behaviour?</strong> Degrade honestly: state unavailability, offer timestamped cached value only if policy allows, never invent state.</p>
 <p><strong>Q4: Security of tool execution?</strong> End-user credentials, least privilege, parameter validation, confirmation and idempotency for writes, audit logs.</p>
 <p><strong>Q5: Combining policy and live state in one answer?</strong> Retrieve policy, fetch state, label provenance and timestamps for each part.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The choice between an index and an API is governed by a staleness probability, not by intuition about "real-time". Model changes to the underlying record as a Poisson process with rate \(\lambda\) per minute. If an answer is served from a copy of age \(A\) minutes, the probability that at least one change has occurred since the copy was taken — that the answer is stale — is</p>
+<div class="math-display">\[P(\text{stale}) = 1 - e^{-\lambda A}.\]</div>
+<p>An index refreshed every \(T\) minutes serves copies whose age averages \(T/2\) and reaches \(T\) just before refresh, so worst-case staleness is \(1-e^{-\lambda T}\). A tool call replaces age with latency: the value is current as of the API read, and staleness only accrues during the seconds between read and user action. Caching a tool result with TTL \(\tau\) reintroduces exactly the same formula with \(A \le \tau\), which is the right way to set TTLs: choose the staleness probability you can tolerate, invert the formula, and get \(\tau = -\ln(1-P_{\text{tol}})/\lambda\). Consistency requirements sit on top of this: read-your-writes (a user who just paid must see the payment) cannot be satisfied by any cache or index, only by reading the system of record or a replica with session consistency, and monotonic reads matter when a conversation quotes a balance twice and must not watch it go backwards.</p>
+<p>Fan-out is the second derivation. A hybrid answer that calls \(n\) APIs in parallel has latency set by the slowest, so if each call independently has a \(1\%\) chance of exceeding two seconds, the chance at least one does is \(1-0.99^n\) — already \(9.6\%\) at \(n=10\). Availability multiplies the same way: five dependencies at \(99.9\%\) each give a composite near \(99.5\%\) before your own service is counted, which is why tool-based designs need per-dependency timeouts, bulkheads, and a degradation answer that is honest rather than invented.</p>
+<p><strong>Second worked example (hypothetical).</strong> Inventory for a popular SKU changes at \(\lambda = 0.2\) per minute. A vector index refreshed every 15 minutes serves worst-case copies with \(P(\text{stale}) = 1-e^{-3} \approx 95\%\); even the average copy, aged 7.5 minutes, is stale with probability \(1-e^{-1.5} \approx 78\%\). A tool call with a 30-second result cache caps staleness at \(1-e^{-0.1} \approx 9.5\%\), and an uncached call is exact at read time. Sensitivity: if the SKU goes viral and \(\lambda\) rises to \(2\) per minute, the 30-second cache degrades to \(1-e^{-1} \approx 63\%\) stale, so TTLs tuned in quiet periods silently fail during peaks — either adapt TTL to observed change rate or drop caching for hot items and accept the API load, budgeted against rate limits.</p>
+<p>Edge cases are mostly about ambiguity. A write tool that times out has an unknown outcome: the payment may or may not have landed, and only an idempotency key plus a status read can resolve it; retrying blindly double-charges, and reporting failure may lie. Pagination hides state — "your recent transactions" from page one is not a complete answer, and the model must know a cursor exists. Clock skew between services makes "as of" timestamps misleading unless taken from the source system's response. Authorisation tokens expire mid-conversation, so a tool that worked at turn two can return 401 at turn nine; the recovery is re-authentication, not apology-and-invention. Rate limits return 429 with retry-after semantics that a chatty agent loop will violate unless the runtime, not the model, enforces backoff. And eventual consistency inside the source system itself means even the API can briefly disagree with a just-completed write.</p>
+<p>Decision rules: route to tools whenever tolerable staleness \(P_{\text{tol}}\) and change rate \(\lambda\) imply a maximum copy age shorter than your index refresh interval; whenever data is per-user, permissioned, or actionable; and whenever read-your-writes is expected. Keep retrieval for static or slow reference material where \(1-e^{-\lambda T}\) is negligible and citations matter. Set cache TTLs from the inverted formula per data class, enforce timeouts and retry budgets in the runtime, timestamp every live figure from the source, and predefine the degraded answer for each dependency before launch — "I can't check right now" is a designed state, not an improvisation.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenAI, "Function calling" guide — https://developers.openai.com/api/docs/guides/function-calling?api-mode=chat&amp;site_locale=en</li>
+<li>Hardt, "The OAuth 2.0 Authorization Framework", RFC 6749 — https://www.rfc-editor.org/rfc/rfc6749</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Live/personal/transactional → tools/APIs; static knowledge → RAG.</li>
@@ -549,7 +579,7 @@ answer must distinguish: retrieved policy (dated) vs live state (timestamped)</c
 <li>Test routing as a first-class behaviour.</li>
 </ul></article><nav class='pager'><a href='0062-when-rag-is-wrong-2-behaviour-change-fine-tuning.html'>&larr; When RAG is wrong (2): behaviour change → fine-tuning</a><a class='next' href='0064-rag-evaluation-recall-k-faithfulness-answer-relevance-ragas-style-metrics.html'>RAG evaluation (recall@k, faithfulness, answer relevance — RAGAS-style metrics) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

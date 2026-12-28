@@ -4,6 +4,9 @@
 <title>Tool design (contracts, schemas, idempotency, error handling, least privilege) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="tool-design-contracts-schemas-idempotency-error-handling-least-privilege">Tool design (contracts, schemas, idempotency, error handling, least privilege)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Tool design (contracts, schemas, idempotency, error handling, least privilege)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,687 words · ~8 min read</div><article><h1 id="tool-design-contracts-schemas-idempotency-error-handling-least-privilege">Tool design (contracts, schemas, idempotency, error handling, least privilege)</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Tool design defines the interface through which models act on systems: function contracts with typed schemas, clear descriptions, idempotency guarantees, structured error handling, and least-privilege permissions. Well-designed tools are safe for a probabilistic caller: narrow in scope, explicit about side effects, forgiving of malformed input through validation, and informative when they fail.</p>
@@ -492,7 +495,24 @@ idempotency: same key + same params -&gt; same result, no duplicate side effect
 least privilege: per-tool credentials scoped to minimal data/actions, user-context bound</code></pre>
 <p>Tool granularity matters: too many overlapping tools confuse selection; too few mega-tools with mode flags invite parameter errors. A practical range is a focused set per agent, with namespaced groups and routing when the catalogue grows. Return values should be projected to what the model needs next, with pagination for large results.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Tool contract + schema</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Validate arguments</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Idempotency key</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Execute least-privilege</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Structured result / error</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------+
 | Tool contract + schema    |
 +---------------------------+
               |
@@ -514,7 +534,7 @@ least privilege: per-tool credentials scoped to minimal data/actions, user-conte
               v
 +---------------------------+
 | Structured result / error |
-+---------------------------+</code></pre>
++---------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a refunds tool originally accepts free-text amount and reason, executes immediately, and returns "error" on failure. Incidents: duplicate refunds on retry, wrong-currency amounts, silent failures. Redesign: typed parameters (amount in minor units, currency enum, order ID validated), idempotency key required, amounts above a threshold require human approval, dry-run mode returns the exact effect for confirmation, errors specify cause and remedy. Duplicate refunds drop to zero and model recovery from errors becomes routine. None of this required a better model.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -547,6 +567,18 @@ least privilege: per-tool credentials scoped to minimal data/actions, user-conte
 <p><strong>Q3: Error design for models?</strong> Structured, actionable errors naming the problem and valid alternatives, enabling recovery.</p>
 <p><strong>Q4: Tool granularity?</strong> Focused tools with distinct descriptions; too many overlapping tools degrade selection.</p>
 <p><strong>Q5: Write-tool controls?</strong> Confirmation with exact parameters, thresholds for approval, audit logs, dry-run.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Idempotency is the property that applying an operation twice equals applying it once: for state transition \(f\),</p>
+<p><span class="math-display">\[f(f(s)) = f(s).\]</span> Distributed execution makes this necessary rather than nice, because networks deliver at-least-once semantics in practice — a timeout leaves the caller unsure whether the request landed, so retries are mandatory, and only deduplication converts at-least-once delivery plus retries into effectively-once effect. The mechanism is a key scoped to (caller, operation) stored atomically with the result: the first request executes and records its outcome under the key; a retry with the same key returns the recorded outcome without re-executing. Two details decide correctness. The key must be bound to a hash of the parameters, so reusing a key with different arguments is an error rather than a silent replay of the wrong operation. And the check-and-record must be atomic with the side effect, or two concurrent retries can both pass the "not seen" check and both execute — the race that naive implementations ship.</p>
+<p>Schema design has an information-theoretic reading: every constraint shrinks the space of expressible calls. A free-text currency field admits unbounded strings, of which three-letter ISO codes are a vanishing fraction; an enum of supported currencies admits only valid values, so constrained decoding can guarantee syntactic validity and validation only has to check semantics. The same logic favours IDs over names (names collide and change), minor units over floats for money (no rounding ambiguity), and explicit units in field names (<code>timeout_ms</code>, not <code>timeout</code>). Error design completes the contract: a useful error partitions failures into retryable (rate limit, transient 5xx), fixable-by-model (invalid enum value, missing field, with the valid alternatives listed), and terminal (permission denied, not found), because each class demands a different loop behaviour — backoff, corrected retry, or escalation — and a bare "error" forces the model to guess which.</p>
+<p><strong>Second worked example (hypothetical).</strong> A refunds tool processes 50,000 calls a day; 2% time out ambiguously, i.e. 1,000 calls where the caller cannot tell whether the refund landed. If half of those actually executed and the agent retries all of them without idempotency keys, roughly 500 duplicate refunds a day result — at an average refund of $$40\(,\)$20{,}000$ daily in double payments plus support load. With keys retained 24 hours and parameter hashing, duplicates fall to zero and the cost is storing 50,000 small records a day. Approval-threshold sensitivity: suppose amounts above $T$ need human approval, approval takes 4 minutes of staff time at $$30\(/hour (\)$2$), and the model's error rate on large refunds is 1% with average loss $$400$ when wrong. Expected loss per unapproved large refund is $$4$, exceeding the $$2$ approval cost, so gating pays; if error rate were 0.2%, expected loss $$0.80$ would argue for raising $T$ until the marginal refund's expected loss equals approval cost. Thresholds should be derived this way, per tool, and revisited as measured error rates move.</p>
+<p>Edge cases: key expiry shorter than the retry horizon reopens the duplicate window, so retention must exceed maximum client retry duration plus clock skew. Keys generated per attempt instead of per logical operation defeat the mechanism entirely — the key must be minted once when the intent is formed and reused across retries, ideally derived from a business identifier like the order-plus-refund-reason. Adding an enum value is a breaking change for agents whose prompts enumerate the old set; version schemas and run selection evals on change. Least privilege has a blast-radius reading: a read-only tool compromised by injection leaks data, but a write tool with broad credentials converts injection into action, so scope credentials per tool and per user, and never let one tool's token call another's API. Pagination cursors must be opaque and stable under concurrent writes, or the model will assemble answers from overlapping pages.</p>
+<p>Decision rules: classify every tool as read, reversible write, irreversible write, or financial, and attach controls by class — idempotency keys and confirmation for all writes, approval thresholds derived from expected-loss arithmetic for financial tools, audit logging everywhere. Require enums, IDs, and unit-suffixed fields wherever the domain allows; validate server-side regardless of schema promises. Return projected, paginated results with explicit truncation flags. Monitor per-tool error classes and retry rates as design feedback: a fixable-by-model error dominating volume means the schema or description is wrong, not that the model is careless.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Stripe, "Idempotent requests" API reference — https://docs.stripe.com/api/idempotent_requests?lang=java</li>
+<li>JSON Schema project, specification — https://json-schema.org/specification</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Typed schemas, enums, examples; descriptions drive selection.</li>
@@ -556,7 +588,7 @@ least privilege: per-tool credentials scoped to minimal data/actions, user-conte
 <li>Version tools; eval agent behaviour on changes.</li>
 </ul></article><nav class='pager'><a href='0067-planning-and-task-decomposition.html'>&larr; Planning and task decomposition</a><a class='next' href='0069-function-calling-in-depth.html'>Function calling in depth &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

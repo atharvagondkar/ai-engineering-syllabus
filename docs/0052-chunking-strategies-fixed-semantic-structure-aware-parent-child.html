@@ -4,6 +4,9 @@
 <title>Chunking strategies (fixed, semantic, structure-aware, parent–child) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="chunking-strategies-fixed-semantic-structure-aware-parent-child">Chunking strategies (fixed, semantic, structure-aware, parent–child)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Chunking strategies (fixed, semantic, structure-aware, parent–child)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,755 words · ~9 min read</div><article><h1 id="chunking-strategies-fixed-semantic-structure-aware-parent-child">Chunking strategies (fixed, semantic, structure-aware, parent–child)</h1>
 <blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Chunking splits documents into retrievable units for embedding and context assembly. Strategies include fixed-size windows with overlap, semantic chunking at topic boundaries, structure-aware splitting along headings, sections, tables, and code blocks, and parent–child schemes where small child chunks are matched for retrieval but larger parent context is returned to the model.</p>
@@ -492,7 +495,24 @@ overlap 10-20% reduces boundary loss at proportional index growth
 evaluate: recall@k and answer accuracy across chunk sizes 256/512/1024 on labelled queries</code></pre>
 <p>Optimal size depends on document type and question type: factoid lookup favours small chunks, procedure or reasoning questions favour larger ones. Tables and code need structure-preserving handling — a table split by rows without its header is unusable.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Document</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Fixed-size chunks]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Semantic boundaries]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Structure-aware sections]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">`- [Parent-child: small-to-large]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------------+
 | Document                     |
 +------------------------------+
                 |
@@ -500,7 +520,7 @@ evaluate: recall@k and answer accuracy across chunk sizes 256/512/1024 on labell
 +- [Fixed-size chunks]
 +- [Semantic boundaries]
 +- [Structure-aware sections]
-`- [Parent-child: small-to-large]</code></pre>
+`- [Parent-child: small-to-large]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: policy PDFs chunked at fixed 1,000 tokens give recall@5 of 0.74; the gold clause is diluted by neighbouring topics. Structure-aware chunking by heading with a 600-token cap, plus section-path prefix ("Refunds &gt; Eligibility &gt; Exceptions"), lifts recall@5 to 0.86. Parent–child on top — match 200-token children, return the full section — raises answer accuracy a further 4 points because conditions and exceptions travel with the matched clause. Index size grows about 35%, an acceptable price measured against accuracy.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -532,6 +552,30 @@ evaluate: recall@k and answer accuracy across chunk sizes 256/512/1024 on labell
 <p><strong>Q3: Overlap purpose and cost?</strong> Prevents boundary loss; costs index size and duplicate hits, so keep 10–20% and dedupe at retrieval.</p>
 <p><strong>Q4: Tables in PDFs?</strong> Parse structure, keep header with rows, consider markdown/HTML representation; never fixed-split through a table blindly.</p>
 <p><strong>Q5: Semantic chunking worth it?</strong> When documents lack structure and topic shifts are sharp; otherwise structure-aware is cheaper and predictable.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="the-dilution-fragmentation-trade-off-made-quantitative">The dilution–fragmentation trade-off, made quantitative</h3>
+<p>Chunking is an optimisation over two opposing error terms. Model a chunk of length \(L\) tokens containing one relevant passage of length \(r\) surrounded by unrelated material. Under mean-pooling intuition, the chunk embedding is roughly a weighted average, so the relevant signal's share scales like \(r/L\) and cosine similarity to a matching query falls as \(L\) grows — dilution. Cutting \(L\) down reverses the problem: once \(L &lt; r\), no single chunk contains the complete answer, conditions detach from conclusions, and retrieval must luckily surface several fragments — fragmentation. If we write expected answer quality crudely as the product of retrieval probability and completeness probability, both functions of \(L\), the optimum sits where the marginal dilution loss equals the marginal fragmentation gain:</p>
+<div class="math-display">\[Q(L) \approx P_{\text{retrieve}}(L)\times P_{\text{complete}}(L), \qquad \frac{d}{dL}\log Q = \frac{P'_{\text{retrieve}}}{P_{\text{retrieve}}} + \frac{P'_{\text{complete}}}{P_{\text{complete}}} = 0\]</div>
+<p>Parent–child indexing is best understood as refusing this trade-off: children optimise \(P_{\text{retrieve}}\) at small \(L\), parents optimise \(P_{\text{complete}}\) at large \(L\), and the join between them is a stored pointer rather than a compromise length. Overlap plays a related role. With window \(L\) and overlap fraction \(f\), the index grows by a factor \(1/(1-f)\), so 20% overlap costs 25% more chunks; in exchange, any answer span shorter than \(fL\) is guaranteed to appear whole in at least one chunk regardless of where boundaries fall.</p>
+<p>Semantic chunking replaces fixed geometry with a similarity threshold: embed consecutive sentences \(s_i, s_{i+1}\), cut where \(\cos(s_i,s_{i+1})\) falls below a percentile of the document's own distribution. Using a per-document percentile rather than an absolute threshold matters because embedding anisotropy shifts absolute cosines between genres; a legal contract and a chat transcript have different baselines, and a fixed 0.5 cut would shred one and never cut the other.</p>
+<h3 id="sensitivity-analysis-hypothetical">Sensitivity analysis (hypothetical)</h3>
+<p>Hypothetically, take 300 labelled questions over operations manuals and sweep chunk length with structure-aware splitting. At 128 tokens, recall@5 is 0.88 but answer accuracy only 0.71, because steps are retrieved without their preconditions. At 256 tokens, recall@5 is 0.90 and accuracy 0.79. At 512, recall slips to 0.86 while accuracy peaks at 0.81. At 1,024, recall falls to 0.78 and accuracy to 0.76 as dilution dominates. Parent–child with 192-token children returning 900-token parents reaches recall@5 of 0.91 and accuracy 0.85, at roughly 1.6× the index size and about 2.2× the context tokens per query. The sensitivity point is that recall and accuracy peak at different lengths, so a team tuning on recall alone would ship 256-token chunks and leave four accuracy points unclaimed; the context-token cost of parents, meanwhile, is the real budget to negotiate, not index size.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Tables break every text-first strategy: a row chunked away from its header ("Q3 | 4.2 | 3.9") is numerically meaningless, and column-wise reading order from PDF extraction can interleave cells from adjacent columns into fluent nonsense. Code has the opposite geometry — a function is a natural unit, but its meaning depends on imports and callers outside the chunk, so signature-plus-docstring prefixes matter more than size. Dialogue and tickets invert the usual assumption: the question and answer must stay together even though a topic boundary detector wants to split between speakers. Lists with a shared stem ("The following are excluded:") orphan their items when split. Very short documents should not be chunked at all, yet pipelines that always split will fragment a 200-token memo into pieces weaker than the whole. At the other extreme, boilerplate repeated on every page — headers, disclaimers, navigation — creates hundreds of near-identical chunks that dominate similarity search for generic queries unless stripped before splitting.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>Start structure-aware with a cap near 512 tokens; only add semantic chunking where documents genuinely lack headings and an eval shows it winning.</li>
+<li>Size overlap from the longest must-not-split span, \(f \geq r_{\max}/L\), and cap it near 20% to bound index growth and duplicate hits.</li>
+<li>Adopt parent–child when accuracy peaks at a larger length than recall, or when answers need conditions and exceptions attached.</li>
+<li>Give tables, code and tickets their own chunkers keyed by document type; a single global splitter is a known compromise, not a default to defend.</li>
+<li>Prefix every chunk with title and section path before embedding, and store character offsets so citations can highlight exact spans.</li>
+<li>Re-run the length sweep whenever the embedding model or document mix changes; yesterday's optimum is not transferable evidence.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Chen et al., "Dense X Retrieval: What Retrieval Granularity Should We Use?" — https://arxiv.org/abs/2312.06648</li>
+<li>Anthropic, "Introducing Contextual Retrieval" — https://www.anthropic.com/news/contextual-retrieval</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Retrieval unit 128–512 tokens; return larger parent for context.</li>
@@ -541,7 +585,7 @@ evaluate: recall@k and answer accuracy across chunk sizes 256/512/1024 on labell
 <li>Per-document-type chunking policies beat one global rule.</li>
 </ul></article><nav class='pager'><a href='0051-embeddings-deep-dive-dimensions-similarity-metrics-matryoshka-awareness.html'>&larr; Embeddings deep-dive (dimensions, similarity metrics, Matryoshka awareness)</a><a class='next' href='0053-ingestion-pipelines-parsing-pdfs-docs-tables-ocr-metadata-deduplication-freshnes.html'>Ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#the-dilution-fragmentation-trade-off-made-quantitative'>The dilution–fragmentation trade-off, made quantitative</a><a class='toc-3' href='#sensitivity-analysis-hypothetical'>Sensitivity analysis (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

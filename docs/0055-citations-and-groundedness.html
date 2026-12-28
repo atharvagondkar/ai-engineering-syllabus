@@ -4,6 +4,9 @@
 <title>Citations and groundedness · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="citations-and-groundedness">Citations and groundedness</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Citations and groundedness</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,729 words · ~9 min read</div><article><h1 id="citations-and-groundedness">Citations and groundedness</h1>
 <blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Citations link generated claims to the source passages that support them. Groundedness is the degree to which every factual claim in an answer is supported by retrieved evidence rather than model memory or invention. A grounded answer with accurate citations lets users verify, auditors trace, and engineers debug; an ungrounded fluent answer is a liability in any high-stakes domain.</p>
@@ -493,7 +496,21 @@ groundedness       = claims entailed by evidence / all factual claims
 abstention rate    = insufficient-evidence responses / unanswerable questions (want high)</code></pre>
 <p>Design choices that help: quote-then-answer for high-stakes fields, requiring the model to copy the supporting span before paraphrasing; constrained citation tokens so IDs cannot be invented; and UI that highlights the exact source span on click. Retrieval quality bounds groundedness: if evidence is absent, the correct behaviour is abstention or a clearly-labelled general answer, depending on product policy.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Retrieved evidence</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Answer with citation IDs</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Claim-by-claim support check</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Grounded or abstain</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------------+
 | Retrieved evidence           |
 +------------------------------+
                 |
@@ -510,7 +527,7 @@ abstention rate    = insufficient-evidence responses / unanswerable questions (w
                 v
 +------------------------------+
 | Grounded or abstain          |
-+------------------------------+</code></pre>
++------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a policy assistant cites sources but audit finds citation precision of only 0.71 — many citations point to topically related chunks that do not support the specific claim, especially numbers. Changes: chunk IDs constrained to the provided set, instruction to cite per sentence, an entailment check that flags unsupported claims for regeneration or removal, and abstention when retrieval scores are low. Precision rises to 0.93, groundedness to 0.95, with abstention on 8% of questions that previously received invented answers. User trust scores rise despite fewer answered questions.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -540,6 +557,30 @@ abstention rate    = insufficient-evidence responses / unanswerable questions (w
 <p><strong>Q3: Evidence insufficient — behaviour?</strong> Abstain or clearly label general knowledge per policy; never fabricate a citation to fill the gap.</p>
 <p><strong>Q4: Why constrain citation IDs?</strong> Prevents invented references; remaining risk is misattachment, caught by entailment checks.</p>
 <p><strong>Q5: Citation precision 0.7 — first fixes?</strong> Per-claim citation instruction, constrained IDs, entailment filter, better chunk granularity.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="groundedness-as-an-entailment-problem-and-why-the-metrics-diverge">Groundedness as an entailment problem, and why the metrics diverge</h3>
+<p>Formalise an answer as a set of atomic claims \(c_1,\dots,c_n\) extracted from the generated text, and the retrieved evidence as chunks \(e_1,\dots,e_m\). A claim is grounded when the evidence entails it, written \(E \models c_i\), where entailment means a reader given only \(E\) would conclude \(c_i\) — a stricter test than topical relatedness, and the distinction most citation failures violate. Citation precision and recall then measure different halves of honesty:</p>
+<div class="math-display">\[\text{Precision} = \frac{|\{c_i : E_{cit(i)} \models c_i\}|}{|\{c_i : c_i \text{ has a citation}\}|}, \qquad \text{Recall} = \frac{|\{c_i : c_i \text{ cited and supported}\}|}{|\{c_i : c_i \text{ factual}\}|}\]</div>
+<p>A system can game either alone: cite everything indiscriminately and recall saturates while precision collapses; cite one safe claim and precision is perfect while most of the answer floats unsupported. Reporting one without the other is therefore a measurement choice with an agenda, whether intended or not. The entailment check itself is usually an NLI model or LLM judge estimating \(P(\text{entail} \mid e, c)\), and its error rate bounds the whole audit: if the judge has a 5% false-entailment rate, measured groundedness cannot be trusted below that floor, which is why judge calibration against human labels — reporting the judge's own precision on a labelled claim set — is part of the metric, not an optional extra. Compound claims complicate extraction further: "the limit is 30 days for retail and 60 for corporate" is two claims with possibly different support, and scoring it as one lets a half-supported sentence pass.</p>
+<p>Abstention closes the loop. When retrieval returns weak evidence, the expected cost of answering is the probability of an unsupported claim multiplied by its harm, so the decision rule is a threshold on evidence strength calibrated per domain: the same retrieval score that justifies answering a trivia question does not justify stating an eligibility rule.</p>
+<h3 id="sensitivity-analysis-hypothetical">Sensitivity analysis (hypothetical)</h3>
+<p>Hypothetically, audit 400 production answers containing 2,600 extracted claims. Baseline prompt-only citations: precision 0.71, recall 0.83, groundedness 0.68. Constraining citation IDs to the provided chunk set eliminates invented references and lifts precision to 0.79, because misattachment to real-but-wrong chunks remains. Adding quote-then-answer for numeric claims pushes precision on that slice from 0.63 to 0.94, since copying a span forces the number to exist in evidence. An entailment gate that removes or regenerates unsupported claims reaches precision 0.93 and groundedness 0.95, but abstention rises to 9% and answer coverage falls correspondingly; loosening the judge threshold from 0.8 to 0.6 recovers half the coverage while giving back three precision points. The sensitivity lesson is that precision, coverage and abstention form a three-way frontier, and any single-number claim of improvement without the other two is hiding where the cost went. Judge choice matters as much as threshold: swapping to a judge from the same model family as the generator inflates measured groundedness by several points on identical answers, a correlation that human spot-audits expose immediately.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Synthesis claims are the hardest case: a conclusion correctly drawn from two chunks is entailed by neither alone, so per-chunk checking flags good reasoning as unsupported unless the checker sees the union of cited evidence. Negation and modality flip entailment on a word — "may be eligible" versus "is eligible" — and judges are weakest exactly there. Temporal grounding fails quietly when a chunk was true at publication but superseded since; the citation is faithful and the answer still wrong, which is a corpus freshness problem wearing a citation costume. Citations can also leak: citing a document the user cannot open reveals its existence and title, so citation rendering must respect the same permissions as retrieval. Finally, users over-trust cited text, reading the presence of markers as verification, so decorative citations actively increase harm compared with an honestly uncited answer.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>Report citation precision, citation recall, groundedness and abstention together, sliced by claim type, with numbers and eligibility held to stricter thresholds.</li>
+<li>Constrain citation IDs to the retrieved set mechanically; never rely on prompting to prevent invented references.</li>
+<li>Require quote-then-answer where a wrong figure is costly, and verify the quote is a verbatim substring of the chunk.</li>
+<li>Calibrate the entailment judge on human-labelled claims, prefer a different model family from the generator, and publish the judge's error rate alongside scores.</li>
+<li>Set abstention thresholds from expected harm per domain, and include unanswerable questions in every evaluation set.</li>
+<li>Treat a citation-precision regression after any model or prompt change as release-blocking, on par with an accuracy drop.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Gao et al., "Enabling Large Language Models to Generate Text with Citations" (ALCE) — https://arxiv.org/abs/2305.14627</li>
+<li>Es et al., "RAGAS: Automated Evaluation of Retrieval Augmented Generation" — https://arxiv.org/abs/2309.15217</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Metrics: citation precision/recall, groundedness, abstention rate.</li>
@@ -549,7 +590,7 @@ abstention rate    = insufficient-evidence responses / unanswerable questions (w
 <li>Clickable highlighted spans make verification real.</li>
 </ul></article><nav class='pager'><a href='0054-query-rewriting-hyde-awareness-reranking-contextual-retrieval-compression.html'>&larr; Query rewriting, HyDE awareness, reranking, contextual retrieval/compression</a><a class='next' href='0056-access-control-in-retrieval-permission-aware-search-non-negotiable-in-banking.html'>Access control in retrieval (permission-aware search — non-negotiable in banking) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#groundedness-as-an-entailment-problem-and-why-the-metrics-diverge'>Groundedness as an entailment problem, and why the metrics diverge</a><a class='toc-3' href='#sensitivity-analysis-hypothetical'>Sensitivity analysis (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

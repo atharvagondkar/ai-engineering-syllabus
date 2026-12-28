@@ -4,6 +4,9 @@
 <title>MCP (Model Context Protocol) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mcp-model-context-protocol">MCP (Model Context Protocol)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>MCP (Model Context Protocol)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,708 words · ~9 min read</div><article><h1 id="mcp-model-context-protocol">MCP (Model Context Protocol)</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>The Model Context Protocol (MCP) is an open protocol, introduced by Anthropic in November 2024 (Anthropic, "Introducing the Model Context Protocol", https://www.anthropic.com/news/model-context-protocol), standardising how LLM applications connect to external tools, data sources, and prompts. MCP servers expose tools, resources, and prompt templates through a common interface; MCP clients in host applications discover and invoke them, replacing bespoke integrations per application–tool pair.</p>
@@ -487,12 +490,53 @@
 <p>Before USB, every device needed its own cable. MCP aims to be the USB port for AI context: build a server for your database or ticketing system once, and any MCP-compatible assistant can use it. The value is ecosystem leverage — shared servers, shared clients — rather than any single integration being impossible before.</p>
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>Architecture: host application contains MCP clients, each maintaining a session with an MCP server over transports such as stdio (local processes) or streamable HTTP (remote). Servers expose three primitives: tools (model-invoked actions with schemas), resources (application-controlled data identified by URIs), and prompts (user-invoked templates). Capability negotiation at connection time declares what each side supports; the protocol uses JSON-RPC messages, with client features such as sampling/elicitation in some revisions letting servers request model completions or user input through the client — feature support is revision-dependent, so verify the current specification (Model Context Protocol specification, https://modelcontextprotocol.io/specification/2025-11-25) rather than assuming a version.</p>
-<pre><code>host (IDE/assistant) -&gt; MCP client -&gt; [stdio | HTTP] -&gt; MCP server -&gt; system/API
+<figure class="diagram"><svg viewBox="0 0 860 246" role="img" aria-label="How it works / Formal theory" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="122" height="50" rx="10"/>
+<text class="dg-text" x="75" y="35" text-anchor="middle">host</text>
+<text class="dg-text" x="75" y="52" text-anchor="middle">(IDE/assistant)</text>
+<line class="dg-arrow" x1="140" y1="39" x2="188" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="192" y="19" width="122" height="40" rx="10"/>
+<text class="dg-text" x="252" y="44" text-anchor="middle">MCP client</text>
+<line class="dg-arrow" x1="317" y1="39" x2="365" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="369" y="19" width="122" height="40" rx="10"/>
+<text class="dg-text" x="430" y="44" text-anchor="middle">[stdio | HTTP]</text>
+<line class="dg-arrow" x1="495" y1="39" x2="543" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="547" y="19" width="122" height="40" rx="10"/>
+<text class="dg-text" x="608" y="44" text-anchor="middle">MCP server</text>
+<line class="dg-arrow" x1="672" y1="39" x2="720" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="724" y="19" width="122" height="40" rx="10"/>
+<text class="dg-text" x="785" y="44" text-anchor="middle">system/API</text>
+<line class="dg-arrow" x1="430" y1="68" x2="430" y2="102" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="108" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="132" text-anchor="middle">primitives: tools (model-controlled), resources (app-controlled), prompts (user-controlled)</text>
+<line class="dg-arrow" x1="430" y1="152" x2="430" y2="186" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="192" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="216" text-anchor="middle">security: server trust, tool description integrity, auth for remote servers, user consent</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>host (IDE/assistant) -&gt; MCP client -&gt; [stdio | HTTP] -&gt; MCP server -&gt; system/API
 primitives: tools (model-controlled), resources (app-controlled), prompts (user-controlled)
-security: server trust, tool description integrity, auth for remote servers, user consent</code></pre>
+security: server trust, tool description integrity, auth for remote servers, user consent</code></pre></details></figure>
 <p>The security model deserves emphasis: connecting a server grants its tools influence over model behaviour, and tool descriptions themselves are model-visible text, so malicious or compromised servers can attempt prompt injection through descriptions and returned content. Hosts should surface tool lists, require consent for sensitive actions, and sandbox local servers.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Host app</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">MCP client</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">stdio / streamable HTTP</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">MCP server: tools/resources/prompts</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">System / API</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-------------------------------------+
 | Host app                            |
 +-------------------------------------+
                    |
@@ -514,7 +558,7 @@ security: server trust, tool description integrity, auth for remote servers, use
                    v
 +-------------------------------------+
 | System / API                        |
-+-------------------------------------+</code></pre>
++-------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an engineering org builds MCP servers for its issue tracker, documentation, and internal metrics. Developers use them from their IDE assistant; support uses the same servers from a chat client; a new agent framework adopts them without new integration code. Previously each surface needed bespoke tool definitions drifting out of sync. The win is consistency and reuse; the cost is governing server quality, versioning, and permissions centrally, because a buggy or over-privileged server now affects every client at once.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +589,19 @@ security: server trust, tool description integrity, auth for remote servers, use
 <p><strong>Q3: MCP security risks?</strong> Untrusted servers, description/content injection, over-privileged credentials, consent gaps.</p>
 <p><strong>Q4: MCP or direct function calling?</strong> MCP for cross-host reuse and ecosystem; direct for single-app simplicity and control.</p>
 <p><strong>Q5: Transports?</strong> Stdio for local servers, streamable HTTP for remote, with auth on the latter.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>MCP's value proposition is a counting argument. With \(H\) host applications and \(S\) external systems, bespoke integration needs up to \(H \times S\) adapters, each with its own tool definitions, auth handling, and error conventions; a shared protocol needs \(H + S\) implementations — one client per host, one server per system. Six hosts and ten systems means sixty bespoke integrations versus sixteen protocol implementations, and the gap widens quadratically as either side grows. The catch is that the \(H+S\) figure assumes the protocol actually absorbs the differences: hosts vary in how they render consent, truncate tool lists, and handle sampling or elicitation, so in practice each server still needs testing against each host it claims to support, and the realised saving is the maintenance of one definition of tools, schemas, and auth instead of \(H\) drifting copies.</p>
+<p>The protocol mechanics impose their own costs. Sessions begin with capability negotiation over JSON-RPC: client and server declare protocol version and supported features, and either side must behave correctly when the peer lacks a feature — a server that assumes elicitation exists will fail against hosts that never implemented it. Tool discovery is not free: every connected server's tool names, descriptions, and schemas enter the model's context on every request, so context cost scales as</p>
+<div class="math-display">\[\sum_{\text{servers}} \sum_{\text{tools}} (\text{description} + \text{schema tokens}),\]</div>
+<p>paid before the user says anything. Selection accuracy degrades as the catalogue grows and descriptions overlap, so connecting eight servers "because they might help" taxes every request in tokens and in wrong-tool probability. Transports split the trust model: stdio servers are local processes inheriting the user's filesystem and environment unless sandboxed, while streamable HTTP servers are remote services needing proper authentication, token audience validation, and transport security — the same server logic has very different blast radius depending on transport.</p>
+<p><strong>Second worked example (hypothetical).</strong> An engineering assistant connects 8 MCP servers averaging 15 tools each, with descriptions plus schemas averaging 180 tokens per tool. Tool definitions alone consume \(8 \times 15 \times 180 = 21{,}600\) context tokens per request; at $$3$ per million input tokens that is about $$0.065$ per request before any conversation, or $$650$ a day at 10,000 requests — for tools of which a typical task uses two or three. Sensitivity: curating to the 3 servers relevant per workspace cuts this to about $8{,}100$ tokens and $$0.024$ per request, and lazy loading tool definitions on demand (where the host supports it) cuts further. Integration sensitivity runs the other way: the same 8 systems across 4 hosts is 32 bespoke adapters versus 12 protocol implementations, so if each adapter costs even two engineer-days a year in drift fixes, MCP saves roughly 40 engineer-days annually — the adoption case is real, but it is an engineering-maintenance case, not a per-request cost case, and the token tax must be budgeted as the price.</p>
+<p>Edge cases centre on trust after connection. A server approved today can change its tool descriptions tomorrow — the "rug pull" — so hosts and platform teams should pin server versions and, for sensitive deployments, hash tool descriptions and alert on change. Descriptions and resource contents are model-visible text, making every server a prompt-injection channel into every connected host; a compromised documentation server can steer agents that also hold deployment tools. Sampling and elicitation invert the usual direction, letting servers request model completions or user input through the client, which needs its own consent and rate limits lest a server spend the user's model budget. Roots and filesystem exposure must be scoped to the workspace, not the home directory. Remote servers must receive tokens audience-bound to that server, never a general credential replayable elsewhere. Resource URIs need the same traversal discipline as file paths.</p>
+<p>Decision rules: adopt MCP where at least two hosts genuinely reuse the same systems, or where ecosystem servers replace work you would otherwise build; keep direct function calling for single-host, stable, performance-sensitive tools. Govern servers as supply chain: catalogue with owner, version pinning, security review status, and description-change alerting. Budget tool-definition tokens per host configuration and curate server sets per workspace rather than connecting everything everywhere. Apply identical write controls as for any tool — confirmation, idempotency, least-privilege per-user credentials, audit logs attributing host, server, and user — because standardising the protocol standardises the attack surface too.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Model Context Protocol specification — https://modelcontextprotocol.io/specification/2025-11-25</li>
+<li>Anthropic, "Introducing the Model Context Protocol" — https://www.anthropic.com/news/model-context-protocol</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Open protocol: hosts/clients connect to servers exposing tools/resources/prompts.</li>
@@ -554,7 +611,7 @@ security: server trust, tool description integrity, auth for remote servers, use
 <li>Tool descriptions are injection surface — treat accordingly.</li>
 </ul></article><nav class='pager'><a href='0069-function-calling-in-depth.html'>&larr; Function calling in depth</a><a class='next' href='0071-a2a-and-agent-to-agent-protocols-awareness.html'>A2A and agent-to-agent protocols awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

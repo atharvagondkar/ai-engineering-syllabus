@@ -4,6 +4,9 @@
 <title>Agent memory and state, checkpointing, resumability · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-memory-and-state-checkpointing-resumability">Agent memory and state, checkpointing, resumability</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Agent memory and state, checkpointing, resumability</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,505 words · ~8 min read</div><article><h1 id="agent-memory-and-state-checkpointing-resumability">Agent memory and state, checkpointing, resumability</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Agent memory and state are the information an agent carries across steps and sessions: task state (goal, plan, progress, intermediate results), working memory (recent observations), and long-term memory (facts and preferences). Checkpointing persists state at defined points so execution can resume after interruption, failure, or human review, rather than restarting or losing work.</p>
@@ -492,7 +495,24 @@ checkpoint: persist(state) at step boundaries / pre-write; resume: load, reconci
 context each turn = projection of state (pinned goal + summary + recent observations)</code></pre>
 <p>Memory layers mirror human terms usefully: working memory in context, episodic records of past tasks, semantic facts extracted for reuse. Each layer needs write governance, expiry, and retrieval policy, as with general LLM memory, plus task-state integrity checks on resume.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Agent state</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Checkpoint at step boundary</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Crash / pause</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Resume: load + reconcile</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Continue without replaying writes</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------------------+
 | Agent state                       |
 +-----------------------------------+
                   |
@@ -516,7 +536,7 @@ context each turn = projection of state (pinned goal + summary + recent observat
 | Continue without replaying writes |
 +-----------------------------------+
                   |
-                &lt;-- repeat until stop condition / budget</code></pre>
+                &lt;-- repeat until stop condition / budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a migration agent processes 2,000 records over three hours, checkpointing after each batch of 50 with completed record IDs and error list. A deploy restarts the service mid-run; on resume, the agent loads the last checkpoint, skips 1,350 completed records, retries 12 recorded failures, and finishes without duplicates. Without checkpointing, the restart would reprocess from scratch and double-apply updates. The checkpoint design, not model quality, made the long task operable.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -548,6 +568,18 @@ context each turn = projection of state (pinned goal + summary + recent observat
 <p><strong>Q3: Resume without duplicates?</strong> Record completed actions; reconcile or skip on resume; idempotent tool design.</p>
 <p><strong>Q4: State versus memory?</strong> Task state is operational and temporary; long-term memory is governed facts with consent and deletion.</p>
 <p><strong>Q5: Test resumability?</strong> Kill mid-task in staging, verify recovery, no duplicate side effects, correct continuation.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Checkpointing is an optimisation problem with a classical answer. Let a long agent run make progress at unit rate, let writing a checkpoint cost \(c\) seconds of overhead, and let failures (deploys, OOM kills, provider timeouts) arrive as a Poisson process with rate \(\lambda\) per second. If you checkpoint every \(\tau\) seconds, overhead per unit time is \(c/\tau\), and expected lost work per failure is \(\tau/2\) (on average you are halfway through an interval), so expected rework per unit time is \(\lambda\tau/2\). Minimising total waste \(W(\tau)=c/\tau+\lambda\tau/2\) gives</p>
+<div class="math-display">\[\tau^{*}=\sqrt{\frac{2c}{\lambda}}.\]</div>
+<p>If a checkpoint write takes 2 seconds and failures occur once per hour (\(\lambda=1/3600\)), then \(\tau^{*}=\sqrt{14400}=120\) seconds. Checkpoint every step and you spend more time serialising than working; checkpoint hourly and each deploy destroys half an hour of tool calls you may have paid for. The formula also tells you what to optimise: cheaper, incremental checkpoints (diffs rather than full state) shrink \(c\) and licence much finer granularity.</p>
+<p><strong>Second worked example (hypothetical).</strong> A research agent runs 40 minutes, checkpointing full state of 8 MB every 30 seconds: 80 writes, 640 MB written, trivial. But its state includes a growing transcript, so by minute 40 each checkpoint is 60 MB and serialisation blocks the loop for 6 seconds; effective overhead is 20% and rising quadratically. Switching to append-only event log plus periodic snapshot — events are small deltas, snapshot every 10 minutes — cuts write volume by roughly an order of magnitude and makes resume a replay problem instead of a blob-load problem. Sensitivity runs the other way for side effects: if each step sends an email or charges a card, the cost of rework is not time but duplicate actions, so \(\lambda\tau/2\) understates loss and you must checkpoint <em>before</em> the side effect with an idempotency key recorded, then mark completion after.</p>
+<p>Memory design separates three stores that are often conflated. Working state is the current task's structured scratchpad and must be checkpointed exactly. Episodic memory is the record of past runs, useful for audit and few-shot retrieval, and can be lossy. Semantic memory is distilled facts about the user or domain, where the danger is not loss but false persistence: a wrong "fact" written once is retrieved confidently forever. Retrieval over memory is a ranking problem, not a lookup; scoring by embedding similarity alone resurrects stale, superseded facts, so combine similarity with recency and explicit supersession links, and store provenance and confidence with every memory item.</p>
+<p>Edge cases: resuming with a newer model or prompt version than the checkpoint was created under, so the agent disowns its own plan; checkpoint schemas that evolve without migration, bricking in-flight runs on deploy; two workers resuming the same thread concurrently after a lease expires, double-executing tool calls; and poisoned checkpoints, where a corrupted or adversarially influenced state is faithfully restored. Decision rules: make every tool call idempotent or record intent before execution; version your state schema and test resume across deploys; hold a fencing token or lease per run so only one resumer wins; expire and summarise memory rather than accumulating it unboundedly; and rehearse recovery — kill the process mid-run in staging weekly, because an untested resume path is a hypothesis, not a feature.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2310.08560">MemGPT: Towards LLMs as Operating Systems</a></li>
+<li><a href="https://docs.temporal.io/">Temporal documentation (durable execution)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Explicit structured state outside context; project into context per turn.</li>
@@ -557,7 +589,7 @@ context each turn = projection of state (pinned goal + summary + recent observat
 <li>Kill-test resumability in staging.</li>
 </ul></article><nav class='pager'><a href='0072-multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate-and.html'>&larr; Multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate) and their cost/failure overhead</a><a class='next' href='0074-human-in-the-loop-and-approval-gates.html'>Human-in-the-loop and approval gates &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

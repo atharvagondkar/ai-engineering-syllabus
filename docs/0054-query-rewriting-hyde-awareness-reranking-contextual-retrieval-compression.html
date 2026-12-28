@@ -4,6 +4,9 @@
 <title>Query rewriting, HyDE awareness, reranking, contextual retrieval/compression · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="query-rewriting-hyde-awareness-reranking-contextual-retrieval-compression">Query rewriting, HyDE awareness, reranking, contextual retrieval/compression</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Query rewriting, HyDE awareness, reranking, contextual retrieval/compression</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,723 words · ~9 min read</div><article><h1 id="query-rewriting-hyde-awareness-reranking-contextual-retrieval-compression">Query rewriting, HyDE awareness, reranking, contextual retrieval/compression</h1>
 <blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Query rewriting transforms a user's question into one or more retrieval-optimised queries — expansion, decomposition, or reformulation. HyDE (Hypothetical Document Embeddings) generates a hypothetical answer passage and embeds that for search. Reranking reorders retrieved candidates with a stronger model, typically a cross-encoder. Contextual retrieval enriches chunks with situating context before indexing; contextual compression extracts only the relevant parts of retrieved chunks before generation.</p>
@@ -492,7 +495,24 @@ RRF fusion: score = sum 1/(60+rank_i) across lexical and vector lists
 measure each stage: recall@100 (stage 1), nDCG@5 after rerank, answer accuracy end to end</code></pre>
 <p>Contextual retrieval (popularised by Anthropic) prepends a short generated context to each chunk before embedding and BM25 indexing, fixing chunks that are ambiguous alone ("the limit is 30 days" → "in the refunds policy, the limit is 30 days"). Compression then trims retrieved chunks to relevant sentences, saving context budget.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">User query</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Rewrite / HyDE</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Hybrid retrieve top-N</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Rerank cross-encoder</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Compress to top-k context</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------+
 | User query                |
 +---------------------------+
               |
@@ -514,7 +534,7 @@ measure each stage: recall@100 (stage 1), nDCG@5 after rerank, answer accuracy e
               v
 +---------------------------+
 | Compress to top-k context |
-+---------------------------+</code></pre>
++---------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: conversational follow-ups fail retrieval because "what about the second one?" embeds meaninglessly. Adding history-aware rewriting lifts recall@10 on follow-up questions from 0.41 to 0.78. A cross-encoder reranker over top-50 hybrid results raises nDCG@5 from 0.63 to 0.79 and answer accuracy by 6 points, adding about 120 ms latency. HyDE helps only the vague-question slice (+3 points) and hurts exact-code queries, so it is routed conditionally rather than applied always.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +564,30 @@ measure each stage: recall@100 (stage 1), nDCG@5 after rerank, answer accuracy e
 <p><strong>Q3: Reranker cannot fix what?</strong> Missing evidence — stage-one recall caps everything downstream.</p>
 <p><strong>Q4: Contextual retrieval idea?</strong> Prepend generated situating context to chunks before indexing so ambiguous chunks become findable.</p>
 <p><strong>Q5: Measure rewrite quality?</strong> Recall@k before/after on follow-up and standalone slices, plus intent-preservation checks.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="why-each-stage-earns-its-place-in-scoring-terms">Why each stage earns its place, in scoring terms</h3>
+<p>A bi-encoder scores query and chunk independently, \(\text{sim}(q,d)=E(q)\cdot E(d)\), which is what makes corpus-wide search fast — chunk vectors are precomputed — but also what caps its accuracy: the query never attends to the chunk's actual words. A cross-encoder removes that constraint, computing \(\text{score}(q,d)=f_\theta([q;d])\) with full cross-attention, so negation, entity matching and numeric comparison are modelled directly. The price is that scoring is per-pair at query time, which forces the funnel shape of the whole stack: cheap retrieval must place the gold chunk inside the candidate set, because the reranker can only reorder what it is shown. Formally, end-to-end recall is bounded above by first-stage recall at the candidate depth \(N\),</p>
+<div class="math-display">\[P(\text{answerable}) \leq \text{Recall@}N_{\text{stage 1}},\]</div>
+<p>and reranking quality shows up only in precision-oriented measures such as nDCG@5 within that bound. This inequality is the single most useful diagnostic in the stack: if Recall@100 is 0.80, no reranker, however large, can push answer accuracy past that ceiling.</p>
+<p>HyDE attacks the bound from the query side. A short question and a long answer passage live in different regions of embedding space; generating a hypothetical answer \(\hat{d}\) and embedding it moves the query vector toward the document manifold, so \(\cos(E(\hat{d}), E(d))\) tends to exceed \(\cos(E(q), E(d))\) for the true passage \(d\) even when \(\hat{d}\) contains invented details, because topical vocabulary, not factual correctness, dominates the geometry. Contextual compression then trades completeness for budget: keeping only sentences whose relevance to the query clears a threshold frees context for more distinct sources, at the risk of severing a claim from its qualifying condition.</p>
+<h3 id="sensitivity-analysis-hypothetical">Sensitivity analysis (hypothetical)</h3>
+<p>Hypothetically, measure a stack on 500 labelled questions with a 250 ms retrieval latency budget. Hybrid retrieval alone: Recall@100 of 0.93, nDCG@5 of 0.64, 40 ms. Adding history-aware rewriting lifts Recall@100 to 0.95 on the conversational slice but adds 90 ms and slightly hurts standalone questions where the rewrite invents context. Reranking the top 50 with a cross-encoder raises nDCG@5 to 0.80 for about 110 ms; reranking top 20 instead reaches 0.78 for 45 ms, while top 200 adds only 0.005 nDCG for four times the cost — the curve is steep then flat, so candidate depth should be set at the knee, not the maximum affordable. HyDE adds 3 points of Recall@100 on vague questions, subtracts 2 on exact-code questions, and costs a generation call; routing it only to queries without identifier-like tokens captures the gain and avoids the loss. Compression from 8 chunks to their relevant sentences cuts context tokens by 55% with accuracy unchanged, until the threshold is tightened past the point where exception clauses survive, after which accuracy falls off a cliff rather than gradually.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Rewriting fails by helpfulness: resolving "the second one" to the wrong antecedent, expanding an acronym to the wrong expansion, or importing assumptions from earlier turns that the user has since abandoned. Decomposition can double-count — sub-queries retrieving overlapping evidence that then dominates the merged context. HyDE's hypothetical passage can anchor retrieval to a plausible but wrong subtopic, particularly for questions whose correct answer is unusual, since the generator writes the statistically typical answer. Rerankers inherit training biases: they may prefer longer, keyword-dense chunks, demote terse authoritative clauses, and behave unpredictably on languages or formats absent from their training pairs. Compression is the most dangerous stage per token saved, because relevance scoring is local to sentences while meaning is often conditional across sentences — "approved" survives, "unless the account is dormant" does not. Latency compounds multiplicatively under load, so a stack that measures 250 ms unloaded can breach its budget at p95 precisely when traffic peaks.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>Instrument Recall@N for stage one and nDCG@k after reranking separately; never tune the reranker to fix a recall ceiling.</li>
+<li>Spend latency budget at the knee of each curve — usually reranker depth first, rewriting second, HyDE only where routed.</li>
+<li>Route techniques by query type: exact identifiers to lexical-heavy search, follow-ups to rewriting, vague natural questions to HyDE.</li>
+<li>Keep a no-rewrite, no-HyDE fallback path on timeout, and log degradations so incidents are attributable.</li>
+<li>Validate compression against exception-bearing questions specifically; if caveats are being cut, compress less or not at all.</li>
+<li>Re-validate the whole stack jointly after any model change, because stage interactions routinely reverse single-stage conclusions.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Gao et al., "Precise Zero-Shot Dense Retrieval without Relevance Labels" (HyDE) — https://arxiv.org/abs/2212.10496</li>
+<li>Khattab and Zaharia, "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction" — https://arxiv.org/abs/2004.12832</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Rewrite for standalone intent; decompose multi-part questions.</li>
@@ -553,7 +597,7 @@ measure each stage: recall@100 (stage 1), nDCG@5 after rerank, answer accuracy e
 <li>Stage-wise metrics: recall@100, nDCG@5, answer accuracy, latency.</li>
 </ul></article><nav class='pager'><a href='0053-ingestion-pipelines-parsing-pdfs-docs-tables-ocr-metadata-deduplication-freshnes.html'>&larr; Ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions)</a><a class='next' href='0055-citations-and-groundedness.html'>Citations and groundedness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#why-each-stage-earns-its-place-in-scoring-terms'>Why each stage earns its place, in scoring terms</a><a class='toc-3' href='#sensitivity-analysis-hypothetical'>Sensitivity analysis (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

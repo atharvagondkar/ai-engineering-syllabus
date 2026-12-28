@@ -4,6 +4,9 @@
 <title>Human-in-the-loop and approval gates · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="human-in-the-loop-and-approval-gates">Human-in-the-loop and approval gates</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Human-in-the-loop and approval gates</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,522 words · ~8 min read</div><article><h1 id="human-in-the-loop-and-approval-gates">Human-in-the-loop and approval gates</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Human-in-the-loop (HITL) design inserts human judgement at defined points in an automated or agentic process: approval gates before consequential actions, review queues for uncertain outputs, escalation paths for failures, and feedback capture that improves the system. Approval gates block execution until a human confirms, edits, or rejects a proposed action with its exact parameters.</p>
@@ -492,7 +495,24 @@ gate UX: action + parameters + evidence + effect + approve/edit/reject
 measure: approval rate, edit rate, override outcomes, queue latency, reviewer agreement</code></pre>
 <p>Feedback from gates — edits and rejections with reasons — becomes training and evaluation data. Reviewer operations need staffing models: queue volume, handling time, SLA by urgency, and protection against fatigue through batching, prioritisation, and interface design.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Proposed action</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Risk / confidence gate</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Human approve/edit/reject</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Execute approved action</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Audit decision</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------+
 | Proposed action           |
 +---------------------------+
               |
@@ -516,7 +536,7 @@ measure: approval rate, edit rate, override outcomes, queue latency, reviewer ag
 | Audit decision            |
 +---------------------------+
               |
-            `-- fail / no: block, escalate, or roll back</code></pre>
+            `-- fail / no: block, escalate, or roll back</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an agent drafts customer refund decisions. Initially every refund needs approval; reviewers face 800 items daily, approval rate hits 99%, and a wrong refund sails through — the gate existed but attention did not. Redesign: auto-approve refunds under a threshold with high model confidence and clean policy match (70% of volume), gate the rest with evidence summaries. Queue drops to 240 daily, reviewer edit rate rises to a meaningful 11%, and error rate falls. Fewer, better gates produced more safety.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -548,6 +568,19 @@ measure: approval rate, edit rate, override outcomes, queue latency, reviewer ag
 <p><strong>Q3: Confidence-based routing requirements?</strong> Calibrated confidence, thresholds tuned on error rates, audit of auto-executed cases.</p>
 <p><strong>Q4: Feedback loop value?</strong> Edits/rejections become eval and training data; visible impact sustains reviewer quality.</p>
 <p><strong>Q5: Queue operations essentials?</strong> Staffing model, SLAs, prioritisation, fatigue management, escalation for ageing items.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>An approval gate is a queue with a human server, and queueing theory predicts its failure mode precisely. If items arrive at rate \(\lambda\) per hour and a reviewer clears \(\mu\) per hour, utilisation is \(\rho=\lambda/\mu\); as \(\rho\to1\), waiting time explodes roughly like \(1/(1-\rho)\), so a gate staffed to exactly match average volume guarantees long delays at every burst. Worse, review quality is not constant in \(\rho\): a reviewer facing an unbounded queue rationally switches from inspecting to rubber-stamping, so the gate's detection probability collapses at exactly the load where you needed it. The design variable is therefore not "human or no human" but which items consume scarce human attention.</p>
+<p>That allocation should be by expected loss. For an item where the model errs with probability \(e\), an undetected error costs \(L\), and human review catches errors with probability \(q\), gating is worthwhile when \(eLq\) exceeds the review cost \(r\) plus delay cost. Equivalently, auto-approve when</p>
+<div class="math-display">\[e &lt; \frac{r}{Lq}.\]</div>
+<p>Note what is absent: model confidence as a raw number. What matters is calibrated error probability for this item class, the loss asymmetry, and realistic reviewer catch rate — which must be measured with seeded errors, because self-reported vigilance is fiction.</p>
+<p><strong>Second worked example (hypothetical).</strong> A claims agent proposes payouts. Review costs $4 of adjuster time; a wrong payout averages $600 loss; reviewers catch 85% of errors shown to them. The auto-approve threshold is \(e&lt;4/(600\times0.85)\approx0.78\%\). If the model errs on 3% of clean, well-documented claims under $200 (where \(L\) is smaller, say $120), the threshold there is \(3.9\%\), so those can flow automatically, while large or ambiguous claims gate. Sensitivity: if reviewer catch rate is really 50% under load rather than 85%, thresholds tighten by 70% — staffing and queue length are safety parameters, not operational details. Audit a random 2% of auto-approved items anyway; without that sample you cannot estimate \(e\) for the auto-approved population, and drift becomes invisible.</p>
+<p>Edge cases are mostly about attention and accountability. Approval fatigue makes the hundredth item effectively unreviewed, so randomise order and insert known-bad canaries to measure live catch rate. Diff-blindness: showing the model's polished rationale anchors the reviewer; show evidence and the proposed action, with the rationale collapsed or clearly labelled as advocacy. Authority gradients cut both ways — junior reviewers defer to the system, senior ones override correct outputs on hunches — so record override outcomes and feed them back. Timeouts need a defined default: for irreversible actions, no-response must mean no-action, never implicit approval. Batch approval ("approve all 50") quietly converts fifty decisions into one; cap batch size for high-loss classes.</p>
+<p>Decision rules: gate by expected loss, not by action category alone; keep utilisation below roughly 0.7 so queues absorb bursts without quality collapse; present the minimum evidence needed to verify, including what the model did <em>not</em> check; make reject-and-edit as easy as approve, or reviewers will approve flawed items to avoid friction; and publish gate metrics — volume, catch rate on canaries, override rate, time-to-decision — because a gate nobody measures is theatre that also slows you down. Revisit thresholds quarterly against audited error rates, because a threshold calibrated on last year's model silently misallocates attention as the model, the case mix, and reviewer staffing all change underneath it.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a></li>
+<li><a href="https://arxiv.org/abs/2203.02155">Training language models to follow instructions with human feedback</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Gate by risk and confidence, not uniformly.</li>
@@ -557,7 +590,7 @@ measure: approval rate, edit rate, override outcomes, queue latency, reviewer ag
 <li>Expand automation by measured reliability ratchet.</li>
 </ul></article><nav class='pager'><a href='0073-agent-memory-and-state-checkpointing-resumability.html'>&larr; Agent memory and state, checkpointing, resumability</a><a class='next' href='0075-autonomy-envelope-permissions-budgets-approval-thresholds-escalation.html'>Autonomy envelope (permissions, budgets, approval thresholds, escalation) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

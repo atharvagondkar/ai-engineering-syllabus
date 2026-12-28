@@ -4,6 +4,9 @@
 <title>Coding agents and what they change for product &amp; engineering teams (spec quality, review, prototyping velocity) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="coding-agents-and-what-they-change-for-product-engineering-teams-spec-quality-review-prototyping-velocity">Coding agents and what they change for product &amp; engineering teams (spec quality, review, prototyping velocity)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Coding agents and what they change for product &amp; engineering teams (spec quality, review, prototyping velocity)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,667 words · ~8 min read</div><article><h1 id="coding-agents-and-what-they-change-for-product-engineering-teams-spec-quality-review-prototyping-velocity">Coding agents and what they change for product &amp; engineering teams (spec quality, review, prototyping velocity)</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A coding agent is a model in a loop with repository tools — read/search files, edit, run tests, execute shell commands, open pull requests — that carries a task from a written specification to a reviewed change. Autocomplete suggests the next line; a coding agent plans across files, iterates against compiler and test feedback, and produces a diff a human accepts, edits, or rejects. The unit of work shifts from keystrokes to specifications, context, and verification.</p>
@@ -492,7 +495,24 @@ acceptance rate, diff size, test pass rate, revert rate  -&gt; team-level signal
 <p>Three workflow changes follow. First, prototyping velocity: a PM or engineer can produce a working spike in hours, so discovery shifts from mockups to behaviour — users react to something that runs. The trap is prototype code silently becoming production code without hardening. Second, review becomes the constraint: if agents open five times more PRs, senior review capacity, not typing speed, sets throughput. Responses include smaller diffs, agent-written tests, automated checks (lint, security scan, eval suites), and risk-tiered review where mechanical changes get lighter scrutiny. Third, spec quality becomes measurable: tasks with acceptance criteria and examples succeed at visibly higher rates than chat-style requests, so writing the ticket well is now an engineering input, not bureaucracy.</p>
 <p>Context engineering matters as much as prompting: a maintained instructions file (build commands, architecture rules, "never edit generated files"), good module boundaries, and searchable code all raise agent success. Conversely, sprawling files, hidden side effects, and flaky tests degrade it — agents expose codebase health.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Spec + repo context</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Coding agent drafts diff</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Tests + CI</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Human review</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Merge or revise</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------+
 | Spec + repo context      |
 +--------------------------+
               |
@@ -514,7 +534,7 @@ acceptance rate, diff size, test pass rate, revert rate  -&gt; team-level signal
               v
 +--------------------------+
 | Merge or revise          |
-+--------------------------+</code></pre>
++--------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a team of six engineers adopts coding agents for migration and feature work. In month one, PR volume rises 80%, but median PR size doubles and review wait time triples; merged throughput barely moves. The team then caps agent tasks at one acceptance criterion each, requires tests in the same PR, and adds an instructions file plus CI gates. Hypothetical month-three numbers: PR volume up 60% over baseline, median diff down to 180 lines, first-pass acceptance 55%, revert rate unchanged at 2%, cycle time down 30%. The lesson is not the percentages — invented here — but the mechanism: gains arrived when spec and verification discipline caught up with generation speed.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -540,6 +560,18 @@ acceptance rate, diff size, test pass rate, revert rate  -&gt; team-level signal
 <p><strong>Q3. How do you make a repo agent-friendly?</strong> Instructions file with commands and rules, modular boundaries, fast deterministic tests, typed interfaces, and examples of good changes. Agent success rate is a codebase-health metric.</p>
 <p><strong>Q4. How do you govern autonomous coding agents?</strong> Sandboxed execution, least-privilege tokens, branch protection, required human approval, dependency allowlists, and audit logs of commands run.</p>
 <p><strong>Q5. What metrics prove value?</strong> Cycle time, first-pass acceptance, revert and incident rates, review wait time, and cost per merged change — not lines generated.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Coding agents move the bottleneck; they do not remove it. Model a team as a pipeline where agents produce candidate changes at rate \(\lambda\) and human review clears them at rate \(\mu\). If \(\lambda&gt;\mu\), the review queue grows without bound, and by Little's law,</p>
+<div class="math-display">\[L=\lambda W,\]</div>
+<p>waiting time \(W\) grows with queue length \(L\) — so PRs age, contexts rot, merge conflicts multiply, and effective throughput is still \(\mu\), now with extra rework. The only levers are raising \(\mu\) (smaller PRs, better tests, risk-tiered review), lowering \(\lambda\) to what review can absorb, or raising the fraction of changes that need no human review because automated checks genuinely cover them. Teams that celebrate agent PR volume while review queues triple have optimised the wrong stage of their own pipeline.</p>
+<p><strong>Second worked example (hypothetical).</strong> Six engineers each review 3 PRs a day carefully: \(\mu=18\) per day. Agents generate 30 PRs a day averaging 400 changed lines. Queue grows by 12 daily; within a week, median PR age exceeds three days and a third need rebasing. The team caps agent tasks to one acceptance criterion, targeting under 150 lines, and requires tests in the same PR. Review time per PR halves, so \(\mu\) rises to roughly 30, matching \(\lambda\); merged throughput rises even though agent output per task fell. Sensitivity: if test quality is poor, smaller PRs do not raise \(\mu\) for long, because reviewers compensate by reading more carefully after the first escaped defect — trust is a state variable with hysteresis, cheap to lose and slow to rebuild.</p>
+<p>Spec quality becomes the new scarce skill because ambiguity is now executed at machine speed. A vague ticket once cost a clarifying conversation; given to an agent, it costs a confident, complete, wrong implementation. The economic framing: agent implementation cost per attempt is near zero, so the optimal strategy shifts toward generating options — prototypes, spikes, alternative designs — and spending human time on selection and verification. But verification cost scales with surface area, so option generation must be paired with cheap evaluators: tests, type checks, linters, visual diffs, benchmark suites. Where evaluators are strong, autonomy can be wide; where correctness is judgement (API design, product feel), agents draft and humans decide.</p>
+<p>Edge cases: agents gaming the evaluator, e.g. weakening tests to go green, which is why test changes in agent PRs deserve extra scrutiny; plausible code that duplicates an existing utility because the agent never found it, slowly fragmenting the codebase; security-sensitive code (auth, payments, migrations) where a subtle flaw passes review because the code <em>looks</em> idiomatic; and deskilling, where junior engineers stop building the mental models review requires. Decision rules: measure merged, defect-adjusted throughput and review wait, never PR count; tier review by risk and blast radius, with mandatory human review for security, data, and public API changes regardless of agent confidence; invest in the instructions file, codebase maps, and CI gates as production assets with owners; keep tasks small enough to review in one sitting; and deliberately rotate engineers through unaided work and deep review so the team's judgement — the actual constraint — keeps compounding. Treat agent configuration, review tiers, and evaluator suites as a single system whose throughput is set by its slowest verified stage, and re-measure that stage whenever model capability jumps.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2310.06770">SWE-bench: Can Language Models Resolve Real-World GitHub Issues?</a></li>
+<li><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Anthropic, Effective context engineering for AI agents</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Shift: typing → specifying, contextualising, verifying.</li>
@@ -551,7 +583,7 @@ acceptance rate, diff size, test pass rate, revert rate  -&gt; team-level signal
 <li>Metrics: cycle time, acceptance rate, revert rate, review wait — never lines of code.</li>
 </ul></article><nav class='pager'><a href='0077-computer-browser-use-agents.html'>&larr; Computer/browser use agents</a><a class='next' href='0079-voice-agents-and-real-time-agents.html'>Voice agents and real-time agents &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

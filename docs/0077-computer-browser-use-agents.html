@@ -4,6 +4,9 @@
 <title>Computer/browser use agents · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="computer-browser-use-agents">Computer/browser use agents</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Computer/browser use agents</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,862 words · ~9 min read</div><article><h1 id="computer-browser-use-agents">Computer/browser use agents</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A computer-use or browser-use agent is a model-driven loop that perceives a graphical interface — screenshot, accessibility tree, or DOM — chooses a primitive action such as click, type, scroll, or keypress, executes it in a real or sandboxed environment, and repeats until a goal state is reached or a stop condition fires. It differs from API tool use: the interface was designed for humans, so state is partially observable, coordinates drift, and there is no typed schema guaranteeing what a button does. The agent is therefore a perception–action controller over an unstable surface, not a function caller.</p>
@@ -495,7 +498,24 @@ stop if success or steps &gt; N or cost &gt; budget or risky action needs approv
 <p>Reliability compounds multiplicatively. If each step succeeds with probability p and a task needs n steps, end-to-end success is roughly p^n assuming independence. At p = 0.95 and n = 20, that is 0.36. This single equation explains most design choices: shorten trajectories, replace GUI steps with APIs where available, add verification and retry at checkpoints, and split long tasks into subgoals with confirmed state between them. Latency and cost also scale with steps: each step is typically a vision-model call over a screenshot, so a 30-step task may take minutes and cost orders of magnitude more than one API call.</p>
 <p>Safety needs an explicit action policy. Read-only navigation, form filling, and irreversible actions (send, pay, delete, submit) belong in different risk tiers. Prompt injection is native here: a web page can contain text instructing the agent to exfiltrate data or click elsewhere, and the model reads page text and user instructions in the same channel. Mitigations include domain allowlists, credential isolation (the agent never sees passwords; a vault injects them), sandboxed browsers with no access to internal networks, and human approval before state-changing actions.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Goal</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Screenshot / DOM observe</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Click / type action</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Verify postcondition</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Done, stop, or approve risky step</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------------------+
 | Goal                              |
 +-----------------------------------+
                   |
@@ -519,7 +539,7 @@ stop if success or steps &gt; N or cost &gt; budget or risky action needs approv
 | Done, stop, or approve risky step |
 +-----------------------------------+
                   |
-                &lt;-- repeat until stop condition / budget</code></pre>
+                &lt;-- repeat until stop condition / budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an operations team must update supplier bank details in 40 vendor portals that lack APIs. A human takes 12 minutes per portal. A browser agent averages 25 steps; measured per-step success is 0.97, giving 0.97^25 ≈ 0.47 full success without recovery. Adding a verification screenshot after each form section and one retry per section raises effective success to about 0.85 in this hypothetical pilot, with the remaining 15% escalated to a human with the trajectory attached. At a hypothetical $0.04 per step, cost per portal is about $1.00 plus retries — far below 12 minutes of loaded labour, but only because bank-detail changes still require a human to approve the final submit screen. Removing that approval to chase the last 15% would convert a productivity tool into a fraud surface.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +565,18 @@ stop if success or steps &gt; N or cost &gt; budget or risky action needs approv
 <p><strong>Q3. How do you defend against prompt injection from a web page?</strong> Separate instruction hierarchy (page text is untrusted data), allowlist domains, sandbox the browser, keep credentials out of model context, and require approval for irreversible actions. No prompt wording alone solves it.</p>
 <p><strong>Q4. When is computer use the wrong tool?</strong> When a stable API exists, when volume is high and the UI is frozen (scripted automation wins), or when actions are irreversible and high-value without a human checkpoint.</p>
 <p><strong>Q5. How do you evaluate one?</strong> Task completion rate on a representative suite, steps and cost per completed task, escalation rate, and harmful-action rate — measured in a sandboxed replica, not by inspecting transcripts.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Computer-use agents fail multiplicatively and recover only where the interface lets them verify. Model a task as \(k\) grounded actions — locate element, click, type, confirm — each succeeding with probability \(s\). Without recovery, success is \(s^k\); the worked example's \(0.97^{25}\approx0.47\) is typical. Recovery changes the exponent structure: split the task into \(m\) verified segments, each retried up to \(r\) times, and segment success becomes \(1-(1-s^{k/m})^{r+1}\). For 25 steps in 5 segments of 5, segment success is \(0.97^5\approx0.86\); one retry lifts it to \(1-0.14^2\approx0.98\), and whole-task success to \(0.98^5\approx0.90\). The derivation carries the design rule: verification checkpoints are worth more than raw per-step accuracy once tasks exceed a dozen steps, because they convert exponentiation into something closer to addition of small failure probabilities. But verification must observe ground truth — a screenshot after submit, a read-back of the saved field — not the agent's belief that it clicked correctly.</p>
+<p><strong>Second worked example (hypothetical).</strong> A claims team automates 12-step portal submissions, 300 per day. Per-step success is 0.96, so unaided success is:</p>
+<div class="math-display">\[0.96^{12}\approx0.61,\]</div>
+<p>meaning roughly two in five submissions need rescue; failures need 9 minutes of human rescue, costing \(300\times0.39\times9\approx1{,}053\) minutes daily — worse than doing it manually at 6 minutes each (\(1{,}800\) minutes) only modestly, and with worse morale. Adding two verification screenshots with one retry per segment raises success to about 0.88 and rescue load falls to 324 minutes. Sensitivity: if a portal redesign drops \(s\) to 0.90 for a week, unaided success craters to \(0.28\) while the segmented version holds near \(0.72\) — checkpoints are also insurance against interface drift, which is the dominant production risk because you do not control the UI.</p>
+<p>Grounding is the technical core. Screenshot-only agents must map pixels to actions, so resolution, scaling, and element size directly set \(s\); a 12-pixel checkbox in a downscaled screenshot is a coin flip. Accessibility trees and DOM access, where available, give exact element bounds and labels and should be preferred, with vision as fallback — but trees lie too, exposing hidden elements and stale labels. Temporal grounding matters as much as spatial: clicking before a page settles, or typing into a field that re-renders and drops focus, are step failures that look like model errors in traces. Waits should be condition-based (element present, network idle, text appeared) rather than fixed sleeps, which are simultaneously slow and flaky.</p>
+<p>Edge cases: modal dialogs and cookie banners occluding targets; session timeouts mid-task requiring re-authentication the agent must not improvise credentials for; CAPTCHAs and bot defences, which are a signal to stop and use an authorised channel, not an obstacle to defeat; destructive buttons adjacent to benign ones, where a grounding miss is irreversible; and silent partial saves, where the portal accepts half the form. Decision rules: prefer APIs whenever they exist and treat browser use as the integration of last resort; sandbox credentials to the minimum scope and never let the agent hold primary passwords; require human confirmation before irreversible submits until measured success on that exact portal exceeds a threshold you set in advance; log screenshots at every checkpoint so failures are diagnosable; and monitor per-portal success rate as a drift alarm, because the first sign of a redesign is a step-change in \(s\).</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.anthropic.com/news/3-5-models-and-computer-use">Anthropic, Developing a computer use model</a></li>
+<li><a href="https://arxiv.org/abs/2404.07972">OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Loop: observe → ground → act → verify postcondition; stop on success, step cap, budget, or approval gate.</li>
@@ -555,7 +587,7 @@ stop if success or steps &gt; N or cost &gt; budget or risky action needs approv
 <li>Metrics: completion rate, cost/task, steps/task, escalation rate, harmful-action rate.</li>
 </ul></article><nav class='pager'><a href='0076-agent-harness-engineering-runtime-state-tool-execution-checks-recovery.html'>&larr; Agent harness engineering (runtime, state, tool execution, checks, recovery)</a><a class='next' href='0078-coding-agents-and-what-they-change-for-product-engineering-teams-spec-quality-re.html'>Coding agents and what they change for product &amp; engineering teams (spec quality, review, prototyping velocity) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

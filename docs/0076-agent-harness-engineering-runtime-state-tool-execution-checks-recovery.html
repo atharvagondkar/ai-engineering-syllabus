@@ -4,6 +4,9 @@
 <title>Agent harness engineering (runtime, state, tool execution, checks, recovery) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-harness-engineering-runtime-state-tool-execution-checks-recovery">Agent harness engineering (runtime, state, tool execution, checks, recovery)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Agent harness engineering (runtime, state, tool execution, checks, recovery)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,491 words · ~7 min read</div><article><h1 id="agent-harness-engineering-runtime-state-tool-execution-checks-recovery">Agent harness engineering (runtime, state, tool execution, checks, recovery)</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Agent harness engineering builds the runtime around a model that makes it a reliable worker: context assembly, state management, tool execution with validation and sandboxing, checks and guardrails, budgets, observability, and recovery from failures. The model supplies judgement; the harness supplies everything that makes judgement safe, bounded, and measurable in production.</p>
@@ -492,7 +495,24 @@ checks at boundaries: input validation, pre-action policy, post-action verificat
 recovery: retry idempotent, reconcile side effects, resume from checkpoint, escalate</code></pre>
 <p>Design principle: deterministic code wherever behaviour must be guaranteed — budgets, permissions, validation, accounting — and model judgement only where flexibility is needed. Every model output is untrusted input to the harness until validated.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Harness runtime</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">State + context assembly</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Tool execution sandbox</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Checks + recovery</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Trace + checkpoint</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------+
 | Harness runtime          |
 +--------------------------+
               |
@@ -514,7 +534,7 @@ recovery: retry idempotent, reconcile side effects, resume from checkpoint, esca
               v
 +--------------------------+
 | Trace + checkpoint       |
-+--------------------------+</code></pre>
++--------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: two teams deploy the same model for support-ticket resolution. Team A wires the model directly to tools with a long prompt. Team B builds a harness: scoped tools, approval gate for refunds, step and cost budgets, structured state, trajectory logging, and verification that resolutions match policy. After a quarter, Team A reports 71% resolution with several unauthorised refunds; Team B reports 88% with zero policy violations and full audit trails. Same engine, different car — the harness was the product difference.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -547,6 +567,18 @@ recovery: retry idempotent, reconcile side effects, resume from checkpoint, esca
 <p><strong>Q3: First harness investments?</strong> Loop budgets, tool validation and scoping, trajectory logging.</p>
 <p><strong>Q4: Recovery design?</strong> Idempotent retries, side-effect reconciliation, checkpoint resume, escalation — drill-tested.</p>
 <p><strong>Q5: Framework or build?</strong> Use components, own the core loop; opacity is the enemy of agent debugging.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The harness is where reliability is actually manufactured, because end-to-end success is a product, not an average. If a task needs \(k\) steps and each step — model decision, tool call, parsing, state update — succeeds independently with probability \(s\), task success is:</p>
+<div class="math-display">\[P(\text{task})=s^k.\]</div>
+<p>At \(s=0.98\) and \(k=30\), that is \(0.55\): a system that feels excellent step-by-step fails nearly half its tasks. The harness attacks every factor in the product. Structured tool schemas raise \(s\) by eliminating parse failures. Verification after each consequential step converts silent errors into retries while recovery is still cheap. Retries with backoff turn transient tool failures into delays. And step budgets truncate the tail where the agent is lost and burning money. The derivative matters too: \(\frac{d}{ds}s^k = ks^{k-1}\), so for long tasks, small per-step gains are worth far more than they appear — raising \(s\) from 0.98 to 0.99 at \(k=30\) lifts success from 0.55 to 0.74.</p>
+<p><strong>Second worked example (hypothetical).</strong> Two harnesses run the same model on invoice processing, 18 steps per invoice. Harness A passes raw tool output into context; per-step success 0.97, task success \(0.97^{18}\approx0.58\). Harness B validates extracted fields against the purchase order after each document, retries failed extractions once with a cropped image, and routes persistent mismatches to a human queue instead of guessing. Its effective per-step success is 0.995, giving \(0.91\) straight-through, with most of the remainder arriving in the human queue pre-diagnosed rather than as silent errors. Sensitivity: if B's verifier shares the extractor's blind spot — both misread the same faint digit — verification adds cost without catching that class, and true success is nearer 0.75. Verifiers must check against an independent source of truth (the PO, the bank record, a re-rendered screenshot), not re-ask the same model.</p>
+<p>Harness design is mostly about making failure legible and recoverable. State should be explicit and typed — current step, accumulated facts, pending approvals, spend so far — rather than reconstructed from a transcript the model may misread. Tool execution needs timeouts, idempotency keys, and result size caps, because one tool returning a 200k-token payload can evict the instructions from context. Checks belong at three points: before execution (is this call in scope, in budget, well-formed?), after execution (did the world change as intended?), and at task end (does the final state satisfy the original request?). Recovery is a ladder: retry, replan, degrade to a safer subset, escalate with a diagnostic bundle — never an unbounded loop hoping the model un-confuses itself.</p>
+<p>Edge cases: the harness itself becoming the bug, e.g. a state serialisation flaw that corrupts every resumed run; verification so strict it rejects correct work and trains operators to bypass it; logging that captures prompts but not tool results, making post-mortems guesswork; and cost accounting that counts model tokens but not tool fees, so the "cheap" path is not. Decision rules: measure per-step success and failure classes from traces before tuning prompts; spend harness effort on the step with the lowest \(s\) in the longest tasks first, per the derivative above; treat every unhandled exception class as a harness defect with an owner; and keep a golden set of trajectories replayed on every harness change, because the harness is software and deserves regression tests like any other.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic, How we built our multi-agent research system</a></li>
+<li><a href="https://docs.temporal.io/">Temporal documentation (durable execution)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Harness = loop, context, state, tools, policy, checks, recovery.</li>
@@ -556,7 +588,7 @@ recovery: retry idempotent, reconcile side effects, resume from checkpoint, esca
 <li>Drill failures before production teaches them.</li>
 </ul></article><nav class='pager'><a href='0075-autonomy-envelope-permissions-budgets-approval-thresholds-escalation.html'>&larr; Autonomy envelope (permissions, budgets, approval thresholds, escalation)</a><a class='next' href='0077-computer-browser-use-agents.html'>Computer/browser use agents &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

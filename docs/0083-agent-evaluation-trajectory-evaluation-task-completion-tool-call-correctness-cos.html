@@ -4,6 +4,9 @@
 <title>Agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-evaluation-trajectory-evaluation-task-completion-tool-call-correctness-cost-time-per-task">Agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,787 words · ~9 min read</div><article><h1 id="agent-evaluation-trajectory-evaluation-task-completion-tool-call-correctness-cost-time-per-task">Agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Agent evaluation measures whether an agent accomplishes tasks in an environment, and at what cost, risk, and reliability. Unlike single-response evals, the unit of analysis is the trajectory: the sequence of observations, reasoning, tool calls, and state changes from goal to termination. Core metrics are task completion (did the world reach the goal state), tool-call correctness (right tool, right arguments, right time), trajectory quality (efficient, safe path), and cost/time per task — reported together, because any one alone can be gamed.</p>
@@ -495,7 +498,24 @@ efficiency      = steps vs reference solution; excess steps = waste + risk</code
 <p>Trajectory scoring layers on top: step-level labels (useful, redundant, harmful), tool-call argument accuracy, recovery behaviour after errors, and policy violations (called a forbidden tool, skipped approval). LLM judges can score trajectory quality at scale but must be calibrated against human labels and anchored to state checks; deterministic verifiers remain ground truth for outcomes.</p>
 <p>Suite design mirrors golden-dataset discipline: representative tasks from real usage, edge cases (missing data, ambiguous goals, tool failures injected deliberately), and adversarial tasks (injected instructions in tool outputs). Injecting faults — tool timeouts, malformed results, changed state mid-task — tests recovery, which happy-path suites never touch. Version the environment and tasks; when the suite changes, scores are not comparable across versions.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Eval tasks</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Run agent, record trajectory</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Score completion + tool calls</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Cost/time per success</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Failure clusters</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-------------------------------+
 | Eval tasks                    |
 +-------------------------------+
                 |
@@ -517,7 +537,7 @@ efficiency      = steps vs reference solution; excess steps = waste + risk</code
                 v
 +-------------------------------+
 | Failure clusters              |
-+-------------------------------+</code></pre>
++-------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a procurement agent evaluated on 120 tasks, 5 runs each. Completion is 78% per run; pass^5 (all five succeed) is only 44%, revealing variance a single run hides. Tool precision is 93%, but argument errors concentrate in one tool: supplier-id confusion between similarly named vendors. Median cost per task is $0.61, yet cost per success including failures and retries is $0.94. Trajectory review shows successful runs average 14 steps versus a 9-step reference; the excess is redundant re-reads. Fixes follow directly: disambiguate supplier selection with a confirmation step, cache reads, and re-run — hypothetical completion 86%, pass^5 61%, cost per success $0.71. Each metric pointed at a different fix; completion alone would have hidden all three.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +563,22 @@ efficiency      = steps vs reference solution; excess steps = waste + risk</code
 <p><strong>Q3. How do you score tool-call correctness?</strong> Right tool, valid schema, semantically correct arguments, appropriate timing, and no redundant or forbidden calls — precision/recall per tool to find weak spots.</p>
 <p><strong>Q4. How do you test recovery?</strong> Fault injection: timeouts, malformed tool results, mid-task state changes, injected instructions; measure recovery rate and safe-escalation rate.</p>
 <p><strong>Q5. What is cost per task, honestly?</strong> Total spend including failed attempts, retries, judge calls, and human escalation time, divided by successful tasks.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="pass-k-pass-k-and-what-each-estimator-actually-estimates">pass@k, pass^k, and what each estimator actually estimates</h3>
+<p>Run a task \(n\) times and observe \(c\) successes. The unbiased estimator of pass@k — the probability that at least one of \(k\) fresh trials succeeds — counts the \(k\)-subsets containing no success: \(1-\binom{n-c}{k}/\binom{n}{k}\). The reliability analogue, pass^k, the probability that all \(k\) fresh trials succeed, is \(\binom{c}{k}/\binom{n}{k}\). Under a per-trial success probability \(p\) these converge to \(1-(1-p)^k\) and \(p^k\) respectively, which exposes their opposite sensitivities: pass@k saturates quickly and rewards variance, while pass^k punishes it. A system with \(p=0.8\) has pass@5 of about \(0.999\) yet pass^5 of only \(0.33\); quoting the first number for a customer-facing agent is a category error, because users experience single trials, not best-of-five. Cost must be normalised the same way: cost per success divides total spend, including failed and retried trials, by successes, so a cheaper-per-trial agent that fails more can be the more expensive system.</p>
+<p>Allocation between tasks and trials is a variance problem. With \(T\) tasks and \(n\) trials each, the variance of the suite mean has a between-task component shrinking as \(1/T\) and a within-task Bernoulli component shrinking as \(1/(Tn)\). When tasks differ greatly in difficulty, extra trials on the same tasks buy little; when the decision is about reliability on a fixed critical task set, trials are the whole game.</p>
+<div class="math-display">\[\text{pass@}k=1-\frac{\binom{n-c}{k}}{\binom{n}{k}},\qquad \text{pass}^{\wedge}k=\frac{\binom{c}{k}}{\binom{n}{k}},\qquad \text{cost/success}=\frac{\sum \text{trial cost}}{\text{successes}}\]</div>
+<h3 id="second-worked-example-hypothetical-sensitivity-analysis">Second worked example (hypothetical sensitivity analysis)</h3>
+<p>Hypothetical: two candidate agents are compared on 60 tasks, 4 trials each. Agent A succeeds on 80% of trials spread evenly; agent B also averages 80%, but its failures concentrate: it always fails 12 tasks and always passes 48. Their completion rates tie, yet pass^4 differs sharply — roughly \(0.8^4\approx0.41\) for A if trials are independent, versus \(48/60=0.80\) for B, because B is deterministic per task. Which is better depends on the deployment: B is preferable if the 12 failing tasks can be routed to humans, while A fails unpredictably everywhere and cannot be fenced. Sensitivity runs the other way for capability claims: raising \(p\) from \(0.8\) to \(0.85\) moves pass^4 from \(0.41\) to \(0.52\), a visible reliability gain, while pass@4 barely moves from \(0.9984\) to \(0.9995\) and would report no progress. On cost, if A costs $0.50 per trial at \(p=0.8\) and a leaner configuration costs $0.35 at \(p=0.6\), cost per success is $0.625 versus $0.583 — the weaker agent is cheaper per resolved task, until failure handling, escalation labour, or user churn is priced in, at which point the ranking typically flips.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Final-state verifiers can be gamed by trajectories that reach the goal state through forbidden means — deleting the record that blocked completion, refunding to silence a complaint — so policy-violation checks must run over the trajectory, not only the endpoint. The opposite trap is over-constraining the path: scoring against one reference sequence penalises valid alternative routes and teaches the agent to mimic the reference rather than solve the task, so trajectory rubrics should score properties (no redundant writes, approval obtained, recovery after error) rather than exact step identity. Environment leakage is endemic: seeded databases that never change let the agent memorise ids across trials, inflating \(p\); reseeding and entity renaming keep trials honest. Judge-scored trajectory quality inherits judge biases toward fluent, verbose traces, and a judge from the same model family may excuse its own failure style. Fault injection has its own edge: injecting tool failures at unrealistic rates measures a world that does not exist and can dominate the suite, so injected-fault tasks should be a labelled stratum with its own threshold.</p>
+<h3 id="decision-rules-and-thresholds">Decision rules and thresholds</h3>
+<p>Report completion, pass^k at the \(k\) matching deployment exposure, cost per success, and policy-violation rate as a bundle; block promotion if any one regresses beyond its tolerance, since each guards a different failure. Size trials from the decision: to distinguish \(p=0.80\) from \(0.85\) on a task family needs hundreds of trials, so do not litigate two-point deltas from 40 runs. Keep a frozen task core for trend, add fresh tasks for coverage, and version the environment so score changes are attributable. Require trajectory review of a sample of successes, not only failures, because lucky unsafe successes are where verifier blind spots hide. When completion rises but steps and cost rise faster, treat it as a regression until proven otherwise.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Yao et al., <a href="https://arxiv.org/abs/2406.12045">\(\tau\)-bench: A Benchmark for Tool-Agent-User Interaction</a> — state-based grading and the pass^k reliability metric.</li>
+<li>Anthropic, <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a> — tasks, trials, graders, transcripts and outcomes.</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Verify outcomes in environment state, never in narration.</li>
@@ -553,7 +589,7 @@ efficiency      = steps vs reference solution; excess steps = waste + risk</code
 <li>Version tasks/environment; refresh from production failures; hold out a test split.</li>
 </ul></article><nav class='pager'><a href='0082-agent-supervision-design-and-trust-architecture.html'>&larr; Agent supervision design and trust architecture</a><a class='next' href='0084-why-evals-are-a-core-ai-engineering-skill.html'>Why evals are a core AI engineering skill &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#pass-k-pass-k-and-what-each-estimator-actually-estimates'>pass@k, pass^k, and what each estimator actually estimates</a><a class='toc-3' href='#second-worked-example-hypothetical-sensitivity-analysis'>Second worked example (hypothetical sensitivity analysis)</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules-and-thresholds'>Decision rules and thresholds</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Embeddings deep-dive (dimensions, similarity metrics, Matryoshka awareness) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="embeddings-deep-dive-dimensions-similarity-metrics-matryoshka-awareness">Embeddings deep-dive (dimensions, similarity metrics, Matryoshka awareness)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Embeddings deep-dive (dimensions, similarity metrics, Matryoshka awareness)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,811 words · ~9 min read</div><article><h1 id="embeddings-deep-dive-dimensions-similarity-metrics-matryoshka-awareness">Embeddings deep-dive (dimensions, similarity metrics, Matryoshka awareness)</h1>
 <blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>An embedding is a dense vector representation of text (or other media) in which semantic similarity corresponds to geometric closeness. Embedding models map inputs to a fixed number of dimensions — commonly 384 to 3,072 — trained contrastively so related pairs are near and unrelated pairs far. Key design choices are dimensionality, similarity metric, normalisation, and whether the model supports Matryoshka representation learning, where prefixes of the vector remain useful embeddings at lower dimensions.</p>
@@ -492,7 +495,27 @@ storage = chunks x dims x bytes  e.g. 1M x 1536 x 4B = 6.1 GB float32; int8 quan
 search cost per query ~ candidates x dims multiply-adds (ANN indexes avoid full scan)</code></pre>
 <p>Dimensionality trade-offs: higher dims usually improve recall on hard distinctions with diminishing returns; 768→1,536 may add a point or two, 1,536→3,072 often less. Matryoshka-trained models let you truncate to, say, 256 or 512 dims with graceful degradation, enabling two-stage retrieval: coarse search on truncated vectors, rerank on full vectors. Domain matters more than raw size: a model trained on your language mix and document style beats a larger general model on your eval set. Asymmetric search (short query, long passage) needs models trained for that pairing; symmetric paraphrase models underperform on it.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Text chunk</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Embedding model</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Vector dims chosen</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">ANN index</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">cosine / dot similarity</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Top-k neighbours</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-------------------------+
 | Text chunk              |
 +-------------------------+
              |
@@ -519,7 +542,7 @@ search cost per query ~ candidates x dims multiply-adds (ANN indexes avoid full 
              v
 +-------------------------+
 | Top-k neighbours        |
-+-------------------------+</code></pre>
++-------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a corpus of 2M chunks embedded at 1,536 dims float32 needs about 12.3 GB before index overhead. Switching to 512-dim Matryoshka truncation with int8 quantisation cuts storage to roughly 1 GB. On a 400-query labelled set, recall@10 moves from 0.912 (full) to 0.898 (truncated+quantised), while a reranker on the top 50 recovers final answer accuracy to within 0.3 points. The team accepts the trade: 12× storage saving and faster search for negligible end quality change, verified rather than assumed.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -550,6 +573,30 @@ search cost per query ~ candidates x dims multiply-adds (ANN indexes avoid full 
 <p><strong>Q3: More dimensions always better?</strong> Diminishing returns, higher storage and latency; domain fit and chunking often matter more.</p>
 <p><strong>Q4: Embeddings fail on error codes. Fix?</strong> Hybrid lexical+vector retrieval; exact tokens belong to BM25.</p>
 <p><strong>Q5: How do you upgrade embedding models safely?</strong> Shadow index, recall comparison on labelled set, atomic alias swap, keep rollback.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="why-cosine-dot-product-and-euclidean-coincide-and-when-they-stop-coinciding">Why cosine, dot product and Euclidean coincide — and when they stop coinciding</h3>
+<p>Start from the identity relating squared Euclidean distance to the dot product. For vectors \(a\) and \(b\), expanding \(\|a-b\|^2=(a-b)\cdot(a-b)\) gives \(\|a\|^2+\|b\|^2-2a\cdot b\). If both vectors are L2-normalised, so \(\|a\|=\|b\|=1\), this collapses to a strictly decreasing function of cosine similarity:</p>
+<div class="math-display">\[\|a-b\|^2 = 2 - 2\cos\theta, \qquad \cos\theta = \frac{a\cdot b}{\|a\|\,\|b\|}\]</div>
+<p>Hence on the unit sphere, ranking by smallest Euclidean distance, largest dot product and largest cosine are exactly the same ranking; arguing about which metric to use for normalised embeddings is arguing about notation. The equivalence breaks the moment norms carry information or are distorted. Some models deliberately encode salience or frequency in vector magnitude, so dot product rewards long, term-rich passages while cosine discards that signal. Quantisation breaks it differently: int8 rounding perturbs each coordinate by up to half a quantisation step, and the resulting angular error grows as dimension shrinks, because fewer coordinates average the noise out. Binary quantisation is the extreme case — each coordinate becomes a sign bit, similarity becomes a Hamming-distance computation, and rescoring a shortlist with full-precision vectors is usually what rescues recall.</p>
+<p>Matryoshka representation learning changes the training objective rather than the geometry. Instead of optimising only the full \(d\)-dimensional embedding, the loss is summed over nested prefixes \(d_1 &lt; d_2 &lt; \dots &lt; d\), each renormalised, so the first \(m\) coordinates alone form a usable embedding for every trained \(m\). That ordering forces the model to pack the most discriminative information into early coordinates, which ordinary embeddings do not: truncating a non-Matryoshka vector arbitrarily discards a random slice of the signal and typically degrades far faster. The practical consequence is a two-stage design where a 256-dimensional prefix scans cheaply and the full vector rescoring only the top few hundred candidates restores precision.</p>
+<h3 id="sensitivity-analysis-hypothetical">Sensitivity analysis (hypothetical)</h3>
+<p>Suppose, hypothetically, a 5-million-chunk corpus and three candidate configurations measured on 600 labelled queries. Full 3,072-dimensional float32 vectors occupy \(5\times10^6 \times 3072 \times 4 \approx 61\) GB before graph overhead, and reach recall@10 of 0.931. Truncating a Matryoshka model to 768 dimensions in float16 needs about 7.7 GB and scores 0.922. Going to 256-dimensional int8 prefixes needs roughly 1.28 GB and scores 0.894 alone, but rescoring its top 200 with stored full vectors lifts the pipeline to 0.929 at the cost of keeping the large vectors on slower storage. The sensitivity lesson is the shape of the curve: the first 4× compression costs under one recall point, the next 6× costs nearly three, and rescoring buys most of it back only if the coarse stage's recall@200 — not recall@10 — stays high. Optimising the wrong stage's metric would have rejected the cheapest design.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Anisotropy is the quiet failure: embeddings from some models occupy a narrow cone, so average pairwise cosine between unrelated texts may sit near 0.6 rather than 0, compressing the usable dynamic range and making fixed thresholds such as "accept above 0.8" meaningless across corpora. Hubness follows in high dimensions — a few generic chunks ("please contact support") become nearest neighbours of almost everything and crowd top-\(k\) unless deduplication or maximal-marginal-relevance diversification intervenes. Short queries against long passages create asymmetry that symmetric paraphrase training never modelled, so a model topping a similarity benchmark can still fail at retrieval. Numbers, dates and product codes are near-orthogonal in meaning but close in embedding space ("limit 30 days" versus "limit 90 days"), which is precisely where lexical search must complement vectors. Finally, silent model version drift — a provider updating weights behind the same API name — mixes two vector spaces in one index and degrades recall without any error being raised.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>Normalise at index and query time, then use dot product; reserve unnormalised dot product for models whose documentation says magnitude is meaningful.</li>
+<li>Choose dimension by measuring recall@k at 256/512/1024/full on your own labelled queries; stop where a doubling buys under half a point.</li>
+<li>If storage or latency binds, prefer Matryoshka truncation plus rescoring over switching to a weaker small model, provided coarse recall@200 stays within about a point of full recall@200.</li>
+<li>Never carry a similarity threshold across models, languages or chunk lengths; recalibrate it as a percentile of observed score distributions.</li>
+<li>Pin the exact model version, record it per chunk, and treat any change as a full re-embedding migration with a blue-green index swap.</li>
+<li>Pair embeddings with BM25 whenever queries contain codes, names or numbers, rather than expecting geometry to respect exact tokens.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Kusupati et al., "Matryoshka Representation Learning" — https://arxiv.org/abs/2205.13147</li>
+<li>Muennighoff et al., "MTEB: Massive Text Embedding Benchmark" — https://arxiv.org/abs/2210.07316</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Cosine on normalised vectors; thresholds are model-specific.</li>
@@ -559,7 +606,7 @@ search cost per query ~ candidates x dims multiply-adds (ANN indexes avoid full 
 <li>Never mix vector spaces; re-embed fully on model change.</li>
 </ul></article><nav class='pager'><a href='0050-search-fundamentals.html'>&larr; Search fundamentals</a><a class='next' href='0052-chunking-strategies-fixed-semantic-structure-aware-parent-child.html'>Chunking strategies (fixed, semantic, structure-aware, parent–child) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#why-cosine-dot-product-and-euclidean-coincide-and-when-they-stop-coinciding'>Why cosine, dot product and Euclidean coincide — and when they stop coinciding</a><a class='toc-3' href='#sensitivity-analysis-hypothetical'>Sensitivity analysis (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

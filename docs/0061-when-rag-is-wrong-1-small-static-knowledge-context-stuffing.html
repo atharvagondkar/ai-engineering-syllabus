@@ -4,6 +4,9 @@
 <title>When RAG is wrong (1): small static knowledge → context stuffing · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="when-rag-is-wrong-1-small-static-knowledge-context-stuffing">When RAG is wrong (1): small static knowledge → context stuffing</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>When RAG is wrong (1): small static knowledge → context stuffing</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,680 words · ~8 min read</div><article><h1 id="when-rag-is-wrong-1-small-static-knowledge-context-stuffing">When RAG is wrong (1): small static knowledge → context stuffing</h1>
 <blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Context stuffing places an entire small, static knowledge base directly into the model's context on every request, instead of retrieving chunks from an index. When the corpus is small enough to fit comfortably, changes rarely, and fits the latency and cost budget — especially with prompt caching — retrieval infrastructure is unnecessary complexity and a source of recall failures.</p>
@@ -493,7 +496,21 @@ retrieve if: corpus large, fast-changing, per-user permissions, or high query vo
 hybrid: stuff the stable core (policy summary), retrieve the long tail</code></pre>
 <p>Structure stuffed content for model use: clear headings, table of contents, version and date stamps, and the question restated after the corpus. Version the stuffed bundle like a prompt, with regression tests on change.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Small static corpus</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Fits context budget?</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Stuff full text + cache</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Answer; else retrieve (RAG)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------------+
 | Small static corpus         |
 +-----------------------------+
                |
@@ -512,7 +529,7 @@ hybrid: stuff the stable core (policy summary), retrieve the long tail</code></p
 | Answer; else retrieve (RAG) |
 +-----------------------------+
                |
-             `-- fail / no: block, escalate, or roll back</code></pre>
+             `-- fail / no: block, escalate, or roll back</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a startup's support bot answers from a 38-page help centre, about 26,000 tokens, updated monthly. A RAG build would take weeks and still miss chunks. Instead the full help centre is stuffed with caching; per-request cached input cost is small, answers cite section headings, and accuracy on 300 test questions is 91% versus 84% for a quick prototype retriever. When the help centre grows past 120 pages and per-plan permissions appear, the team migrates to retrieval — the threshold was crossed on size and permissions, not fashion.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +560,19 @@ hybrid: stuff the stable core (policy summary), retrieve the long tail</code></p
 <p><strong>Q3: How does caching change the maths?</strong> Stable prefixes bill at large discounts, making stuffing viable far beyond naive token pricing.</p>
 <p><strong>Q4: Migration trigger to retrieval?</strong> Corpus growth, per-user permissions, update frequency, or accuracy decay — defined in advance.</p>
 <p><strong>Q5: Hybrid pattern?</strong> Stuff the stable core, retrieve the long tail.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Stuffing is best analysed as buying perfect <em>presence</em> at a per-request token price, while retrieval buys cheap requests at the price of imperfect presence. Let the corpus be \(C\) tokens, the retrieved context \(R\) tokens, the uncached input price \(p\) per token, the cache-read multiplier \(m_r\) (often near \(0.1\)), the cache-write multiplier \(m_w\) (often above \(1\)), and the cache hit rate \(h\). The expected stuffed input cost per request is then</p>
+<div class="math-display">\[E[\text{cost}_{\text{stuff}}] = Cp\left[h m_r + (1-h)m_w\right], \qquad E[\text{cost}_{\text{RAG}}] \approx Rp + c_{\text{search}},\]</div>
+<p>where \(c_{\text{search}}\) covers embedding the query, vector search, and any reranker call. Stuffing wins on variable cost exactly when \(h\) exceeds the break-even hit rate obtained by setting the two sides equal. Note what is absent from this equation: accuracy. Presence is not use. Attention must still locate the relevant passage among \(C\) distractors, and the lost-in-the-middle results show retrieval accuracy degrading when the needed evidence sits mid-context in long inputs, even though it is unambiguously present. So the real objective is cost per correct answer, \(\text{cost}/A\), where \(A\) is measured accuracy for each design on the same question set; a design that is cheaper per request but five points less accurate can easily lose once escalations to humans are priced in.</p>
+<p>A second mechanism is prefill latency. Without a cache hit, time-to-first-token grows roughly linearly in \(C\) because every stuffed token must pass through the transformer before generation begins; with a hit, the stored key–value states for the prefix are reused and that cost mostly vanishes. This makes hit rate a latency variable as well as a billing variable, and it makes prefix stability an engineering requirement: a timestamp, a per-user greeting, or a reshuffled document order placed before the corpus silently invalidates the cached prefix on every request, converting an apparently cheap design into the most expensive one available.</p>
+<p><strong>Second worked example (hypothetical).</strong> Suppose \(C=25{,}000\) tokens, \(R=6{,}000\), $p=$3$ per million input tokens, $m_r=0.1\(,\)m_w=1.25$, and negligible search cost. Retrieval input costs $6{,}000 \times 3/10^6 = $0.018$ per request. Stuffing costs $0.075 \times [0.1h + 1.25(1-h)]\(dollars. Equating:\)0.1h+1.25(1-h)=0.24\(, so\)h=(1.25-0.24)/1.15 \approx 0.88\(. Sensitivity: at\)h=0.95$ stuffing costs about $$0.0144$ and wins; at $h=0.5$ it costs about $$0.0506$, nearly triple retrieval; with caching disabled entirely it is $$0.075$, over four times retrieval. The same corpus at 20,000 requests a day therefore swings between roughly $$288$ and $$1{,}012$ daily on hit rate alone — measure $h$ in production logs before trusting any spreadsheet, and re-measure after every prompt-template change.</p>
+<p>Edge cases cluster around silent change. A corpus that grows 2% a week crosses the reliable-use threshold without any single alarming deploy, so alert on \(C\) itself, not just on errors. Contradictory versions stuffed together (last year's refund policy beside this year's) produce answers that blend both; retrieval at least surfaces which chunk was used, whereas stuffing hides the conflict inside one prefix — deduplicate and date-stamp aggressively. Multi-turn conversations compound the problem: history grows on top of \(C\), so a bundle that fits turn one may crowd out reasoning room by turn eight. Tables and numeric grids tokenise poorly and are exactly where mid-context attention is weakest; converting critical tables to compact labelled rows often helps more than adding instructions. Finally, one stuffed bundle means one permission scope: the moment two user classes may see different subsets, stuffing either leaks or forks into per-class bundles whose cache hit rates each collapse.</p>
+<p>Decision rules: stuff when \(C\) is under roughly a third of the usable window, updates are weekly or slower, one permission scope covers all readers, measured \(h\) clears the break-even from the formula above with margin, and accuracy on a position-stratified test set (questions whose answers sit at the start, middle, and end of the bundle) matches or beats the retriever. Migrate to retrieval when any one of those fails persistently, and prefer the hybrid — stuff the small stable core such as definitions and policy summaries, retrieve the long tail — when the corpus has a clear head–tail split. Re-run the break-even whenever pricing, model, or corpus size changes; the threshold is arithmetic, not architectural taste.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Liu et al., "Lost in the Middle: How Language Models Use Long Contexts" — https://arxiv.org/abs/2307.03172</li>
+<li>Anthropic, "Prompt caching" documentation — https://platform.claude.com/docs/en/build-with-claude/prompt-caching</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Stuff small, static, single-scope corpora; retrieve large/changing/permissioned ones.</li>
@@ -552,7 +582,7 @@ hybrid: stuff the stable core (policy summary), retrieve the long tail</code></p
 <li>Predefine the migration trigger to RAG.</li>
 </ul></article><nav class='pager'><a href='0060-rag-failure-taxonomy-retrieval-failure-vs-generation-failure-vs-stale-unauthoris.html'>&larr; RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content) and debugging method</a><a class='next' href='0062-when-rag-is-wrong-2-behaviour-change-fine-tuning.html'>When RAG is wrong (2): behaviour change → fine-tuning &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

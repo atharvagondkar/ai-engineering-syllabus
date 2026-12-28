@@ -4,6 +4,9 @@
 <title>Why evals are a core AI engineering skill · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="why-evals-are-a-core-ai-engineering-skill">Why evals are a core AI engineering skill</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Why evals are a core AI engineering skill</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,805 words · ~9 min read</div><article><h1 id="why-evals-are-a-core-ai-engineering-skill">Why evals are a core AI engineering skill</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Evals are the systematic measurement of an AI system's quality against defined criteria, using curated test cases, scoring methods, and thresholds that gate decisions. They are core because LLM behaviour is probabilistic and specification is incomplete: there is no compiler for "helpful, accurate, safe," so measurement replaces proof. Quality definition, regression safety, and launch decisions all depend on evals — without them, every prompt or model change is an unmeasured gamble.</p>
@@ -492,7 +495,24 @@ ship if: primary metric &gt;= threshold AND no guardrail metric regresses beyond
 <p>Evals serve distinct jobs at distinct times. Development evals guide iteration — fast, small, run constantly. Regression suites protect fixed failures from returning. Launch evals certify readiness against pre-agreed bars. Online evaluation (A/B tests, acceptance rates, escalation) measures real users, feeding new cases back offline. Confusing these jobs — using a 30-case dev set as a launch gate, or waiting for A/B results to debug — is a common category error.</p>
 <p>The economics are decisive. A model swap, prompt rewrite, or retrieval change can improve one segment and silently break another. Manual spot-checking samples a handful of outputs, biased toward whatever the checker tries. An eval suite of a few hundred cases runs in minutes and catches regressions before users do. Eval-building also forces the hardest product conversation early: what counts as good, for whom, and which failures are unacceptable at any average score.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Change prompt/model</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Run eval suite</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Compare vs thresholds</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Ship or fix</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Production feedback to evals</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------------+
 | Change prompt/model          |
 +------------------------------+
                 |
@@ -516,7 +536,7 @@ ship if: primary metric &gt;= threshold AND no guardrail metric regresses beyond
 | Production feedback to evals |
 +------------------------------+
                 |
-              &lt;-- repeat until stop condition / budget</code></pre>
+              &lt;-- repeat until stop condition / budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a team upgrades its support assistant to a newer model. Spot checks look great — answers are warmer and longer. The eval suite tells another story: resolution accuracy flat, but citation faithfulness drops from 94% to 88% and unnecessary-escalation rate rises, concentrated in billing questions. Because thresholds were set in advance, the launch is paused; investigation finds the new model paraphrases policy numbers instead of quoting them. A prompt constraint plus a numeric-claim checker restores faithfulness to 95% in this hypothetical, and the launch proceeds a week later with evidence rather than vibes. Without evals, the faithfulness regression would have surfaced as customer complaints about wrong refund amounts.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +563,22 @@ ship if: primary metric &gt;= threshold AND no guardrail metric regresses beyond
 <p><strong>Q3. A new model scores higher overall but worse on billing. Ship?</strong> Not without a decision: check guardrail thresholds set in advance, investigate the segment, consider routing billing to the old model, and quantify user impact rather than hiding behind the average.</p>
 <p><strong>Q4. How do evals relate to launch decisions?</strong> Pre-agreed thresholds on primary and guardrail metrics, plus rollback triggers; evals convert launch from opinion contest to evidence check.</p>
 <p><strong>Q5. What makes an eval suite trustworthy?</strong> Representative cases, calibrated scorers, sliced reporting, versioning, refresh from production failures, and a track record of catching real regressions.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="evals-as-statistical-decision-procedures">Evals as statistical decision procedures</h3>
+<p>An eval suite is a measurement instrument feeding a decision: ship, hold, or roll back. Formally, each case produces a score, the suite estimates a quantity such as the pass-rate difference \(\Delta\) between two system versions, and the decision rule compares an interval estimate of \(\Delta\) against a pre-set margin. The instrument's resolution is governed by sampling variance. For a pass rate near \(p\) on \(n\) independent cases, the standard error is \(\sqrt{p(1-p)/n}\); pairing the same cases across versions removes case-difficulty variance and can halve the effective error when per-case outcomes correlate. This framing explains why evals are a core engineering skill rather than QA garnish: choosing cases, scorers, pairing, and thresholds is choosing what differences the team can detect, at what false-alarm rate, before users detect them instead. It also explains the asymmetry of value — a suite that prevents one bad launch a quarter usually pays for itself, because the cost of a regression scales with traffic while the cost of measurement scales with cases.</p>
+<p>Multiple comparisons quietly erode that protection. Slicing results into \(s\) segments and reacting to the worst-looking one inflates false alarms: at a 5% per-slice error rate, twenty slices produce at least one spurious alarm with probability \(1-0.95^{20}\approx64\%\). Guardrail slices therefore need either larger tolerances, correction, or a rule that a slice alarm triggers investigation rather than an automatic block.</p>
+<div class="math-display">\[\text{SE}(\hat{p})=\sqrt{\frac{p(1-p)}{n}},\qquad P(\text{at least one false alarm})=1-(1-\alpha)^{s}\]</div>
+<h3 id="second-worked-example-hypothetical-sensitivity-analysis">Second worked example (hypothetical sensitivity analysis)</h3>
+<p>Hypothetical: a team must detect a faithfulness regression from 94% to 91% before launch. With 200 unpaired cases per version, the standard error of the difference is about \(\sqrt{0.94\cdot0.06/200+0.91\cdot0.09/200}\approx2.6\) points, so a true 3-point drop is barely one standard error — the suite would wave through roughly half of such regressions. At 800 cases per version the error halves to about 1.3 points and the same drop becomes detectable; pairing identical cases and scoring both versions typically achieves similar resolution at a few hundred cases when outcomes correlate. Sensitivity to baseline matters too: near \(p=0.99\), variance is tiny and 200 cases can resolve a fall to 97%, whereas near \(p=0.5\) the same suite cannot resolve anything smaller than about 7 points. The practical reading is that suite size should be derived from the smallest regression worth blocking, per metric, rather than copied from another team's 500-case habit. A cheap 100-case dev suite still earns its place for iteration speed, provided nobody mistakes its resolution for launch-grade evidence.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Goodhart effects appear as soon as a suite gates promotion: prompts get tuned to its phrasings, retrieval is special-cased, and scores rise while held-out performance stagnates, which is why a never-tuned-against split and periodic fresh cases are structural necessities. Scorer drift is the mirror failure — an LLM judge updated silently, or a rubric reinterpreted, moves scores with no system change, so judge model, prompt, and rubric versions belong in every result record. Saturation is a subtler edge: when a suite sits at 98% for months it has stopped measuring the frontier, and effort should shift to harder capability cases while the saturated suite demotes to regression duty. Evals also fail socially when thresholds are negotiated after results arrive; a bar that moves to wherever the score landed converts measurement back into vibes with extra steps. Finally, offline suites cannot see distribution shift in live traffic, so a green suite plus deteriorating online acceptance means the cases, not the users, are wrong.</p>
+<h3 id="decision-rules-and-thresholds">Decision rules and thresholds</h3>
+<p>Pre-register the primary metric, guardrails, margins, and suite version before running a launch eval, and treat post-hoc threshold changes as a new decision requiring explicit sign-off. Size each suite from its decision: dev suites optimise latency of feedback, launch suites optimise resolution at the regression size worth blocking, and regression suites optimise coverage of historical failures. Require paired comparisons for version-versus-version claims and report intervals, not point deltas. Rotate in fresh production cases and retire saturated ones on a cadence, keeping a frozen core for trend. When eval and online signals disagree, fund the investigation before the next launch — that disagreement is the instrument reporting its own miscalibration.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Anthropic, <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a> — capability versus regression suites and grader design.</li>
+<li>OpenAI, <a href="https://github.com/openai/evals">Evals framework</a> — open-source harness for building and running evaluations.</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Evals = cases + scorers + sliced aggregation + decision thresholds.</li>
@@ -554,7 +590,7 @@ ship if: primary metric &gt;= threshold AND no guardrail metric regresses beyond
 <li>If an eval cannot block a launch, it is not yet an eval system.</li>
 </ul></article><nav class='pager'><a href='0083-agent-evaluation-trajectory-evaluation-task-completion-tool-call-correctness-cos.html'>&larr; Agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)</a><a class='next' href='0085-defining-quality-and-failure-taxonomies.html'>Defining quality and failure taxonomies &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#evals-as-statistical-decision-procedures'>Evals as statistical decision procedures</a><a class='toc-3' href='#second-worked-example-hypothetical-sensitivity-analysis'>Second worked example (hypothetical sensitivity analysis)</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules-and-thresholds'>Decision rules and thresholds</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

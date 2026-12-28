@@ -4,6 +4,9 @@
 <title>Offline evals (exact match, rubric scoring, pairwise comparison) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="offline-evals-exact-match-rubric-scoring-pairwise-comparison">Offline evals (exact match, rubric scoring, pairwise comparison)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Offline evals (exact match, rubric scoring, pairwise comparison)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,729 words · ~9 min read</div><article><h1 id="offline-evals-exact-match-rubric-scoring-pairwise-comparison">Offline evals (exact match, rubric scoring, pairwise comparison)</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Offline evaluation scores system outputs on a fixed dataset before release, without live users. Three scoring families dominate: exact match (output equals a reference, possibly after normalisation), rubric scoring (output judged against criteria, by programmatic checks, humans, or LLM judges), and pairwise comparison (two outputs compared head-to-head, winner recorded). Each answers a different question — "is it exactly right," "how good is it against the standard," and "which of these is better" — and mature eval systems combine them by output type.</p>
@@ -495,7 +498,24 @@ pairwise:   P(A beats B) = 1 / (1 + 10^(-(R_A - R_B)/400))   # Elo expectation
 report:     effect size + confidence interval, sliced by segment — not a bare mean</code></pre>
 <p>Statistics discipline applies to all three: identical cases across compared systems (paired design), confidence intervals via bootstrap, and pre-registered thresholds so small noise-level deltas do not trigger launches or rollbacks.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Offline scoring</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Exact match]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Rubric criteria]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Pairwise A vs B]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">`- [Effect size + CI]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------+
 | Offline scoring  |
 +------------------+
           |
@@ -503,7 +523,7 @@ report:     effect size + confidence interval, sliced by segment — not a bare 
 +- [Exact match]
 +- [Rubric criteria]
 +- [Pairwise A vs B]
-`- [Effect size + CI]</code></pre>
+`- [Effect size + CI]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: evaluating a new prompt for invoice extraction plus summary. Extraction fields (invoice number, total, due date) use exact match with numeric tolerance: accuracy rises 91% → 94% on 400 cases. Summaries use a rubric (mentions vendor, total, anomalies; no invented line items): judge-scored, mean 4.1 → 4.3, but the "no invented items" gate fails in 2% of cases for both versions — the real finding. Pairwise comparison of summaries, order-randomised, gives the new prompt a 57% win rate (ties excluded), consistent with the rubric delta. Decision: ship extraction, hold summary pending a faithfulness fix. Three scorers, three different truths, one coherent decision.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -529,6 +549,22 @@ report:     effect size + confidence interval, sliced by segment — not a bare 
 <p><strong>Q3. How do you design a rubric?</strong> Decompose into criteria mapping to distinct failures, anchor each level with examples, separate gates from graded criteria, and calibrate scorers against human labels.</p>
 <p><strong>Q4. How do you know an offline improvement is real?</strong> Paired cases, confidence intervals, effect size versus a pre-set threshold, and consistency across slices — not a bare mean difference.</p>
 <p><strong>Q5. How do the three methods combine in one system?</strong> Exact/programmatic for canonical and format aspects, rubric for semantic quality and gates, pairwise for version-versus-version decisions.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="three-scorers-three-estimands-and-the-bradley-terry-link">Three scorers, three estimands, and the Bradley–Terry link</h3>
+<p>Exact match estimates the probability that normalised output equals a canonical reference; its bias is governed by normalisation, which trades false negatives (correct variants marked wrong) against false positives (real errors normalised away). Rubric scoring estimates expected quality against criteria, with variance from both cases and markers; averaging \(m\) independent markers per case cuts marker variance by \(m\), which is why judge ensembles and human panels help only to the extent their errors are independent. Pairwise comparison estimates a preference probability, and the Bradley–Terry model turns many such comparisons into latent strengths: \(P(A\succ B)=\sigma(\theta_A-\theta_B)\) with \(\sigma\) the logistic function, fitted by maximum likelihood over observed wins. The log-likelihood gradient equates each system's observed wins with its model-expected wins, so ratings are calibrated to the comparison graph; disconnected graphs (systems never compared, directly or through intermediaries) leave relative strengths unidentified, a real risk when teams run separate pairwise studies and compare ratings across them. Elo is the online approximation to the same idea, with the 400-point scale corresponding to a tenfold odds ratio.</p>
+<p>Ties and position bias need explicit handling. Discarding ties inflates apparent decisiveness; modelling them (for example as half-wins or via a tie parameter) preserves information. Swapping presentation order and averaging cancels first-position advantage to first order, and the swap-disagreement rate itself measures judge reliability.</p>
+<div class="math-display">\[P(A\succ B)=\frac{1}{1+e^{-(\theta_A-\theta_B)}},\qquad \ell(\theta)=\sum_{\text{games}}\log P(\text{winner}\succ\text{loser})\]</div>
+<h3 id="second-worked-example-hypothetical-sensitivity-analysis">Second worked example (hypothetical sensitivity analysis)</h3>
+<p>Hypothetical: a new summarisation prompt wins 228 of 400 decisive pairwise comparisons against the incumbent, a 57% win rate. The standard error is \(\sqrt{0.57\cdot0.43/400}\approx2.5\) points, giving an approximate 95% interval of 52% to 62% — evidence of improvement, but compatible with a true edge as small as two points. In Bradley–Terry terms, \(\theta\) difference is \(\ln(0.57/0.43)\approx0.28\), equivalent to roughly 49 Elo points. Sensitivity: halving the study to 200 comparisons widens the interval to about 50%–64%, which no longer excludes parity, so the same observed rate would not support a launch claim. Now add a rubric result: mean score rises 4.10 to 4.22 with a paired standard error of 0.05, also supportive, while exact-match checks on required figures stay flat at 96% and a no-invented-figures gate fails 1.8% in both versions. The coherent decision is to ship for style and completeness while treating the gate failure as the binding constraint — pairwise sensitivity must not outvote a gate. If order-swap disagreement is 18%, judge noise is material and the win-rate interval should be widened or the judge improved before the next comparison.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Exact match fails by brittleness when references admit multiple correct forms — dates, units, set orderings, equivalent SQL — and by leniency when tolerance windows swallow meaningful differences, such as accepting totals within 1% on large invoices. Rubrics fail by anchoring drift, criterion bleed (a fluent answer earning correctness points), and scale compression where judges cluster at 4 of 5; binary criterion checks with explicit fail conditions usually travel better than holistic scales. Pairwise fails by verbosity and position bias, by intransitivity across systems, and by rewarding style over substance when the judge cannot verify facts. All three share the small-sample trap and the slice trap: an aggregate win can coexist with losses on the highest-value segment. Judge–system correlation is the modern edge: a judge from the same family as one contestant may prefer its phrasing, so cross-family judges or human spot-checks on a subsample are the control.</p>
+<h3 id="decision-rules-and-thresholds">Decision rules and thresholds</h3>
+<p>Assign scorers by output type: exact or programmatic checks wherever a canonical answer or verifiable property exists, rubric criteria with gates for semantic quality, pairwise for version-versus-version deltas too small for absolute scales. Pre-register the primary scorer, margin, and sample size from the smallest effect worth shipping; report intervals and per-segment results, and let gates veto aggregate wins. Randomise and swap pairwise order, report tie and swap-disagreement rates, and keep comparison graphs connected when ratings will be compared. Calibrate judges against human labels on a recurring subsample and re-check after any judge change. When scorers disagree, investigate the disagreement cases before deciding — that is usually where the product insight lives.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Zheng et al., <a href="https://arxiv.org/abs/2306.05685">Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</a> — pairwise judging, position and verbosity bias.</li>
+<li>Bradley and Terry, <a href="https://doi.org/10.2307/2334029">Rank analysis of incomplete block designs</a> — the original paired-comparison model.</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Exact match: canonical answers only; normalisation is a design decision.</li>
@@ -539,7 +575,7 @@ report:     effect size + confidence interval, sliced by segment — not a bare 
 <li>Validate offline gains against online metrics periodically.</li>
 </ul></article><nav class='pager'><a href='0089-golden-datasets-refresh-discipline.html'>&larr; Golden datasets: refresh discipline</a><a class='next' href='0091-llm-as-judge-design-calibration-against-human-labels-biases-position-verbosity-s.html'>LLM-as-judge (design, calibration against human labels, biases: position, verbosity, self-preference) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#three-scorers-three-estimands-and-the-bradley-terry-link'>Three scorers, three estimands, and the Bradley–Terry link</a><a class='toc-3' href='#second-worked-example-hypothetical-sensitivity-analysis'>Second worked example (hypothetical sensitivity analysis)</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules-and-thresholds'>Decision rules and thresholds</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

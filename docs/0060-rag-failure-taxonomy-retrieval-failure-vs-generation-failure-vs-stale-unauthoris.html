@@ -4,6 +4,9 @@
 <title>RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content) and debugging method · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="rag-failure-taxonomy-retrieval-failure-vs-generation-failure-vs-stale-unauthorised-content-and-debugging-method">RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content) and debugging method</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content) and debugging method</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,754 words · ~9 min read</div><article><h1 id="rag-failure-taxonomy-retrieval-failure-vs-generation-failure-vs-stale-unauthorised-content-and-debugging-method">RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content) and debugging method</h1>
 <blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A RAG failure taxonomy classifies wrong answers by where the pipeline broke: retrieval failure (evidence missing, wrong, or unauthorised), generation failure (evidence present but answer unsupported, misreasoned, or misformatted), and corpus failure (evidence stale, contradictory, or absent from the source). A debugging method applies the taxonomy to sampled failures to find the dominant class before fixing anything.</p>
@@ -492,7 +495,24 @@ fix order = largest class first; re-measure after each fix (classes shift)
 key metrics: recall@k, evidence-present accuracy, groundedness, abstention correctness</code></pre>
 <p>Evidence-present accuracy — accuracy conditioned on gold evidence being in context — separates generation quality from retrieval quality in one number. If it is high while overall accuracy is low, retrieval or corpus is the constraint.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Bad RAG answer</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Evidence in corpus?</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Retrieved in top-k?</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Used correctly + current?</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Fix that stage, re-eval</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------+
 | Bad RAG answer            |
 +---------------------------+
               |
@@ -516,7 +536,7 @@ key metrics: recall@k, evidence-present accuracy, groundedness, abstention corre
 | Fix that stage, re-eval   |
 +---------------------------+
               |
-            `-- fail / no: block, escalate, or roll back</code></pre>
+            `-- fail / no: block, escalate, or roll back</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a support RAG system at 71% accuracy. Labelling 200 failures: 46% retrieval (gold chunk ranked below cut-off or split by chunking), 22% corpus (answer only in an unindexed system), 18% generation (evidence present, wrong synthesis), 14% stale/unauthorised versions retrieved. Fixes in order: reranker plus chunking change, indexing the missing system, then prompt grounding work. Accuracy reaches 85% in two iterations. Without the taxonomy, the team had planned a model upgrade addressing at most the 18% generation slice.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -547,6 +567,30 @@ key metrics: recall@k, evidence-present accuracy, groundedness, abstention corre
 <p><strong>Q3: Retrieval failure subclasses?</strong> Chunking splits, embedding mismatch, ranking cut-off, filter bugs, query misunderstanding.</p>
 <p><strong>Q4: How many failures to label?</strong> 100–300 gives stable class shares for prioritisation; automate pre-labels, human-adjudicate.</p>
 <p><strong>Q5: Stale versus unauthorised — why separate?</strong> Different owners and fixes: freshness/versioning versus ACL enforcement; unauthorised is a security incident.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="decomposing-accuracy-so-the-dominant-failure-class-is-visible">Decomposing accuracy so the dominant failure class is visible</h3>
+<p>Overall answer accuracy mixes pipeline stages multiplicatively, which is why it misleads as a debugging signal. Condition on evidence state instead. Let \(R\) be the event that gold evidence reaches the context, and write accuracy as</p>
+<div class="math-display">\[P(\text{correct}) = P(R)\,P(\text{correct}\mid R) + P(\neg R)\,P(\text{correct}\mid \neg R),\]</div>
+<p>where the second term is mostly luck or parametric memory and should be near zero in a grounded system — if it is not, the model is answering from memory and citations are decoration. The two factors point at different owners: \(P(R)\) is retrieval-plus-corpus, \(P(\text{correct}\mid R)\) is generation. A system at 0.70 overall with \(P(R)=0.78\) and \(P(\text{correct}\mid R)=0.90\) gains at most 8 points from perfect generation but 20 from perfect retrieval; the reverse profile reverses the priority, and no amount of prompt tuning substitutes for knowing which profile you have. Subdividing \(P(\neg R)\) further — evidence absent from corpus, present but not retrieved, retrieved but ranked below the context cut, filtered out by permissions or metadata — turns one number into a work queue, each item with a different fix and cost. Stale and unauthorised content form a parallel axis rather than a stage: evidence can be retrieved and used correctly yet be wrong to use, because it was superseded or the user should never have seen it, so the taxonomy needs a validity check orthogonal to the retrieval/generation split.</p>
+<p>Labelling discipline determines whether any of this is trustworthy. Failure classification needs a written rubric, double-labelling of a sample to measure inter-rater agreement, and sampling that includes successes and abstentions, not only complaints — complaint-driven samples over-represent angry, articulate users and under-represent silent wrong answers, which are usually the majority of harm.</p>
+<h3 id="sensitivity-analysis-hypothetical">Sensitivity analysis (hypothetical)</h3>
+<p>Hypothetically, label 300 failed answers from a support assistant. Corpus gaps account for 18%, retrieval misses 34% (split into chunking dilution 14%, ranking below cut 11%, query misunderstanding 9%), generation failures 31% (unsupported claims 17%, reasoning over correct evidence 8%, format or instruction slips 6%), stale content 11%, and permission anomalies 6% — the last being small in count and first in severity. Fixing chunking dilution with parent–child retrieval converts perhaps half its slice, lifting overall accuracy by about 5 points; the same engineering effort spent on generation prompting addresses a slice where measured headroom is smaller. After the retrieval fix, re-labelling shows generation now dominant — classes shift as you fix them, so the taxonomy is a loop, not a one-time audit. Sensitivity to sample size matters: with 300 labels, a class measured at 10% carries a standard error near 1.7 points, enough to rank large classes but not to distinguish adjacent small ones, which argues for labelling more failures before funding an expensive fix for a minor class.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Some failures are compound — evidence partially retrieved and the model bridging the gap with invention — and forcing a single label hides the interaction; allowing a primary and contributing label preserves it. Correct-but-ungrounded answers poison metrics if counted as successes, because they will not generalise when the corpus changes. Abstentions split into correct refusals on unanswerable questions and cowardly refusals where evidence existed; only the second is a failure, and conflating them pushes thresholds toward over-answering. Distribution shift invalidates old taxonomies: a new document type, language or user cohort brings failure classes the rubric has no box for, so an "other" category that grows is itself a signal. Judge-based auto-labelling scales the process but imports the judge's blind spots, particularly for generation failures by the same model family. Security failures must never be averaged into quality percentages — one unauthorised disclosure outweighs a thousand mediocre answers, and it belongs in an incident process, not a Pareto chart.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>Label a few hundred failures with a written rubric before funding fixes; rank classes by share multiplied by severity, with permission failures escalated separately.</li>
+<li>Report \(P(R)\) and \(P(\text{correct}\mid R)\) alongside overall accuracy in every evaluation, so stage ownership is never ambiguous.</li>
+<li>Fix the largest class first, then re-label; expect the ranking to change and budget for the loop.</li>
+<li>Include successes, abstentions and unanswerable questions in samples, and track correct-but-ungrounded as its own category.</li>
+<li>Double-label a subset to measure rater agreement, and calibrate any automated judge against those human labels.</li>
+<li>Treat a growing "other" class or a new content type as a trigger to revise the taxonomy itself.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Saad-Falcon et al., "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems" — https://arxiv.org/abs/2311.09476</li>
+<li>Chen et al., "Benchmarking Large Language Models in Retrieval-Augmented Generation" (RGB) — https://arxiv.org/abs/2309.01431</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Classes: corpus, retrieval, generation, stale, unauthorised, query.</li>
@@ -556,7 +600,7 @@ key metrics: recall@k, evidence-present accuracy, groundedness, abstention corre
 <li>Past failures become the regression set.</li>
 </ul></article><nav class='pager'><a href='0059-structured-data-llm-text-to-sql-semantic-layers-metrics-stores.html'>&larr; Structured data + LLM (text-to-SQL, semantic layers, metrics stores)</a><a class='next' href='0061-when-rag-is-wrong-1-small-static-knowledge-context-stuffing.html'>When RAG is wrong (1): small static knowledge → context stuffing &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#decomposing-accuracy-so-the-dominant-failure-class-is-visible'>Decomposing accuracy so the dominant failure class is visible</a><a class='toc-3' href='#sensitivity-analysis-hypothetical'>Sensitivity analysis (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

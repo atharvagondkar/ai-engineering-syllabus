@@ -4,6 +4,9 @@
 <title>Multi-source/enterprise search · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="multi-source-enterprise-search">Multi-source/enterprise search</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Multi-source/enterprise search</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,763 words · ~9 min read</div><article><h1 id="multi-source-enterprise-search">Multi-source/enterprise search</h1>
 <blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Multi-source or enterprise search retrieves across many repositories — documents, tickets, chat, CRM, code, wikis, databases — through one interface, respecting each source's permissions, freshness, and structure. It combines connectors, unified indexing or federated querying, cross-source ranking, and deduplication, so a question finds the best evidence wherever it lives.</p>
@@ -492,7 +495,24 @@ normalise scores per source before fusion; raw BM25/vector scores are not compar
 RRF across source lists: score = sum 1/(60+rank_in_source)</code></pre>
 <p>Source authority weighting encodes organisational truth: the policy system outranks chat, the CRM outranks a spreadsheet export. Freshness decay differs by source — tickets decay in weeks, policies on version change. Deduplication collapses the same document mirrored in three systems, keeping the authoritative copy. Query routing can skip irrelevant sources (code questions to repos, people questions to directory) to cut latency and noise.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Query</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Fan out to sources</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Per-source retrieval</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Normalise + fuse ranks</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Unified ranked results</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------+
 | Query                  |
 +------------------------+
              |
@@ -514,7 +534,7 @@ RRF across source lists: score = sum 1/(60+rank_in_source)</code></pre>
              v
 +------------------------+
 | Unified ranked results |
-+------------------------+</code></pre>
++------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an employee asks, "What is the current process for vendor onboarding exceptions?" Sources return a 2023 wiki page, a 2025 policy PDF, three recent tickets, and a chat thread. Naive merged ranking puts the wiki first because it matches keywords densely. With authority weighting (policy system highest), freshness decay, and duplicate collapse, the 2025 policy ranks first, a recent ticket showing the exception workflow second, and the wiki is labelled superseded. Answer accuracy on a 200-question enterprise set rises from 61% to 79% after weighting and ACL-aware indexing, with zero permission leaks in canary tests.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +565,30 @@ RRF across source lists: score = sum 1/(60+rank_in_source)</code></pre>
 <p><strong>Q3: Permissions across sources?</strong> ACL metadata synced into index, query-time entitlement filters, canary tests per source.</p>
 <p><strong>Q4: Duplicate documents everywhere?</strong> Near-duplicate clustering, keep authoritative copy, link mirrors.</p>
 <p><strong>Q5: One source is slow/down?</strong> Timeouts with partial results, circuit breakers, health dashboards; never block the whole answer.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="making-scores-from-different-sources-comparable">Making scores from different sources comparable</h3>
+<p>Each source ranks by its own logic: a wiki by BM25 over long pages, a ticket system by recency-weighted text match, chat by thread activity, a CRM by field-weighted relevance. Their raw scores live on unrelated scales, so merging by score is meaningless; merging by rank is the standard escape. Reciprocal rank fusion assigns each result \(\sum_s 1/(60+\text{rank}_s)\), which needs no calibration and degrades gracefully when a source returns nothing. Its weakness is that it treats a source's first result as equally valuable regardless of whether that source is authoritative for the query — rank fusion alone cannot know that the policy system should beat chat for a compliance question. That knowledge enters as a per-source, possibly per-query-type prior weight \(w_s\):</p>
+<div class="math-display">\[\text{score}(d) = w_{s(d)} \sum_s \frac{1}{60+\text{rank}_s(d)} \times \text{freshness}(d) \times \text{authority}(d)\]</div>
+<p>with freshness typically an exponential decay whose half-life is source-specific — weeks for tickets, effectively infinite for a versioned policy until superseded — and authority capturing author or system trust. Learning these weights from click or outcome data is possible but treacherous, because position bias means users click what is shown first, and naive learning amplifies whatever ranking already exists. Centralised indexing sidesteps some of this by embedding everything into one space with one chunker, making scores genuinely comparable, at the price of copying data and synchronising ACLs; federated search keeps data and permissions native but forces rank-level fusion and inherits the slowest source's latency, so tail latency is set by the worst connector, not the average.</p>
+<p>Deduplication is a ranking issue, not housekeeping: the same document mirrored in a wiki, a drive and a chat attachment can occupy three of the top five slots, crowding out distinct evidence and making the answer look triply-confirmed when it rests on one source.</p>
+<h3 id="sensitivity-analysis-hypothetical">Sensitivity analysis (hypothetical)</h3>
+<p>Hypothetically, evaluate eight sources on 600 labelled enterprise questions. The best single source reaches recall@10 of 0.58; naive rank fusion across all eight reaches 0.79; adding authority and freshness weights reaches 0.84, with most of the gain concentrated in questions where a stale wiki page previously outranked a recent ticket. Query routing that skips irrelevant sources cuts p95 latency from 900 ms to 420 ms — the federated tail was dominated by two slow connectors — while costing half a recall point when the router misclassifies. Sensitivity to the fusion constant is mild between 30 and 100, but authority weights are sharp: doubling the chat weight because chat is voluminous drops accuracy on policy questions by 6 points, since fluent recent chatter outranks the governing document. The lesson is that volume is not authority, and any weight learned from raw engagement will systematically favour the chattiest source unless the training signal is correctness-based.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Permission models differ per source — group ACLs here, sharing links there, record-level ownership in the CRM — and the unified layer must map them all without widening access; a connector that indexes with a service account and forgets per-item ACLs turns enterprise search into a data-breach engine. Freshness signals lie: a page edited yesterday to fix a typo looks newer than the policy it contradicts. Deleted source content lingering in a central index is the federated-versus-centralised risk in concrete form. Vocabulary mismatch is source-shaped — engineers write error codes in tickets, customers describe symptoms in chat — so a single query formulation under-serves both, and per-source query adaptation may be needed. People and expertise questions ("who knows about X") are not document questions at all and need directory or activity signals. Finally, sources go down: the system must degrade to partial results with honest signalling, not hang or silently present a subset as complete.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>Fuse by rank with explicit authority and freshness weights per source; never merge raw scores across systems.</li>
+<li>Choose centralised indexing where ranking quality and hybrid search matter most, federation where data residency or native permissions dominate, and hybridise per source if needed.</li>
+<li>Canonicalise duplicates before context assembly, citing the authoritative, user-accessible copy.</li>
+<li>Route queries to plausible sources to control tail latency, with a fallback that widens the search when routed sources return little.</li>
+<li>Verify ACL mapping per connector with adversarial test accounts before launch, and re-verify when source permission models change.</li>
+<li>Measure recall and accuracy per source and per question type; a global average hides the source that is poisoning policy answers.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Microsoft 365 Developer Blog, "Anatomy of a Microsoft Graph connector" — https://devblogs.microsoft.com/microsoft365dev/anatomy-of-a-microsoft-graph-connector/</li>
+<li>OpenSearch documentation — https://docs.opensearch.org/latest/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Centralise for ranking; federate when data cannot move.</li>
@@ -554,7 +598,7 @@ RRF across source lists: score = sum 1/(60+rank_in_source)</code></pre>
 <li>Connector health is production infrastructure.</li>
 </ul></article><nav class='pager'><a href='0056-access-control-in-retrieval-permission-aware-search-non-negotiable-in-banking.html'>&larr; Access control in retrieval (permission-aware search — non-negotiable in banking)</a><a class='next' href='0058-knowledge-graphs-and-graphrag.html'>Knowledge graphs and GraphRAG &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#making-scores-from-different-sources-comparable'>Making scores from different sources comparable</a><a class='toc-3' href='#sensitivity-analysis-hypothetical'>Sensitivity analysis (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

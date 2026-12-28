@@ -4,6 +4,9 @@
 <title>Knowledge graphs and GraphRAG · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="knowledge-graphs-and-graphrag">Knowledge graphs and GraphRAG</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Knowledge graphs and GraphRAG</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,749 words · ~9 min read</div><article><h1 id="knowledge-graphs-and-graphrag">Knowledge graphs and GraphRAG</h1>
 <blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A knowledge graph represents entities (people, products, accounts, concepts) as nodes and typed relationships as edges, enabling traversal queries that text search cannot answer directly. GraphRAG combines graph structure with retrieval-augmented generation: extracting entities and relationships from documents, building communities and summaries, and using graph traversal plus text chunks as model context.</p>
@@ -492,7 +495,24 @@ global query: community summaries -&gt; partial answers -&gt; reduce to final sy
 cost driver: extraction LLM calls over every chunk at index time</code></pre>
 <p>Quality hinges on extraction precision and entity resolution; a graph with duplicated or hallucinated edges produces confident wrong traversals. Hybrid designs keep vector search for text relevance and use the graph for expansion: retrieve chunks, add neighbouring entities and their chunks, then rerank.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Documents</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Extract entities + relations</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Knowledge graph + chunks</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Traverse / community summaries</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">GraphRAG answer</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------+
 | Documents                      |
 +--------------------------------+
                  |
@@ -514,7 +534,7 @@ cost driver: extraction LLM calls over every chunk at index time</code></pre>
                  v
 +--------------------------------+
 | GraphRAG answer                |
-+--------------------------------+</code></pre>
++--------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: investigating supplier risk across 5,000 procurement documents. Vector RAG answers "which suppliers provide component X" partially, missing second-tier suppliers mentioned only in subcontracts. A graph built from contracts — supplier → supplies → component, supplier → subcontracted → supplier — answers with a two-hop traversal, listing 14 exposed suppliers with provenance to contract clauses. Extraction cost was significant (LLM pass over all chunks) and entity resolution needed a curated alias table for the top 500 suppliers, but the question class was simply unanswerable by chunk similarity alone.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +564,30 @@ cost driver: extraction LLM calls over every chunk at index time</code></pre>
 <p><strong>Q3: Local versus global search in GraphRAG?</strong> Local traverses entity neighbourhoods; global map-reduces over community summaries.</p>
 <p><strong>Q4: How do you keep the graph fresh?</strong> Incremental extraction on document change, versioned builds, provenance per edge.</p>
 <p><strong>Q5: Cost concern?</strong> LLM extraction over every chunk at index time; scope entity types and measure lift before scaling.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="what-traversal-buys-that-similarity-cannot-and-what-it-costs">What traversal buys that similarity cannot, and what it costs</h3>
+<p>Vector retrieval answers "what text resembles this question"; graph traversal answers "what is connected to this entity, through which typed relationships, within how many hops". The difference is compositional: a two-hop question — which suppliers provide components used in products affected by this recall — requires joining three facts that may never co-occur in one chunk, so no chunk embedding can rank the answer highly because the answer is not a passage, it is a path. Formally, local GraphRAG retrieves a neighbourhood \(N_k(e)\) of matched entities \(e\) within \(k\) hops and conditions generation on its nodes, edges and provenance chunks; global GraphRAG instead precomputes community summaries and map-reduces partial answers over them. Community detection via the Leiden algorithm optimises modularity, roughly</p>
+<div class="math-display">\[Q = \frac{1}{2m}\sum_{ij}\left[A_{ij} - \frac{k_i k_j}{2m}\right]\delta(c_i,c_j),\]</div>
+<p>rewarding partitions where entities link densely within communities and sparsely between them, which is why summaries align with topical clusters rather than arbitrary slices. The cost structure is inverted relative to plain RAG: extraction runs an LLM over every chunk at index time, so indexing cost scales with corpus size and re-indexing on document updates must maintain entity identity, while query-time cost for global questions scales with the number of communities summarised.</p>
+<p>Extraction quality compounds multiplicatively along paths. If entity extraction precision is 0.95 and relation extraction precision is 0.90, a two-hop path relying on two relations and three entities is fully correct with probability around \(0.95^3 \times 0.90^2 \approx 0.69\) under independence — before entity resolution merges or splits nodes wrongly. That arithmetic is why provenance matters: every edge should point back to its source chunk so answers can cite text, and why graph answers need the same groundedness checking as chunk answers, with the graph treated as a retrieval aid rather than a source of truth.</p>
+<h3 id="sensitivity-analysis-hypothetical">Sensitivity analysis (hypothetical)</h3>
+<p>Hypothetically, index 50,000 incident and supplier documents. Plain hybrid RAG answers factoid questions at 0.86 accuracy, multi-hop connection questions at 0.52, and global theme questions at 0.44. Adding graph expansion — retrieve chunks, add one-hop neighbouring entities and their chunks, rerank — lifts multi-hop to 0.68 with factoid unchanged, for about 1.8× index-time cost. Full GraphRAG with community summaries lifts global questions to 0.71 and multi-hop to 0.72, but indexing costs roughly 6× plain chunking due to extraction calls, and a 5% monthly document churn forces continual re-extraction and entity re-resolution. Sensitivity to extraction model choice is high: a cheaper extractor dropping relation precision from 0.90 to 0.82 erases most of the multi-hop gain, because spurious edges create confident wrong paths that reranking cannot distinguish from real ones. The decision therefore hinges on measured question mix: if global and multi-hop questions are under a tenth of traffic, the expensive index serves a rounding error.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Entity resolution is the failure centre: "Mercury" the element, planet and bank; subsidiaries sharing names with parents; people with identical names in different regions. Over-merging creates super-nodes that connect everything to everything, making traversal meaningless; under-merging fragments one entity into many, breaking paths. Hallucinated relations from extraction are worse than missing ones because they are asserted with graph authority. Temporal validity is usually absent — an edge true in 2023 ("X is CEO of Y") persists after it stops being true, and traversal has no notion of as-of. Permissions cut across the graph awkwardly: an entity node may be visible while some of its edges derive from restricted documents, so traversal must filter edges by provenance ACL, not just nodes. Scale brings hub nodes — a country, a common product — whose neighbourhoods explode combinatorially at two hops, requiring degree caps or typed-edge restrictions.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>Adopt graph methods only after measuring question mix; require a meaningful share of multi-hop or global questions to justify extraction cost.</li>
+<li>Start with hybrid expansion — vector retrieval plus one-hop graph neighbours — before committing to full community-summary GraphRAG.</li>
+<li>Store provenance from every node and edge to source chunks, enforce ACLs at edge level, and cite chunks, not graph assertions.</li>
+<li>Budget for entity resolution as a first-class component with its own precision/recall measurement; it is not a preprocessing detail.</li>
+<li>Cap traversal by hops, degree and edge types, and timestamp edges so as-of queries can exclude expired relations.</li>
+<li>Re-extract incrementally on document change and version the graph, so stale communities are detectable rather than silent.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Edge et al., "From Local to Global: A Graph RAG Approach to Query-Focused Summarization" — https://arxiv.org/abs/2404.16130</li>
+<li>Microsoft GraphRAG project — https://github.com/microsoft/graphrag</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Graph = entities + typed edges + provenance.</li>
@@ -553,7 +597,7 @@ cost driver: extraction LLM calls over every chunk at index time</code></pre>
 <li>False merges worse than duplicates for people entities.</li>
 </ul></article><nav class='pager'><a href='0057-multi-source-enterprise-search.html'>&larr; Multi-source/enterprise search</a><a class='next' href='0059-structured-data-llm-text-to-sql-semantic-layers-metrics-stores.html'>Structured data + LLM (text-to-SQL, semantic layers, metrics stores) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#what-traversal-buys-that-similarity-cannot-and-what-it-costs'>What traversal buys that similarity cannot, and what it costs</a><a class='toc-3' href='#sensitivity-analysis-hypothetical'>Sensitivity analysis (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

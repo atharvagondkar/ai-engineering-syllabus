@@ -4,6 +4,9 @@
 <title>Voice agents and real-time agents · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="voice-agents-and-real-time-agents">Voice agents and real-time agents</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Voice agents and real-time agents</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 319 words · ~2 min read</div><article><h1 id="voice-agents-and-real-time-agents">Voice agents and real-time agents</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A voice agent conducts a spoken conversation: it captures audio, transcribes speech (ASR), reasons with an LLM that may call tools, and synthesises speech (TTS), all within conversational latency. A real-time agent generalises this to any stream where response timing is part of correctness — live translation, meeting assistance, telephony, robotics teleoperation. The defining constraint is the turn-taking budget: humans expect a reply to begin within roughly 200–500 ms of finishing speaking, and silence beyond about a second feels broken.</p>
@@ -493,7 +496,24 @@ typical budget: 300ms + 150ms + 400ms + 150ms ≈ 1000ms  (target &lt; ~800ms)</
 <p>Numbers and entities need special handling: ASR may hear "fifteen" as "fifty," account numbers need digit-by-digit confirmation, and TTS must pronounce dates, currencies, and codes correctly. Confirmation strategy is a design decision: read back high-stakes values, spell ambiguous names, and offer keypad (DTMF) fallback for sensitive digits. State must survive interruptions — if the user barges in mid-sentence, the agent should know what was actually heard, approximately, not what it intended to say.</p>
 <p>Evaluation is also real-time-shaped: word error rate for ASR, latency percentiles (p50/p95 time-to-first-audio), interruption handling success, task completion, and containment (resolved without human) — plus recorded-call review for naturalness, which transcripts hide.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">User speech</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Streaming ASR</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">LLM first tokens</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Streaming TTS</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Audio out, barge-in handled</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------------+
 | User speech                 |
 +-----------------------------+
                |
@@ -515,7 +535,7 @@ typical budget: 300ms + 150ms + 400ms + 150ms ≈ 1000ms  (target &lt; ~800ms)</
                v
 +-----------------------------+
 | Audio out, barge-in handled |
-+-----------------------------+</code></pre>
++-----------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a clinic appointment line. Cascaded pipeline measured p50 time-to-first-audio of 1,400 ms; callers repeat themselves, thinking the line dropped, which corrupts ASR input. Optimisations: endpointing threshold tuned from 700 ms to 350 ms of silence, streaming TTS starting on first clause, a smaller model for intent routing with escalation to a larger one, and a spoken filler before calendar lookups. Hypothetical result: p50 750 ms, p95 1,200 ms, repeat-utterance rate down from 18% to 6%, containment up from 41% to 58%. The remaining failures cluster on noisy mobile calls and surname spelling — addressed with confirmation prompts rather than more model.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -541,6 +561,18 @@ typical budget: 300ms + 150ms + 400ms + 150ms ≈ 1000ms  (target &lt; ~800ms)</
 <p><strong>Q3. How do you handle interruptions?</strong> Detect user speech during playback, stop TTS immediately, cancel or truncate generation, and continue from the user's new utterance while remembering what portion was heard.</p>
 <p><strong>Q4. How do you confirm a phone number reliably?</strong> Read back digit-by-digit, accept correction of a single digit, offer DTMF entry, and check ASR confidence before acting.</p>
 <p><strong>Q5. What metrics define success?</strong> Time-to-first-audio p50/p95, task completion/containment, escalation rate, ASR word error rate on your callers, and repeat-utterance rate as a latency symptom.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Voice latency is a budget that must be summed honestly, because perceived responsiveness is set by time-to-first-audio, not total response time. For a cascaded pipeline,</p>
+<div class="math-display">\[T_{\text{first}} = T_{\text{endpoint}} + T_{\text{ASR}} + T_{\text{LLM,first}} + T_{\text{TTS,first}} + T_{\text{network}}.\]</div>
+<p>Endpointing — deciding the caller has finished — is usually the largest single term and the only one that is a deliberate trade: waiting \(w\) milliseconds of silence cuts off fewer mid-sentence pauses but adds \(w\) to every turn. Human conversation tolerates gaps around 200–300 ms before they feel like hesitation; beyond roughly 800 ms callers start repeating themselves, which corrupts the very input you are processing. Streaming attacks the other terms: ASR partials let the LLM start on a near-final transcript, and clause-level TTS starts speaking before the full answer exists, so the sum becomes closer to a max of overlapping stages than a serial chain.</p>
+<p><strong>Second worked example (hypothetical).</strong> A support line measures endpointing 600 ms, ASR finalisation 250 ms, LLM first token 400 ms, TTS first audio 300 ms, network and jitter buffer 150 ms: \(T_{\text{first}}=1{,}700\) ms, and 22% of callers talk over the agent's opening. Tuning endpointing to 350 ms with a smarter turn model, streaming TTS by clause (first audio at 120 ms), and routing simple intents to a small model (first token 150 ms) gives \(350+250+150+120+150=1{,}020\) ms for routed turns. Sensitivity: the endpointing cut raises mid-sentence cut-offs from 1% to 4% of turns; each cut-off costs a repair exchange of about 6 seconds, so expected added call time is \(0.03\times6=0.18\) s per turn against 0.25 s saved on every turn — still favourable, but only just, and it reverses for callers who pause to think, such as elderly users dictating account numbers. Segment the threshold by context: after "my number is…" wait longer.</p>
+<p>Barge-in is the other defining mechanism. The agent must stop speaking within a few hundred milliseconds of detecting caller speech, flush its playback buffer, and — hardest — reconcile state: the caller interrupted at word twelve of a forty-word answer, so the agent's record of what was communicated must be the truncated version, not the generated one. Systems that log the full generated text produce agents that insist they already explained things the caller never heard. Echo cancellation failures create a nastier loop, where the agent hears itself, treats it as barge-in, and stutters. Tool calls during a call need spoken cover ("let me check that") plus a hard timeout, because silence during a lookup reads as a dropped line.</p>
+<p>Edge cases: numbers, names, and addresses, where ASR errors are both likely and consequential — confirm digit-by-digit for anything that commits; background noise and speakerphone echo degrading voice-activity detection; callers switching language mid-call; and compliance recording, consent, and disclosure that the caller is speaking to an AI, which vary by jurisdiction. Decision rules: budget latency per stage and alert on p95 time-to-first-audio, not averages; prefer cascaded pipelines when you need transcript-level control, tool precision, or auditability, and speech-to-speech models when naturalness and latency dominate and you can tolerate opaque internals; design repair dialogues as first-class flows; and evaluate with real call recordings across accents and noise conditions, because lab audio flatters every stage of the budget.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://platform.openai.com/docs">OpenAI API documentation</a></li>
+<li><a href="https://arxiv.org/abs/2212.04356">Whisper: Robust Speech Recognition via Large-Scale Weak Supervision</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Budget: reply should start within ~200–500 ms ideally; &gt;1 s feels broken.</li>
@@ -552,7 +584,7 @@ typical budget: 300ms + 150ms + 400ms + 150ms ≈ 1000ms  (target &lt; ~800ms)</
 <li>Disclose AI identity and recording where required.</li>
 </ul></article><nav class='pager'><a href='0078-coding-agents-and-what-they-change-for-product-engineering-teams-spec-quality-re.html'>&larr; Coding agents and what they change for product &amp; engineering teams (spec quality, review, prototyping velocity)</a><a class='next' href='0080-proactive-background-agents.html'>Proactive/background agents &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

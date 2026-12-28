@@ -4,6 +4,9 @@
 <title>When RAG is wrong (2): behaviour change → fine-tuning · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="when-rag-is-wrong-2-behaviour-change-fine-tuning">When RAG is wrong (2): behaviour change → fine-tuning</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>When RAG is wrong (2): behaviour change → fine-tuning</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,661 words · ~8 min read</div><article><h1 id="when-rag-is-wrong-2-behaviour-change-fine-tuning">When RAG is wrong (2): behaviour change → fine-tuning</h1>
 <blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Fine-tuning adapts a model's weights on task-specific examples to change behaviour — format, style, classification boundaries, domain conventions, or consistent procedure-following. RAG changes what the model knows at inference time by supplying documents. When the problem is behaviour rather than knowledge, retrieval is the wrong tool: no document in context reliably overrides a model's ingrained response patterns across thousands of requests.</p>
@@ -493,7 +496,21 @@ combine: fine-tune behaviour + retrieve current facts (common in production)
 watch: catastrophic forgetting, overfitting to narrow distribution, eval on held-out set</code></pre>
 <p>Costs include data curation, training runs, evaluation, and re-training on base-model upgrades. Fine-tuned knowledge goes stale and cannot cite sources; facts baked into weights are hard to update, audit, or delete, which matters for privacy and compliance.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Failure analysis</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Behaviour/format errors dominate?</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Fine-tune behaviour</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Facts still via RAG/tools</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------------------+
 | Failure analysis                  |
 +-----------------------------------+
                   |
@@ -512,7 +529,7 @@ watch: catastrophic forgetting, overfitting to narrow distribution, eval on held
 | Facts still via RAG/tools         |
 +-----------------------------------+
                   |
-                `-- fail / no: block, escalate, or roll back</code></pre>
+                `-- fail / no: block, escalate, or roll back</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a claims-triage classifier must output one of 14 labels in strict JSON with house definitions. Prompting with definitions and exemplars reaches 82%; RAG over the definitions manual adds nothing because the definitions were already in the prompt — errors are boundary judgements, not missing facts. Fine-tuning on 6,000 adjudicated tickets with LoRA lifts accuracy to 91% and format validity to near 100%, while retrieval still supplies current policy text for explanation fields. Behaviour was trained; facts stayed retrieved.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +561,19 @@ watch: catastrophic forgetting, overfitting to narrow distribution, eval on held
 <p><strong>Q3: Data requirements?</strong> Hundreds–thousands of clean, representative, consistently labelled examples; quality over volume.</p>
 <p><strong>Q4: Fine-tuning risks?</strong> Stale baked facts, forgetting, memorised personal data, no citations.</p>
 <p><strong>Q5: How do you prove it helped?</strong> Held-out eval versus best prompt baseline, sliced, plus forgetting probes.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Fine-tuning moves behaviour by gradient descent on examples; retrieval moves knowledge by conditioning. The formal object in supervised fine-tuning is the masked cross-entropy over target tokens only,</p>
+<div class="math-display">\[\mathcal{L}_{\text{SFT}} = -\sum_{t \in \text{target}} \log \pi_\theta(y_t \mid x, y_{&lt;t}),\]</div>
+<p>which is why label consistency matters more than volume: every contradictory label pair pushes probability mass in opposite directions at the same decision boundary, and the model resolves the conflict by splitting mass, which surfaces as exactly the boundary wobble you were trying to remove. LoRA constrains the weight update for a matrix \(W \in \mathbb{R}^{d \times k}\) to a low-rank product \(\Delta W = \frac{\alpha}{r}BA\) with \(B \in \mathbb{R}^{d \times r}\), \(A \in \mathbb{R}^{r \times k}\), so trainable parameters fall from \(dk\) to \(r(d+k)\) while the frozen \(W\) preserves general capability. Preference tuning instead optimises a margin between chosen and rejected completions; DPO's loss, \(-\log \sigma\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\), shows the reference model acting as an anchor that prices deviation from the base policy — raise \(\beta\) and behaviour moves less per example.</p>
+<p>The economic derivation is equally important. Prompting pays a recurring tax: exemplars and definitions of \(E\) tokens on every request. Fine-tuning pays once — data curation plus training — and then serves with a short prompt. Break-even request volume is \(N^* = \text{fixed cost} / (E \cdot p)\) for input price \(p\), after which the fine-tune is cheaper even before accuracy differences are counted. But the fixed cost recurs at every base-model upgrade, so the honest denominator uses volume per model generation, not lifetime volume.</p>
+<p><strong>Second worked example (hypothetical).</strong> A routing classifier uses a 3,000-token exemplar prompt at $$3$ per million input tokens, i.e. $$0.009$ of exemplar tax per request. Curation and LoRA training cost $$4{,}500\(all-in. Break-even is\)4{,}500/0.009 = 500{,}000$ requests — about 17 days at 30,000 requests a day, but never if volume is 2,000 a day and the base model is upgraded quarterly. Parameter sensitivity: for a $4096 \times 4096$ attention matrix, full training updates $16.7$M weights; LoRA at $r=16\(trains\)16 \times 8192 = 131{,}072\(, under\)0.8\%$, and doubling to $r=32$ doubles adapter size while typically buying little once the task is narrow — rank is a capacity knob for behavioural complexity, not a quality dial to maximise. Label-noise sensitivity cuts the other way: if adjudicators themselves agree only $92\%$ of the time, a model scoring $95\%$ against held-out labels from the same pool is probably fitting adjudicator quirks, and the ceiling worth chasing is agreement with a gold panel, not with noisy labels.</p>
+<p>Edge cases: near-duplicate leakage between train and test inflates held-out scores, so split by customer, ticket thread, or time rather than by row. Class imbalance teaches the prior of the training set; if production mix shifts, a classifier tuned to yesterday's prevalence misroutes systematically, so monitor predicted-label distribution against expected prevalence. Catastrophic forgetting is measurable — track perplexity or accuracy on a small general probe set before and after — and is worst with full fine-tuning at high learning rates on narrow data. Behaviour trained on one language or register may not transfer; slice evals by language and channel. Finally, a fine-tune can learn to emit the right label with fabricated rationale text, which matters if explanations are shown to users or auditors.</p>
+<p>Decision rules: fine-tune when a failure taxonomy on at least a few hundred graded errors shows behaviour, format, or boundary errors dominating missing-fact errors; when the behaviour is stable for quarters, not weeks; when you can assemble adjudicated examples covering the slices that matter; and when volume clears the break-even or latency demands a smaller model. Stay with prompting when the best prompt is within a couple of points of target, when definitions change monthly, or when citations are required. Ship only if the fine-tune beats the best prompt baseline on a sealed, slice-reported eval and passes forgetting probes; otherwise you have bought an artefact to maintain in exchange for nothing.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Hu et al., "LoRA: Low-Rank Adaptation of Large Language Models" — https://arxiv.org/abs/2106.09685</li>
+<li>Rafailov et al., "Direct Preference Optimization: Your Language Model is Secretly a Reward Model" — https://arxiv.org/abs/2305.18290</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Behaviour → fine-tune; facts → retrieve; combine deliberately.</li>
@@ -553,7 +583,7 @@ watch: catastrophic forgetting, overfitting to narrow distribution, eval on held
 <li>Beat the best prompt baseline on held-out data or do not ship.</li>
 </ul></article><nav class='pager'><a href='0061-when-rag-is-wrong-1-small-static-knowledge-context-stuffing.html'>&larr; When RAG is wrong (1): small static knowledge → context stuffing</a><a class='next' href='0063-when-rag-is-wrong-3-live-data-tools-apis.html'>When RAG is wrong (3): live data → tools/APIs &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

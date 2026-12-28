@@ -4,6 +4,9 @@
 <title>Function calling in depth · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="function-calling-in-depth">Function calling in depth</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Function calling in depth</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,666 words · ~8 min read</div><article><h1 id="function-calling-in-depth">Function calling in depth</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Function calling is the mechanism by which a model emits structured invocations of developer-defined functions — a function name plus arguments conforming to a declared schema — instead of free text. The runtime executes the function and returns its result to the model, which continues generating. It is the foundational primitive for tool use, structured extraction, and agent actions across modern LLM APIs.</p>
@@ -492,7 +495,24 @@ controls: tool_choice (auto/none/required/specific), max calls, validation, auth
 measure: selection accuracy, argument accuracy, unnecessary-call rate, recovery from errors</code></pre>
 <p>Descriptions drive selection: overlapping or vague descriptions cause wrong-function errors that look like model failures but are interface failures. Argument design matters equally — enums, formats, and required-versus-optional fields shape error rates. Streaming partial arguments complicates validation; most systems validate only complete calls before execution.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">User turn</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Model emits tool_calls</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Runtime validates + executes</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Tool results to model</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Final answer or next call</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------------+
 | User turn                    |
 +------------------------------+
                 |
@@ -516,7 +536,7 @@ measure: selection accuracy, argument accuracy, unnecessary-call rate, recovery 
 | Final answer or next call    |
 +------------------------------+
                 |
-              &lt;-- repeat until stop condition / budget</code></pre>
+              &lt;-- repeat until stop condition / budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a travel assistant exposes search_flights, search_hotels, and book_flight. Initially descriptions overlap ("search travel options") and the model calls hotels for flight questions 18% of the time. Sharpened descriptions with explicit boundaries, enum parameters for cabin class, and ISO date formats cut selection errors to 4%. Adding a confirmation step before book_flight, showing exact parameters, prevents the remaining costly errors. Argument validation rejects a past departure date with an actionable message, and the model recovers by asking the user. Interface design, not model size, delivered the gains.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -547,6 +567,18 @@ measure: selection accuracy, argument accuracy, unnecessary-call rate, recovery 
 <p><strong>Q3: Argument hallucination controls?</strong> Validation, enums, fetching IDs via read tools, clarification when values are missing.</p>
 <p><strong>Q4: Parallel calls risks?</strong> Hidden dependencies and partial failure; only parallelise independent calls with idempotent execution.</p>
 <p><strong>Q5: Metrics for tool use quality?</strong> Selection accuracy, argument accuracy, unnecessary-call rate, error recovery, task success.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A function call succeeds only if selection and every argument are simultaneously right, so its reliability is a product:</p>
+<p><span class="math-display">\[P(\text{correct call}) = P(\text{right function}) \times \prod_i P(\text{argument } i \text{ correct} \mid \text{function}).\]</span> This decomposition explains the observed error profile of tool use. Syntactic validity — parseable JSON matching the schema — is the easiest factor, because constrained decoding masks the token distribution at each step to continuations consistent with the grammar, making malformed output nearly impossible in strict modes. Semantic correctness enjoys no such guarantee: the grammar permits any enum member, any well-formed date, any string shaped like an ID, including values that are plausible and wrong. Engineering effort should therefore flow to the factors grammar cannot fix: description boundaries for selection, and value grounding for arguments — fetching IDs through read tools, resolving relative dates in code, and clarifying when a required value is genuinely absent from the conversation.</p>
+<p>The product form also tells you where marginal effort pays. Improving the weakest factor yields the largest absolute gain, since \(\partial P/\partial p_i = P/p_i\) is largest when \(p_i\) is smallest. A catalogue with 96% selection accuracy and five arguments at 97% each delivers \(0.96 \times 0.97^5 \approx 82.5\%\) correct calls; polishing selection to 99% reaches only about \(85\%\), while grounding the single worst argument from 90% to 99% — say, replacing a hallucinated customer ID with a lookup — moves the whole product far more. Catalogue size enters through selection: each added function is another competitor in what is effectively a classification over descriptions, and near-duplicate functions split probability mass between them, which is why routing to a relevant subset of tools per task beats exposing the entire catalogue at once.</p>
+<p><strong>Second worked example (hypothetical).</strong> A booking assistant makes calls with selection accuracy \(0.96\) and argument accuracies $(0.99, 0.98, 0.97, 0.90)$ for destination, dates, travellers, and loyalty ID. Joint success is \(0.96 \times 0.99 \times 0.98 \times 0.97 \times 0.90 \approx 81.3\%\). Sensitivity: replacing free-text loyalty ID with a <code>get_loyalty_id</code> lookup raises that factor to \(0.995\), lifting joint success to about \(89.9\%\) — an 8.6-point gain from one grounding change. By contrast, adding a confirmation step does not raise \(P\) at all; it converts wrong calls into caught wrong calls, which matters when error cost is high but should be accounted separately as loss reduction, not accuracy. Parallel calls multiply risk in the same way: three independent calls at \(90\%\) each all succeed only \(72.9\%\) of the time, so partial-failure handling — which results to keep, which to retry — must be designed, not improvised. If the three calls are actually dependent (the hotel search needs the flight's arrival time), parallelising them is a correctness bug regardless of the arithmetic.</p>
+<p>Edge cases: <code>tool_choice</code> set to required forces a call even when the right behaviour is asking a clarifying question, manufacturing argument hallucinations; reserve it for pipelines where a call is definitionally needed. Optional-versus-nullable confusion in strict schemas makes models emit explicit nulls that downstream code mishandles; decide one convention and test it. Relative dates ("next Friday") resolved by the model drift with timezone and locale; pass the current date in context and validate ranges server-side. Streaming partial arguments must never trigger execution before the complete call validates. Identical repeated calls in a loop indicate the model is not consuming results; detect and break with an informative message. Tool results containing instructional text are data, and a result that asks for a privileged follow-up call is an injection attempt until proven otherwise.</p>
+<p>Decision rules: evaluate selection, per-argument accuracy, unnecessary-call rate, and clarification appropriateness as separate metrics on labelled scenarios, and fix the smallest factor first. Ground every identifier and date through lookups or code, never model memory. Expose the smallest tool subset that covers the task, with descriptions stating boundaries against their nearest neighbours. Gate irreversible calls behind confirmation showing exact arguments, cap total calls per task, and re-run the selection eval on any description, schema, or model change — these edits shift the product's factors measurably even when they look cosmetic.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenAI, "Function calling" guide — https://developers.openai.com/api/docs/guides/function-calling?api-mode=chat&amp;site_locale=en</li>
+<li>Patil et al., "Gorilla: Large Language Model Connected with Massive APIs" — https://arxiv.org/abs/2305.15334</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Declared schemas + trained selection + constrained arguments.</li>
@@ -556,7 +588,7 @@ measure: selection accuracy, argument accuracy, unnecessary-call rate, recovery 
 <li>Measure selection, arguments, unnecessary calls, recovery.</li>
 </ul></article><nav class='pager'><a href='0068-tool-design-contracts-schemas-idempotency-error-handling-least-privilege.html'>&larr; Tool design (contracts, schemas, idempotency, error handling, least privilege)</a><a class='next' href='0070-mcp-model-context-protocol.html'>MCP (Model Context Protocol) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

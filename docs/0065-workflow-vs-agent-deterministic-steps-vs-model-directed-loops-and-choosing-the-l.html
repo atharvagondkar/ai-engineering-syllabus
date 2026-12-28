@@ -4,6 +4,9 @@
 <title>Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="workflow-vs-agent-deterministic-steps-vs-model-directed-loops-and-choosing-the-least-autonomy-that-works">Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,646 words · ~8 min read</div><article><h1 id="workflow-vs-agent-deterministic-steps-vs-model-directed-loops-and-choosing-the-least-autonomy-that-works">Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A workflow is a deterministic, code-defined sequence of steps where the model may perform individual steps but control flow is fixed by engineers. An agent is a model-directed loop where the model decides next actions, tool calls, and when to stop, within a harness. Choosing the least autonomy that works means defaulting to workflows and adding model-directed control only where task variability genuinely requires it.</p>
@@ -492,14 +495,28 @@
 cost/latency scale with steps; agents add variance in both</code></pre>
 <p>Decision criteria: task variability (fixed steps versus unknown path), error cost and reversibility, latency/cost budget, evaluability, and regulatory need for deterministic behaviour. Anthropic's guidance to prefer simple composable patterns over frameworks, and to add agentic complexity only when simpler approaches demonstrably fail, reflects production experience across the industry.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Automation choice</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Workflow: fixed steps]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Agent: model-directed loop]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">`- [Least autonomy that works]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------------+
 | Automation choice          |
 +----------------------------+
                |
                v
 +- [Workflow: fixed steps]
 +- [Agent: model-directed loop]
-`- [Least autonomy that works]</code></pre>
+`- [Least autonomy that works]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: invoice processing — extract fields, validate against purchase order, route for approval. A team prototypes an agent that plans its own steps; it succeeds 78% of the time, sometimes skipping validation, costing 6× a workflow version. The workflow — fixed extract → validate → route, with model calls inside extraction and exception classification — reaches 96% with deterministic audit trails. The agent is retained only for exception investigation, where paths genuinely vary and a human reviews output. Least autonomy, applied per sub-task, won.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -530,6 +547,19 @@ cost/latency scale with steps; agents add variance in both</code></pre>
 <p><strong>Q3: When is an agent justified?</strong> Open-ended path, many tools, recoverable errors, human review available, measured workflow failure.</p>
 <p><strong>Q4: Bounding an agent?</strong> Step/cost budgets, tool allowlists, approval gates, stop conditions, trajectory evals.</p>
 <p><strong>Q5: Hybrid pattern?</strong> Workflow skeleton with agent sub-tasks for genuinely variable segments.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The autonomy decision is a reliability-and-cost calculation before it is a capability judgement. If a task decomposes into \(n\) steps with independent success probabilities \(p_i\) and no recovery, end-to-end success is</p>
+<div class="math-display">\[P = \prod_i p_i,\]</div>
+<p>at uniform \(p\) this is \(p^n\), so the step count an agent chooses for itself is itself a risk variable — a model that plans twelve steps at \(p=0.95\) succeeds about \(54\%\) of the time, while a workflow forced through eight steps at \(p=0.98\) succeeds about \(85\%\). Verification changes the algebra: if a checker catches a fraction \(d\) of step errors and a retry then succeeds with probability \(p\), the effective per-step success becomes \(p_{\text{eff}} = p + (1-p)d\,p\), and \(P = p_{\text{eff}}^n\). Deterministic validators (schema checks, arithmetic, database constraints) have \(d\) near \(1\) for the error classes they cover, which is why workflows with hard checks beat agents with model self-critique, whose \(d\) is correlated with the original error — the same misunderstanding that produced the mistake often approves it.</p>
+<p>Cost must be divided by success, not quoted per attempt: \(\text{cost per success} = E[\text{cost per run}]/P\). An agent run costing four times a workflow run but succeeding half as often is eight times as expensive per completed task, before counting human cleanup of its failures. Latency has the same structure with a tail: agent step counts are random variables, so p95 latency is set by the long right tail of trajectories, and any SLA must be evaluated on that distribution rather than the mean. Independence is the fragile assumption throughout: a misunderstood instruction or a poisoned document fails every downstream step together, so measured end-to-end success on a task suite, not multiplied step estimates, is the number to trust — the product formula is for design intuition and for seeing which lever (fewer steps, higher \(p\), better \(d\)) buys the most.</p>
+<p><strong>Second worked example (hypothetical).</strong> A claims-intake task: the workflow version runs 8 steps at \(p=0.98\) with deterministic validation, \(P \approx 0.85\), cost $$0.40$ per run, hence about $$0.47$ per success. The agent version averages 12 steps at $p=0.95\(,\)P \approx 0.54\(, cost\)$1.60$ per run, hence about $$2.96$ per success — over six times worse. Sensitivity: add a verifier with $d=0.8$ and one retry to the agent, giving $p_{\text{eff}} = 0.95 + 0.05 \times 0.8 \times 0.95 \approx 0.988$ and $P \approx 0.988^{12} \approx 0.86$, matching the workflow — but the verifier and retries raise run cost to, say, $$2.30$, so cost per success is still about $$2.67$. The agent only wins if its flexibility converts tasks the workflow cannot attempt at all; on tasks both can attempt, autonomy is a tax. Conversely, if $20\%$ of incoming cases fall outside the workflow's enumerated paths and fail there with certainty, workflow $P\(caps at\)0.8 \times 0.85 = 0.68$ overall, and a hybrid — workflow for the enumerated $80\%$, agent with human review for the rest — dominates either pure design.</p>
+<p>Edge cases: irreversible actions invert the calculus, because a single wrong step cannot be retried away; autonomy over payments, deletions, or external messages needs approval gates regardless of measured \(P\). Tasks with cheap, fast, objective verification (code with tests, queries with result checks) tolerate far more autonomy than tasks whose correctness is judgement, since \(d\) is high and retries are safe. Long-horizon tasks suffer context drift that lowers \(p\) as steps accumulate, violating the uniform-\(p\) assumption in the pessimistic direction. And evaluation itself is an edge case: agents optimised against a fixed task suite learn its paths, so hold out fresh tasks to measure genuine path-finding.</p>
+<p>Decision rules: default to a workflow; promote a sub-task to an agent loop only with measured evidence that enumerated paths fail on a material share of real inputs, that errors there are reversible or gated, and that cost per success — not per run — stays within budget at p95 latency. Bound every loop with step, cost, and wall-clock caps enforced in code. Revisit the boundary when models change, but move it only on task-suite measurements, and record the autonomy rationale with the error-cost analysis so the next team inherits the reasoning, not just the architecture.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Anthropic, "Building Effective Agents" — https://www.anthropic.com/research/building-effective-agents</li>
+<li>Yao et al., "ReAct: Synergizing Reasoning and Acting in Language Models" — https://arxiv.org/abs/2210.03629</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Least autonomy that works; workflow first, agent on evidence.</li>
@@ -539,7 +569,7 @@ cost/latency scale with steps; agents add variance in both</code></pre>
 <li>Assign autonomy per sub-task, not per product.</li>
 </ul></article><nav class='pager'><a href='0064-rag-evaluation-recall-k-faithfulness-answer-relevance-ragas-style-metrics.html'>&larr; RAG evaluation (recall@k, faithfulness, answer relevance — RAGAS-style metrics)</a><a class='next' href='0066-agent-loop-anatomy-perceive-plan-act-observe.html'>Agent loop anatomy (perceive–plan–act–observe) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

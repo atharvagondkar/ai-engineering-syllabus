@@ -4,6 +4,9 @@
 <title>Planning and task decomposition · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="planning-and-task-decomposition">Planning and task decomposition</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Planning and task decomposition</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,669 words · ~8 min read</div><article><h1 id="planning-and-task-decomposition">Planning and task decomposition</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Planning is generating a sequence of steps to achieve a goal; task decomposition breaks a goal into sub-tasks with dependencies, inputs, and success criteria. In LLM systems, planning ranges from model-generated plans executed step by step, to hierarchical decomposition where sub-tasks are delegated to workflows, tools, or subagents, with replanning when observations invalidate assumptions.</p>
@@ -492,7 +495,24 @@ resource/budget feasibility, contingency for likely failures
 replan triggers: step failure, new information, budget overrun, goal change</code></pre>
 <p>Plans should be explicit artefacts — structured lists with status — rather than buried in model reasoning, so the harness can track progress, resume after interruption, and show users what will happen before irreversible steps.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Goal</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Decompose into subtasks</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Order by dependencies</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Execute + verify each</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Replan on failure</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-------------------------+
 | Goal                    |
 +-------------------------+
              |
@@ -514,7 +534,7 @@ replan triggers: step failure, new information, budget overrun, goal change</cod
              v
 +-------------------------+
 | Replan on failure       |
-+-------------------------+</code></pre>
++-------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: "Prepare a competitor pricing brief" decomposes into: identify competitor set, collect current pricing pages, extract tiers into a table, normalise currencies and billing periods, compare against own pricing, draft brief with citations. Steps 2–3 parallelise per competitor; step 4 depends on all extractions; a verification step checks table values against sources. When one pricing page is behind a login, replanning substitutes an archived snapshot and flags the caveat. The decomposition made parallelism, verification, and failure handling concrete.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +565,19 @@ replan triggers: step failure, new information, budget overrun, goal change</cod
 <p><strong>Q3: When to replan?</strong> Step failure, invalidating information, budget overrun — with replan limits and escalation.</p>
 <p><strong>Q4: Evaluate planning quality?</strong> Coverage/feasibility rubric, execution success given plan, end-to-end success.</p>
 <p><strong>Q5: Plans as artefacts why?</strong> Tracking, resumption, user approval, audit — impossible if buried in reasoning text.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A plan is a directed acyclic graph whose nodes are sub-tasks and whose edges are dependencies; two quantities then govern execution. The critical path — the longest dependency chain by duration — lower-bounds makespan no matter how much parallelism is available, while total work divided by parallelism bounds it from the other side:</p>
+<div class="math-display">\[\text{makespan} \ge \max(\text{critical path},\ \text{total work}/W)\]</div>
+<p>for \(W\) workers. Decomposition quality shows up in both terms: splitting a step only helps if the pieces are genuinely independent, and every added node carries fixed overhead — a model call, context assembly, verification — so granularity has an optimum rather than a monotone "smaller is better". Reliability compounds over nodes as \(P=\prod p_i\), but verification nodes change the exponent's base: a check that catches fraction \(d\) of a node's errors with retry converts \(p\) to roughly \(p+(1-p)d\,p\), so inserting verification after data-gathering nodes, where errors are cheap to detect against sources, usually buys more end-to-end success than splitting nodes further.</p>
+<p>Search-based planning adds a branching derivation. Exploring \(b\) candidate continuations to depth \(d\) visits \(O(b^d)\) nodes before pruning; beam search with width \(w\) caps this near \(O(w \cdot b \cdot d)\) evaluations, each costing a model call, so the evaluator's quality decides whether the extra compute buys better plans or merely more confident wrong ones. This is the formal reason tree search shines where intermediate states are objectively scorable — arithmetic, code with tests, games — and disappoints where the "score" is the same model grading its own prose.</p>
+<p><strong>Second worked example (hypothetical).</strong> A research brief decomposes into 12 sub-tasks totalling 48 minutes of sequential work. Dependency analysis shows a critical path of 18 minutes (identify sources → extract → normalise → compare → draft), so with enough parallelism the makespan floor is 18 minutes, a \(2.7\times\) speedup, and adding workers beyond the width of the graph buys nothing. Reliability sensitivity: at per-node success \(p=0.95\) with no checks, \(P=0.95^{12} \approx 54\%\). Adding source-verification after the four extraction nodes with \(d=0.85\) and retry lifts those nodes to \(p_{\text{eff}} \approx 0.99\), giving \(P \approx 0.95^{8} \times 0.99^{4} \approx 64\%\); verifying every node reaches \(0.99^{12} \approx 89\%\) but adds twelve check calls. The planning decision is where verification is cheapest per point of \(P\) — after extraction, where ground truth exists — not uniformly everywhere. Cost sensitivity runs parallel: if each node averages 6,000 tokens and verification 2,000, the fully verified plan costs about \(96{,}000\) tokens versus \(72{,}000\) unverified, a 33% premium for a 35-point success gain, which is cheap insurance when a human would otherwise redo the brief.</p>
+<p>Edge cases: hidden dependencies — two "independent" extractions that must use the same currency convention — surface only as inconsistency in the final artefact, so shared conventions belong in the plan as explicit inputs. Plans generated before any observation encode assumptions (a page exists, an API returns a field) that the first execution step may falsify; front-load cheap assumption-checking probes. Replanning can thrash, discarding completed work each time a step surprises; replan only the affected subgraph and cap replans, escalating when the cap is hit. Over-decomposition creates nodes too small to verify meaningfully ("open the page", "read the page"), multiplying overhead and failure surface. Under-decomposition hides multi-step reasoning inside one node where it cannot be checked or retried. Plans also decay: a plan approved yesterday against yesterday's data may be wrong today, so timestamp assumptions.</p>
+<p>Decision rules: require every node to state inputs, expected output, and a checkable success criterion before execution; reject plans with unverifiable nodes. Cap depth and node count from the budget using the compounding formula — if \(p^n\) at realistic \(p\) falls below your success floor, add verification or cut nodes. Parallelise only across true dependency-free branches and report the critical path as the latency promise. Define replan triggers quantitatively — step failure, assumption falsified, projected cost overrun beyond a set margin — with a maximum replan count. Prefer templates for recurring task shapes, letting the model fill parameters; reserve free-form decomposition for genuinely novel goals, and score planner quality separately from executor quality so you know which one to fix.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Yao et al., "Tree of Thoughts: Deliberate Problem Solving with Large Language Models" — https://arxiv.org/abs/2305.10601</li>
+<li>Wang et al., "Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models" — https://arxiv.org/abs/2305.04091</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Decompose into verifiable, dependency-ordered sub-tasks.</li>
@@ -554,7 +587,7 @@ replan triggers: step failure, new information, budget overrun, goal change</cod
 <li>Templates for recurring tasks; model fills parameters.</li>
 </ul></article><nav class='pager'><a href='0066-agent-loop-anatomy-perceive-plan-act-observe.html'>&larr; Agent loop anatomy (perceive–plan–act–observe)</a><a class='next' href='0068-tool-design-contracts-schemas-idempotency-error-handling-least-privilege.html'>Tool design (contracts, schemas, idempotency, error handling, least privilege) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

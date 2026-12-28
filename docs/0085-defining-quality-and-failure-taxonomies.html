@@ -4,6 +4,9 @@
 <title>Defining quality and failure taxonomies · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="defining-quality-and-failure-taxonomies">Defining quality and failure taxonomies</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Defining quality and failure taxonomies</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,723 words · ~9 min read</div><article><h1 id="defining-quality-and-failure-taxonomies">Defining quality and failure taxonomies</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Defining quality means specifying, for a given AI feature, the dimensions on which outputs are judged — correctness, faithfulness to sources, completeness, tone, safety, format, latency, cost — and the threshold each must meet. A failure taxonomy is the complementary catalogue: a structured, mutually exclusive-as-possible classification of how outputs go wrong, with severity levels, used to label failures consistently across evals, production monitoring, and incident review. Together they turn "quality" from an adjective into an operational contract.</p>
@@ -493,7 +496,21 @@ severity: S1 harmful/legal/financial error | S2 task failure | S3 degraded but u
 <p>Build the taxonomy empirically: sample 100–300 real outputs, label failures openly, cluster into categories, then formalise definitions with boundary examples ("wrong number quoted from source = extraction error; number absent from source = fabrication"). Categories should map to distinct fixes — retrieval miss, reasoning error, instruction disobedience, format violation, stale data, unsafe content — because a taxonomy whose buckets share one fix is reporting, not engineering. Keep it shallow enough to label reliably: 8–15 top categories with subcategories beats 60 leaves nobody distinguishes consistently.</p>
 <p>Revisit on a cadence: new features and new failure clusters extend the taxonomy; categories that never fire or always co-fire get merged. Version it, since trend lines break when definitions change silently.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Quality definition</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Failure taxonomy + severity</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Label real failures</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Prioritise by severity x frequency</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------------------+
 | Quality definition                 |
 +------------------------------------+
                    |
@@ -510,7 +527,7 @@ severity: S1 harmful/legal/financial error | S2 task failure | S3 degraded but u
                    v
 +------------------------------------+
 | Prioritise by severity x frequency |
-+------------------------------------+</code></pre>
++------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a healthcare-information assistant. Quality dimensions: medical accuracy (gate for dosage/contraindication claims), source faithfulness, completeness of red-flag advice, empathetic tone, reading level. Failure taxonomy from 250 sampled answers: fabrication (6%), outdated guideline (2%), missing red-flag escalation (1.5%, S1), overconfident diagnosis (3%), tone failures (4%), format issues (2%). The S1 category is rare but dominates the launch decision: the team adds a red-flag checklist verifier and a refusal-and-refer path, cutting missing-escalation to 0.3% in this hypothetical re-eval, while tone work is deferred. Without severity-weighted taxonomy, effort would have followed the loudest complaint — tone — instead of the largest risk.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -536,6 +553,22 @@ severity: S1 harmful/legal/financial error | S2 task failure | S3 degraded but u
 <p><strong>Q3. Why separate gates from graded dimensions?</strong> Some failures — safety, legal, PII — must not be averaged away by strengths elsewhere; gates make that structural.</p>
 <p><strong>Q4. How many categories is right?</strong> Enough that each maps to a different fix and owner, few enough to label reliably — typically 8–15 top-level, with subcategories where volume justifies.</p>
 <p><strong>Q5. How does the taxonomy stay current?</strong> Version it, review new failure clusters monthly, merge dead categories, and re-label a sample when definitions change so trends stay honest.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="from-dimensions-to-an-aggregation-rule-that-respects-harm">From dimensions to an aggregation rule that respects harm</h3>
+<p>A quality definition becomes operational only when its aggregation rule is explicit. The common weighted mean, \(Q=\sum_i w_i x_i\) over dimensions \(x_i\), is compensatory: a gain in fluency can offset a loss in correctness at exchange rate \(w_{\text{fluency}}/w_{\text{correctness}}\), whether or not anyone endorsed that trade. Gates repair this by making aggregation lexicographic — a case or release must first satisfy every gate \(g_j\ge\tau_j\), and only then is the weighted score compared. The failure taxonomy supplies the other half of the arithmetic: expected harm per thousand outputs is \(\sum_k f_k s_k\), where \(f_k\) is the frequency of failure category \(k\) and \(s_k\) its severity weight. This decomposition separates two very different situations that a single error rate conflates — many cosmetic failures versus a few severe ones — and it directs engineering effort to the largest \(f_k s_k\) term, which is frequently not the most frequent category. Severity weights should be anchored to consequences (money lost, legal exposure, user time) rather than to how embarrassing the screenshot looks.</p>
+<p>Taxonomy granularity has its own trade-off. Finer categories localise fixes but reduce per-category counts and inter-rater agreement; the usable frontier is where each category still accumulates enough labelled examples per review period to estimate \(f_k\) and maps to a distinct owner or intervention.</p>
+<div class="math-display">\[Q=\sum_i w_i x_i\ \text{subject to}\ g_j\ge\tau_j\ \forall j,\qquad \text{expected harm}=\sum_k f_k s_k\]</div>
+<h3 id="second-worked-example-hypothetical-sensitivity-analysis">Second worked example (hypothetical sensitivity analysis)</h3>
+<p>Hypothetical: a benefits-eligibility assistant is scored on correctness, completeness, tone, and format with weights \(0.5,0.25,0.15,0.10\). Version B improves tone from 3.8 to 4.6 and completeness from 4.0 to 4.2, but correctness slips from 4.4 to 4.25. The weighted mean moves from \(4.17\) to \(4.285\) — an apparent improvement bought by trading correctness for charm at the implicit exchange rate. Under a gate requiring correctness at least 4.3 on eligibility answers, B is blocked, which matches the actual risk. The harm decomposition sharpens it further: suppose per 1,000 answers, B produces 6 fabricated eligibility dates (severity weight 50), 40 incomplete explanations (weight 3), and 90 format slips (weight 0.2). Expected harm is \(300+120+18=438\), dominated by the rarest category; fixing half the format slips saves 9 units, while halving fabrications saves 150. Sensitivity check: even if the fabrication weight is argued down to 20, that term is still 120 and ties the largest other contributor, so the prioritisation is robust to plausible disagreement about weights — a property worth verifying before acting on any such ranking.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Categories that overlap in practice — an answer both unfaithful and incomplete — break mutually exclusive labelling and inflate whichever bucket raters reach for first; allow a primary cause plus secondary tags, and analyse primary-cause rates for prioritisation. Symptom-based categories such as "bad answer" or "user dissatisfied" collect unlike causes and strand ownership, while cause-based categories require raters to infer mechanism, which needs context such as retrieved passages; choose per category whether the label describes observable output or inferred cause, and do not mix the two levels in one list. Severity inflation is a political edge case: once S1 status attracts attention, teams lobby their failures into it, so severity needs anchored examples and periodic recalibration against actual incident outcomes. Dimension sets also age: a new capability such as tool use introduces failure modes (wrong tool, skipped confirmation) that a text-only taxonomy cannot express, and forcing them into "instruction disobedience" hides the fix. Finally, averages over segments can satisfy every gate while one language or user group fails it; gates should be evaluated per material segment, not only globally.</p>
+<h3 id="decision-rules-and-thresholds">Decision rules and thresholds</h3>
+<p>Write gates for harms that no average may offset — fabricated figures in regulated content, PII leakage, disallowed claims — and set their thresholds as rates with confidence bounds, not as zero-tolerance slogans a finite sample cannot certify. Publish weights and severity anchors alongside scores so trade-offs are contestable. Review the taxonomy when a category exceeds roughly a third of harm, when "other" exceeds about a tenth of labels, or when agreement on a category falls below the level the decisions need; each signals the instrument, not the model, needs work. Version definitions and re-baseline trends when they change. Assign every top harm term an owner and a countermeasure, or the taxonomy is reporting theatre.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Liang et al., <a href="https://arxiv.org/abs/2211.09110">Holistic Evaluation of Language Models (HELM)</a> — multi-metric, scenario-based quality definition.</li>
+<li>NIST, <a href="https://doi.org/10.6028/NIST.AI.600-1">Generative AI Profile (NIST AI 600-1)</a> — risk categories for confabulation, privacy and information integrity.</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Quality = non-compensatory gates + anchored graded dimensions, sliced by segment.</li>
@@ -546,7 +579,7 @@ severity: S1 harmful/legal/financial error | S2 task failure | S3 degraded but u
 <li>Version definitions; silent changes break trend lines.</li>
 </ul></article><nav class='pager'><a href='0084-why-evals-are-a-core-ai-engineering-skill.html'>&larr; Why evals are a core AI engineering skill</a><a class='next' href='0086-golden-datasets-representative-edge-and-adversarial-cases.html'>Golden datasets: representative, edge and adversarial cases &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#from-dimensions-to-an-aggregation-rule-that-respects-harm'>From dimensions to an aggregation rule that respects harm</a><a class='toc-3' href='#second-worked-example-hypothetical-sensitivity-analysis'>Second worked example (hypothetical sensitivity analysis)</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules-and-thresholds'>Decision rules and thresholds</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

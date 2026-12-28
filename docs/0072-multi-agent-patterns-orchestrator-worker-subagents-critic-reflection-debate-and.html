@@ -4,6 +4,9 @@
 <title>Multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate) and their cost/failure overhead · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate-and-their-cost-failure-overhead">Multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate) and their cost/failure overhead</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate) and their cost/failure overhead</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,517 words · ~8 min read</div><article><h1 id="multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate-and-their-cost-failure-overhead">Multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate) and their cost/failure overhead</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Multi-agent patterns coordinate several model instances with distinct roles: orchestrator–worker (a lead delegates sub-tasks), subagents (spawned specialists with isolated context), critic/reflection (a reviewer checks and revises output), and debate (agents argue positions before a judge decides). Each pattern trades additional cost, latency, and coordination failure modes for parallelism, specialisation, or error checking.</p>
@@ -492,7 +495,24 @@ benefit sources: parallelism, context isolation, specialisation, independent che
 failure multiplication: handoff loss, duplicated work, conflicting outputs, synthesis errors</code></pre>
 <p>Evidence from production systems favours simple patterns: a strong single agent with good tools, plus subagents for context-heavy parallel research, plus deterministic verification where possible. Elaborate agent societies usually underperform their cost.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Orchestrator</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Worker subagents in parallel</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Critic / reflection check</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Synthesis</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Answer + cost accounted</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------------+
 | Orchestrator                 |
 +------------------------------+
                 |
@@ -514,7 +534,7 @@ failure multiplication: handoff loss, duplicated work, conflicting outputs, synt
                 v
 +------------------------------+
 | Answer + cost accounted      |
-+------------------------------+</code></pre>
++------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a research assistant answering market questions. Single-agent version reads sources sequentially, context fills with raw pages, quality degrades on broad questions. Orchestrator–worker version spawns three subagents researching competitor segments in parallel, each returning a structured summary with citations; the lead synthesises. Latency drops from 4 minutes to 90 seconds and answer completeness rises, at roughly 2.5× token cost. A critic pass checking citation support catches unsupported claims in 12% of drafts. The pattern earns its cost on broad questions; narrow factual questions still route to the single agent.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -546,6 +566,18 @@ failure multiplication: handoff loss, duplicated work, conflicting outputs, synt
 <p><strong>Q3: Critic/reflection value and limits?</strong> Catches checkable errors; shares blind spots, adds cost; deterministic checks preferred.</p>
 <p><strong>Q4: Debate — evidence?</strong> Surfaces arguments but risks confident consensus; expensive, use selectively.</p>
 <p><strong>Q5: Bounding multi-agent cost?</strong> Agent/depth caps, token budgets, routing by task breadth, output contracts.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Multi-agent patterns trade tokens for parallelism and context isolation, and the trade can be priced. Suppose a task decomposes into \(n\) subtasks, a fraction \(f\) of the work is inherently serial (planning, synthesis, reconciliation), and each worker costs \(T\) tokens including its own system prompt and tool results. Wall-clock latency follows an Amdahl-style bound:</p>
+<div class="math-display">\[S(n)=\frac{1}{f+(1-f)/n},\]</div>
+<p>while token cost grows roughly linearly in \(n\) plus the orchestrator's synthesis context. The asymmetry is the lesson: latency gains saturate quickly, costs do not. With \(f=0.25\), going from one worker to four gives \(S=1/(0.25+0.1875)\approx2.29\times\); eight workers give only \(2.91\times\) for double the worker spend. Any proposal quoting linear speedup has implicitly assumed \(f=0\), which is false whenever one agent must read and merge everyone's output.</p>
+<p><strong>Second worked example (hypothetical).</strong> A diligence team runs a lead agent plus five researcher subagents. Each subagent burns 60k tokens; the lead burns 40k planning and synthesising, for 340k tokens per report versus 90k for a single agent that reads sequentially. At a blended $6 per million tokens, that is $2.04 versus $0.54. If the multi-agent report is worth using only when it saves an analyst more than the extra $1.50 — trivially true — the real question is quality per dollar against alternatives: a single agent with better retrieval, or three subagents instead of five. Sensitivity: if subagent briefs overlap so that two of five return near-duplicate findings, effective \(n\) is three but you paid for five, and cost per unique finding rises 67%. Measuring overlap in returned citations is therefore a first-class metric, not a nicety.</p>
+<p>Critic and debate patterns need the same scepticism. A critic helps only if its errors are sufficiently independent of the generator's. If generator and critic share the same base model, prompt framing, and retrieved evidence, their mistakes correlate: the critic ratifies plausible-but-wrong claims precisely because it would have made them. Formally, if the generator errs with probability \(e\) and the critic catches an error with probability \(q\) conditional on one existing, residual error is \(e(1-q)\); same-model critics often have low \(q\) on exactly the systematic errors that matter, while adding a full extra generation of latency and cost. Debate among \(k\) agents can even degrade truth-tracking when confident wrong agents persuade correct hesitant ones, because persuasion optimises rhetorical force, not evidence. Reflection loops have a quieter failure: each revision round tends to lengthen and hedge the answer, so quality scores from a length-biased judge rise while factual precision falls.</p>
+<p>Edge cases: orchestrators that spawn subagents recursively without a depth cap; workers that silently exceed their brief and duplicate each other's tool calls; synthesis that averages contradictory findings instead of surfacing the contradiction; and partial failure, where one worker times out and the lead writes as if coverage were complete. Decision rules: parallelise only breadth-first, decomposable work with independent evidence sources; keep tightly-coupled reasoning (a single proof, one codebase refactor with shared invariants) in one context. Give every subagent an objective, output schema, source guidance, and explicit boundaries, plus a token budget it cannot exceed. Cap \(n\) by the Amdahl calculation using your measured serial fraction, not by enthusiasm. Use critics with different evidence or tools than the generator — a verifier that re-runs code or re-fetches sources beats a second opinion from the same weights. Always report which subtasks failed or returned thin evidence in the final synthesis.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic, How we built our multi-agent research system</a></li>
+<li><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Anthropic, Effective context engineering for AI agents</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Patterns: orchestrator–worker, subagents, critic, debate.</li>
@@ -555,7 +587,7 @@ failure multiplication: handoff loss, duplicated work, conflicting outputs, synt
 <li>Route by breadth; deterministic verification over critics.</li>
 </ul></article><nav class='pager'><a href='0071-a2a-and-agent-to-agent-protocols-awareness.html'>&larr; A2A and agent-to-agent protocols awareness</a><a class='next' href='0073-agent-memory-and-state-checkpointing-resumability.html'>Agent memory and state, checkpointing, resumability &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

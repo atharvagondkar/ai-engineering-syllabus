@@ -4,6 +4,9 @@
 <title>RAG evaluation (recall@k, faithfulness, answer relevance — RAGAS-style metrics) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="rag-evaluation-recall-k-faithfulness-answer-relevance-ragas-style-metrics">RAG evaluation (recall@k, faithfulness, answer relevance — RAGAS-style metrics)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>RAG evaluation (recall@k, faithfulness, answer relevance — RAGAS-style metrics)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,626 words · ~8 min read</div><article><h1 id="rag-evaluation-recall-k-faithfulness-answer-relevance-ragas-style-metrics">RAG evaluation (recall@k, faithfulness, answer relevance — RAGAS-style metrics)</h1>
 <blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>RAG evaluation measures retrieval and generation quality separately and together. Retrieval metrics include recall@k, precision@k, MRR, and nDCG against labelled relevance. Generation metrics include faithfulness (claims supported by retrieved context), answer relevance (response addresses the question), and context precision/recall in the RAGAS framework style. End-to-end task success remains the ultimate measure.</p>
@@ -493,7 +496,24 @@ context recall = reference claims covered by context / total reference claims
 report with slices: question type, source, language, answerable vs unanswerable</code></pre>
 <p>LLM judges power claim-level metrics at scale but need calibration: validate judge agreement against human labels on a sample, watch for verbosity and position biases, and pin judge model/version so scores are comparable over time. Include unanswerable questions to measure abstention, and adversarial ones for injection resistance.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Eval questions + gold</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Retrieval: recall@k</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Generation: faithfulness</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Relevance + abstention</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Sliced report</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------+
 | Eval questions + gold    |
 +--------------------------+
               |
@@ -515,7 +535,7 @@ report with slices: question type, source, language, answerable vs unanswerable<
               v
 +--------------------------+
 | Sliced report            |
-+--------------------------+</code></pre>
++--------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a documentation assistant scores 78% end-to-end accuracy. Stage metrics: recall@5 = 0.83, faithfulness = 0.94, answer relevance = 0.89. Interpretation: generation is faithful to what it receives; retrieval misses evidence for 17% of questions, capping accuracy near that ceiling. Investment goes to hybrid search and reranking, lifting recall@5 to 0.93 and accuracy to 86%. A model upgrade, the original plan, would have polished faithful answers to incomplete evidence.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -546,6 +566,19 @@ report with slices: question type, source, language, answerable vs unanswerable<
 <p><strong>Q3: Accuracy low, faithfulness high. Diagnosis?</strong> Retrieval or corpus: model faithfully uses incomplete or wrong evidence.</p>
 <p><strong>Q4: LLM judge trust?</strong> Calibrate against human labels, pin versions, watch biases, audit samples.</p>
 <p><strong>Q5: Why unanswerable questions in eval?</strong> To measure abstention; systems that always answer invent when evidence is absent.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Retrieval metrics are ratios over a labelled relevance set, and their definitions decide what you optimise. For question \(q\) with relevant set \(\text{Rel}_q\) and retrieved list \(D_k\) of length \(k\): \(\text{recall@}k = |D_k \cap \text{Rel}_q|/|\text{Rel}_q|\), \(\text{precision@}k = |D_k \cap \text{Rel}_q|/k\), and hit-rate@\(k\) is the indicator that the intersection is non-empty. These diverge when questions need multiple chunks: a system can have hit-rate \(1.0\) while recall is \(0.5\), answering from half the evidence — precisely the failure that produces confident partial answers. Rank-sensitive scoring uses discounted cumulative gain,</p>
+<div class="math-display">\[\text{DCG@}k = \sum_{i=1}^{k} \frac{2^{\text{rel}_i}-1}{\log_2(i+1)}, \qquad \text{nDCG@}k = \frac{\text{DCG@}k}{\text{ideal DCG@}k},\]</div>
+<p>so swapping a grade-3 chunk from rank 1 to rank 5 costs measurably, matching the generator's stronger use of early context. On the generation side, faithfulness is a claim-level ratio, supported claims over total claims, which makes it sensitive to claim granularity: splitting one supported sentence into three claims triples its weight, so the decomposition prompt is part of the metric definition and must be versioned with it. Context recall and precision in the RAGAS style similarly decompose the reference answer, tying scores to reference quality.</p>
+<p>Uncertainty quantification is where most RAG evals quietly fail. A proportion \(\hat{p}\) from \(n\) questions has standard error \(\sqrt{\hat{p}(1-\hat{p})/n}\); comparing two systems on the <em>same</em> questions is a paired comparison, and the right test (McNemar) uses only discordant questions where the systems differ, which is far more powerful than treating the runs as independent samples. Judge-based metrics add a second error term: if the judge agrees with humans at rate \(a\) on a calibration set, observed faithfulness differences smaller than roughly \((1-a)\) are not interpretable without larger samples.</p>
+<p><strong>Second worked example (hypothetical).</strong> Recall@5 measures \(0.83\) on \(n=200\) questions. The standard error is \(\sqrt{0.83 \times 0.17/200} \approx 0.027\), so the 95% interval is about \(\pm 5.2\) points — a reported improvement to \(0.86\) on the same set size is within noise unless the paired analysis shows the gains concentrated on previously-missed questions. Sensitivity to \(k\): raising \(k\) from 5 to 10 lifts recall to \(0.89\) but halves precision and adds roughly \(2{,}500\) context tokens per request; if faithfulness simultaneously drops from \(0.94\) to \(0.91\) because distractors multiply, end-to-end accuracy can fall while the headline retrieval metric improves. The decision variable is therefore the pair (recall@\(k\), faithfulness) as a function of \(k\), swept jointly, not recall alone. To detect a genuine 2-point recall change at \(\hat{p}\approx0.85\) with independent samples would need on the order of \(n \approx 2 \times 0.85 \times 0.15/(0.01)^2 \approx 2{,}550\) questions per arm; paired designs cut this substantially, which is an argument for fixed eval sets and per-question diffing in CI.</p>
+<p>Edge cases: incomplete gold labels punish good retrievers — a chunk that genuinely answers the question but was never labelled counts as a false positive, so pool and adjudicate top results from several systems when building gold sets. Questions generated from chunks leak the chunk's phrasing and inflate recall versus real user wording. Faithfulness rewards answers supported by wrong or stale context; pair it with context correctness checks against source dates. Answer relevance can be gamed by restating the question. Unanswerable questions need their own metric — correct abstention rate — since faithfulness is undefined or vacuous when the right answer is refusal. Multi-hop questions need recall over the full evidence set, not the first hop.</p>
+<p>Decision rules: gate releases on pre-registered thresholds per metric and slice, with sample sizes printed beside every number; require paired significance, or a minimum discordant-question count, before claiming a retrieval improvement; sweep \(k\) jointly against faithfulness and cost; recalibrate judges whenever judge model, decomposition prompt, or answer style changes; and keep a sealed split that tuning never touches. Treat any single blended score as a reporting convenience, never as the gate.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Es et al., "RAGAS: Automated Evaluation of Retrieval Augmented Generation" — https://arxiv.org/abs/2309.15217</li>
+<li>Ragas documentation, "Available metrics" — https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Stage metrics: recall@k/nDCG for retrieval, faithfulness/relevance for generation.</li>
@@ -555,7 +588,7 @@ report with slices: question type, source, language, answerable vs unanswerable<
 <li>Grow eval set from production failures; keep a sealed split.</li>
 </ul></article><nav class='pager'><a href='0063-when-rag-is-wrong-3-live-data-tools-apis.html'>&larr; When RAG is wrong (3): live data → tools/APIs</a><a class='next' href='0065-workflow-vs-agent-deterministic-steps-vs-model-directed-loops-and-choosing-the-l.html'>Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Agent loop anatomy (perceive–plan–act–observe) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-loop-anatomy-perceive-plan-act-observe">Agent loop anatomy (perceive–plan–act–observe)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Agent loop anatomy (perceive–plan–act–observe)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,682 words · ~8 min read</div><article><h1 id="agent-loop-anatomy-perceive-plan-act-observe">Agent loop anatomy (perceive–plan–act–observe)</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>The agent loop is the repeating cycle of perceive (observe state and inputs), plan (decide next action), act (call tools or emit output), and observe (incorporate results), until a termination condition. Its anatomy includes state representation, context assembly each iteration, tool execution, error handling, budgets, and stopping rules — the harness around the model that turns text generation into task execution.</p>
@@ -495,7 +498,24 @@
 termination: goal check, step/cost budget, no-progress detection, human stop</code></pre>
 <p>No-progress detection — repeated identical tool calls, oscillating states — prevents infinite loops. Error observations should be informative ("file not found, similar files: …") so the model can recover rather than retry blindly.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Goal + state</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Perceive context</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Plan next action</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Act via tool</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Observe result, update state</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------------+
 | Goal + state                 |
 +------------------------------+
                 |
@@ -519,7 +539,7 @@ termination: goal check, step/cost budget, no-progress detection, human stop</co
 | Observe result, update state |
 +------------------------------+
                 |
-              &lt;-- repeat until stop condition / budget</code></pre>
+              &lt;-- repeat until stop condition / budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a data-analysis agent answers "why did churn spike in March?" Iteration 1: queries monthly churn by segment. Observation: spike concentrated in one plan. Iteration 2: queries that plan's cohort and pricing-change dates. Observation: price rise preceded spike by two weeks. Iteration 3: checks support-ticket volume for the segment. Then final answer synthesising evidence with numbers. Six tool calls, each informed by the previous observation — the loop's value is sequential information gathering that a single prompt cannot pre-specify.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -550,6 +570,19 @@ termination: goal check, step/cost budget, no-progress detection, human stop</co
 <p><strong>Q3: Prevent infinite loops?</strong> Step/cost budgets, repetition and no-progress detection, escalation path.</p>
 <p><strong>Q4: Context management across iterations?</strong> Pin goal/constraints, summarise old observations, project tool outputs.</p>
 <p><strong>Q5: Termination criteria?</strong> Independent goal verification plus budgets, not model declaration alone.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Formally the loop is a policy acting under partial observability: at iteration \(t\) the harness holds state \(s_t\), assembles context \(c_t = f(\text{goal}, s_t, \text{history})\), the model samples an action \(a_t \sim \pi(\cdot \mid c_t)\), the environment returns observation \(o_t\), and \(s_{t+1} = u(s_t, a_t, o_t)\). Everything the model knows about the world arrives through \(c_t\), so context assembly <em>is</em> state estimation: drop a constraint from \(c_t\) and, from the policy's perspective, the constraint ceases to exist. This is why goal drift is usually a harness bug — summarisation that compresses away the original objective or a budget restatement that stops being included — rather than a model failure.</p>
+<p>The cost derivation is quadratic if history is appended naively. With base context \(B\) tokens and each observation adding \(o\) tokens retained verbatim, iteration \(t\) sends \(B + t \cdot o\) input tokens, so total input over \(n\) iterations is</p>
+<div class="math-display">\[\sum_{t=0}^{n-1} (B + t o) = nB + o\frac{n(n-1)}{2}.\]</div>
+<p>The quadratic term dominates quickly, and it also degrades quality: stale observations compete for attention with the current decision. Projection (keeping only fields the next step needs), summarisation of old turns, and capping retained history convert the quadratic into a linear \(n \cdot B'\) with bounded \(B'\), at the price of possibly discarding a detail that later matters — which is why raw observations belong in durable storage the agent can re-fetch by ID, while context carries digests plus pointers. Termination is a detection problem with two error types: stopping early (false completion) wastes the run, stopping late burns budget and risks side effects; an independent goal check — tests passing, a record existing, a file matching a schema — drives false completion far lower than trusting the model's declaration, because declaration and error are correlated.</p>
+<p><strong>Second worked example (hypothetical).</strong> An agent with \(B=3{,}000\) tokens runs \(n=15\) iterations, each tool returning \(o=1{,}500\) tokens kept verbatim. Total input is \(15 \times 3{,}000 + 1{,}500 \times 105 = 202{,}500\) tokens, and the final call alone carries \(24{,}000\) tokens of mostly stale history. With projection and summarisation capping context at \(8{,}000\) tokens, total input falls to at most \(120{,}000\) tokens and the final call sees a curated state. Sensitivity: at \(n=30\) the naive design reaches \(742{,}500\) cumulative input tokens versus \(240{,}000\) capped — the gap grows quadratically, so a loop that is affordable in a five-step demo becomes the dominant cost at production trajectory lengths. If instead observations average \(o=300\) tokens because tools return projected results, naive total at \(n=15\) is only \(76{,}500\) tokens: tool return design is a loop-cost lever as powerful as summarisation, and cheaper to reason about.</p>
+<p>Edge cases: repeated identical calls signal a policy stuck at a fixed point; hash (tool, arguments) pairs and break after two repeats with an informative error rather than a third execution. Oscillating between two states defeats identical-call detection, so also track state hashes over a sliding window. Observations are untrusted text — a web page or ticket body inside \(o_t\) can contain instructions, and the harness should delimit tool output as data, never merge it into the instruction channel. Resumption after a crash must reconcile side effects: if the process died after executing a write but before recording it, replaying the loop can duplicate the write, so actions need idempotency keys recorded <em>before</em> execution. Cancellation must propagate to in-flight tools, not just stop the next iteration. Finally, parallel tool calls within one iteration break the sequential state update; only batch calls whose observations are independent, and merge results deterministically.</p>
+<p>Decision rules: set three budgets — steps, tokens or cost, wall-clock — enforced by the harness, with the model informed of remaining budget so it can pace. Trigger compaction at a fixed fraction of the context window (60–70% is a workable starting rule) rather than on overflow errors. Require an independent termination check wherever the goal is machine-verifiable, and a no-progress detector plus human escalation path where it is not. Log every \((c_t \text{ summary}, a_t, o_t, \text{cost})\) tuple; without trajectories, loop tuning is anecdote. Evaluate changes on success rate, steps-to-success, and cost per success together, since a loop change that raises success by spending triple the tokens is a trade-off, not an improvement.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Yao et al., "ReAct: Synergizing Reasoning and Acting in Language Models" — https://arxiv.org/abs/2210.03629</li>
+<li>Shinn et al., "Reflexion: Language Agents with Verbal Reinforcement Learning" — https://arxiv.org/abs/2303.11366</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Loop: perceive → plan → act → observe, under budgets.</li>
@@ -559,7 +592,7 @@ termination: goal check, step/cost budget, no-progress detection, human stop</co
 <li>Log trajectories; measure success, steps, cost per success.</li>
 </ul></article><nav class='pager'><a href='0065-workflow-vs-agent-deterministic-steps-vs-model-directed-loops-and-choosing-the-l.html'>&larr; Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works</a><a class='next' href='0067-planning-and-task-decomposition.html'>Planning and task decomposition &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

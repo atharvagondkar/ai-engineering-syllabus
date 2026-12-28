@@ -4,6 +4,9 @@
 <title>LLM-as-judge (design, calibration against human labels, biases: position, verbosity, self-preference) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="llm-as-judge-design-calibration-against-human-labels-biases-position-verbosity-self-preference">LLM-as-judge (design, calibration against human labels, biases: position, verbosity, self-preference)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>LLM-as-judge (design, calibration against human labels, biases: position, verbosity, self-preference)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,574 words · ~8 min read</div><article><h1 id="llm-as-judge-design-calibration-against-human-labels-biases-position-verbosity-self-preference">LLM-as-judge (design, calibration against human labels, biases: position, verbosity, self-preference)</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>LLM-as-judge uses a language model to score other model outputs against a rubric or in pairwise comparison, replacing or augmenting human raters where scale and speed matter. A judge is a measurement instrument, not an oracle: it has systematic biases — position bias (favouring the first or second answer), verbosity bias (favouring longer answers), and self-preference (favouring outputs from its own model family) — and it is valid only after calibration against human labels on your task.</p>
@@ -494,7 +497,24 @@ verbosity probe: correlate judge score with length after controlling for human s
 self-preference probe: judge scores own-family vs other outputs at equal human quality</code></pre>
 <p>Bias mitigations are mechanical: randomise and swap presentation order in pairwise judging (count only consistent verdicts or average both), instruct and test length neutrality, anonymise model identity, use a judge from a different family than the systems under test where feasible, and ensemble judges for high-stakes decisions. Ongoing audit: human-review a random sample of judge verdicts continuously, because judge behaviour drifts when providers update models.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Outputs + rubric</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">LLM judge scores</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Calibrate vs human labels</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Bias probes: position/verbosity</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Trusted judge or fix</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------------+
 | Outputs + rubric                |
 +---------------------------------+
                  |
@@ -516,7 +536,7 @@ self-preference probe: judge scores own-family vs other outputs at equal human q
                  v
 +---------------------------------+
 | Trusted judge or fix            |
-+---------------------------------+</code></pre>
++---------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a team judges support-answer quality with a rubric. Initial judge–human agreement is 71%, kappa 0.42. Disagreement review shows the rubric's "completeness" criterion is ambiguous and the judge rewards long answers: correlation between judge score and length is 0.58 after controlling for human score. Fixes: split completeness into must-include elements as binary checks, add anchored examples, add explicit length-neutrality instruction with a short-answer exemplar, and supply source policy text for faithfulness. Hypothetical recalibration: agreement 86%, kappa 0.68, length correlation 0.12 — near the human–human kappa of 0.72. The judge is now usable for iteration and regression gating, with 5% human audit continuing.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +563,18 @@ self-preference probe: judge scores own-family vs other outputs at equal human q
 <p><strong>Q3. Rubric or pairwise judging?</strong> Rubric for absolute quality and diagnosis; pairwise for sensitive version comparisons; both calibrated, often combined.</p>
 <p><strong>Q4. How do you write a judge prompt?</strong> Specific criteria with anchored examples, references where truth is checkable, justification before verdict, structured output, low temperature, pinned version.</p>
 <p><strong>Q5. When is a judge not enough?</strong> High-stakes, novel, or adversarial cases; legal/medical correctness; and periodic audits — humans remain the reference instrument.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Treat a binary judge as a noisy classifier of a latent human verdict \(Y\in\{0,1\}\), not as a score generator. Its operating characteristics are sensitivity \(\mathrm{TPR}=P(\hat Y=1\mid Y=1)\) and specificity \(\mathrm{TNR}=P(\hat Y=0\mid Y=0)\), estimated on the calibration set. If the true pass rate is \(\pi\), the rate the judge reports is a mixture of true and false positives:</p>
+<div class="math-display">\[\hat\pi = \pi\,\mathrm{TPR}+(1-\pi)(1-\mathrm{TNR}),\qquad \pi=\frac{\hat\pi+\mathrm{TNR}-1}{\mathrm{TPR}+\mathrm{TNR}-1}.\]</div>
+<p>The second expression is the Rogan–Gladen correction. Its denominator, Youden's \(J=\mathrm{TPR}+\mathrm{TNR}-1\), is the judge's discrimination: differentiating gives \(d\hat\pi/d\pi=J\), so every real improvement is compressed by factor \(J\) in raw judge scores, and sampling noise is amplified by \(1/J\) after correction. A judge with \(J=0.4\) needs roughly \((0.7/0.4)^2\approx 3.1\) times as many cases as one with \(J=0.7\) to resolve the same true delta. Cohen's \(\kappa=(p_o-p_e)/(1-p_e)\) complements this by removing chance agreement \(p_e\) implied by the marginals, which is why 86% raw agreement can be \(\kappa=0.64\) when \(p_e=0.61\) yet only \(\kappa=0.30\) when one class dominates and \(p_e=0.80\).</p>
+<p><strong>Hypothetical sensitivity analysis.</strong> Suppose calibration on 400 human-labelled answers gives \(\mathrm{TPR}=0.90\), \(\mathrm{TNR}=0.80\), so \(J=0.70\). At a true pass rate of 70%, the judge reports \(0.70(0.90)+0.30(0.20)=0.69\) — deceptively accurate, because false negatives and false positives nearly cancel. If a prompt change truly drops quality to 60%, the judge reports \(0.54+0.08=0.62\): a real 10-point fall appears as 7 points. If instead the same judge is reused on a harder slice where true pass rate is 30%, it reports \(0.27+0.14=0.41\), overstating quality by 11 points. The lesson is that a judge calibrated to look unbiased at one prevalence is biased at another; report \(\mathrm{TPR}\) and \(\mathrm{TNR}\) per slice, and correct \(\hat\pi\) before comparing slices with different base rates. For pairwise judging, run every pair in both orders: if the verdict flips on swap in 18% of pairs, at most 82% of verdicts carry signal, and counting only consistent pairs (with ties for flips) is the honest estimator.</p>
+<p>Edge cases cluster around construct validity rather than sampling. A judge can achieve high \(\kappa\) by matching humans on easy cases while failing on exactly the borderline cases that decide launches, so stratify calibration by difficulty and report agreement within the disagreement-prone band. Reference-free faithfulness judging is a category error: without sources the judge grades plausibility, and fluent hallucinations score well. Rubric criteria that correlate with surface form — headings, bullet lists, confident tone — invite Goodhart drift once teams optimise against the judge; periodically re-anchor with blind human audits and length-matched controls. Self-preference is subtler than family loyalty: a judge may favour its own tokenisation of numbers, date formats, or hedging style, so anonymising model names does not remove it. Finally, judge prompts are code: a one-line rubric edit can shift scores as much as a model upgrade, invalidating trend lines unless the frozen audit set is re-scored.</p>
+<p>Decision rules that work in practice: do not gate releases on a judge with \(J&lt;0.5\) or \(\kappa\) more than about 0.15 below human–human \(\kappa\) on the same cases; require swap-consistency above 85% for pairwise use, else average both orders and widen intervals; recalibrate whenever judge model, rubric, or answer distribution changes materially, and keep at least 200–400 fresh human labels per recalibration so \(\kappa\) standard error stays near 0.03–0.04; escalate to humans when judge confidence is low, criteria conflict, or the case is safety-relevant regardless of score.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Zheng et al., <em>Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</em> — https://arxiv.org/abs/2306.05685</li>
+<li>Wang et al., <em>Large Language Models are not Fair Evaluators</em> — https://arxiv.org/abs/2305.17926</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Judge = instrument; calibration against human labels is mandatory.</li>
@@ -553,7 +585,7 @@ self-preference probe: judge scores own-family vs other outputs at equal human q
 <li>Continuous human audit sample; re-calibrate when judge changes.</li>
 </ul></article><nav class='pager'><a href='0090-offline-evals-exact-match-rubric-scoring-pairwise-comparison.html'>&larr; Offline evals (exact match, rubric scoring, pairwise comparison)</a><a class='next' href='0092-human-evaluation-operations-annotation-workflows-quality-control-cost.html'>Human evaluation operations (annotation workflows, quality control, cost) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

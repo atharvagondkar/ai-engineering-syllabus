@@ -4,6 +4,9 @@
 <title>A2A and agent-to-agent protocols awareness · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="a2a-and-agent-to-agent-protocols-awareness">A2A and agent-to-agent protocols awareness</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>A2A and agent-to-agent protocols awareness</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,604 words · ~8 min read</div><article><h1 id="a2a-and-agent-to-agent-protocols-awareness">A2A and agent-to-agent protocols awareness</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Agent-to-agent protocols standardise how autonomous agents discover, describe, and delegate work to each other across systems and organisations. A2A (Agent2Agent), introduced by Google in 2025 (verify current revision and bindings in the A2A Protocol specification, https://a2a-protocol.org/latest/specification/), is the prominent example: agents publish capability descriptions (Agent Cards), exchange tasks with lifecycle states, and stream updates, complementing MCP's agent-to-tool focus with agent-to-agent collaboration.</p>
@@ -493,7 +496,24 @@ task lifecycle: submitted -&gt; working -&gt; [input-required] -&gt; completed/f
 trust: authenticated identity, scoped delegation, auditable task records</code></pre>
 <p>Key design questions are trust and accountability: how a delegating agent verifies the remote agent's identity and claims, what authority it delegates, how costs are attributed, and who is liable when a delegated agent errs. These are organisational and legal problems wearing protocol clothes.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Client agent</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Fetch Agent Card</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Send task message</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Remote agent works async</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Artifacts + status updates</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------------+
 | Client agent               |
 +----------------------------+
                |
@@ -515,7 +535,7 @@ trust: authenticated identity, scoped delegation, auditable task records</code><
                v
 +----------------------------+
 | Artifacts + status updates |
-+----------------------------+</code></pre>
++----------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a corporate travel assistant needs flights, hotels, and policy approval. Instead of integrating every supplier API, it delegates flight search to an airline-consortium agent and hotel search to a hospitality agent via A2A, receiving structured offers as artifacts, while policy checking stays internal. Each supplier maintains its own agent against its live systems. The assistant orchestrates and presents options; booking actions require user confirmation and execute with scoped credentials. Integration effort shifts from many APIs to protocol compliance plus trust vetting per counterparty.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -548,6 +568,18 @@ trust: authenticated identity, scoped delegation, auditable task records</code><
 <p><strong>Q3: Task lifecycle states?</strong> Submitted, working, input-required, completed, failed, canceled, with streamed updates and artifacts.</p>
 <p><strong>Q4: Biggest risks?</strong> Trust verification, scoped authority, liability, audit across delegation chains.</p>
 <p><strong>Q5: When not to delegate?</strong> When direct tools/APIs give control and the counterparty adds no specialisation or live access.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A2A is best modelled not as remote procedure call with friendlier naming, but as delegation under partial observability. The client cannot inspect the remote agent's tools, prompts, or internal state; it observes an Agent Card, sends a message, and receives task-state transitions and artifacts. That opacity is deliberate: it lets a supplier change its internal workflow without breaking clients. It also means the contract surface is unusually thin. A skill description such as "book freight" does not specify units, cancellation semantics, price validity windows, or whether a quoted artifact is an offer or a commitment. Formally, let a delegated task succeed with probability \(p\), produce value \(V\) on success, impose loss \(L\) on a harmful failure, and cost fee plus integration overhead \(C\). Delegation beats doing nothing only when</p>
+<div class="math-display">\[pV-(1-p)L-C&gt;0 \quad\Longleftrightarrow\quad p&gt;\frac{L+C}{V+L}.\]</div>
+<p>The threshold is the whole design problem in one line. For read-only search, \(L\) is small (a wasted shortlist), so even a mediocre remote agent clears the bar. For payment, shipment release, or medical scheduling, \(L\) can exceed \(V\) by an order of magnitude, so the required \(p\) approaches one and no marketing claim on an Agent Card should satisfy you; you need evidence: signed identity, scoped credentials, test tasks, audit logs, and contractual recourse.</p>
+<p><strong>Second worked example (hypothetical).</strong> A procurement assistant delegates supplier quotations to three external agents in parallel. Each returns a usable quote with probability \(0.8\), independently. The probability of at least one usable quote is \(1-0.2^3=0.992\), which looks excellent. But suppose all three secretly resell the same underlying catalogue, so failures are perfectly correlated: the probability collapses back to \(0.8\). Sensitivity to correlation, not the headline per-agent rate, dominates. Now add price: each delegation costs $0.40 in fees and the saving from a third quote is only $0.25 in expectation because the first two usually bracket the market. The third agent destroys value despite raising reliability. The decision rule is marginal: add a counterparty only if \(\Delta p \cdot V\) exceeds its fee plus the review burden its extra artifacts create.</p>
+<p>Edge cases cluster around lifecycle semantics. A task stuck in <code>working</code> may be progressing, deadlocked awaiting input it never signalled, or finished with a lost push notification; clients need polling fallback, deadlines, and idempotency keys so a retried <code>message/send</code> does not create two bookings. <code>input-required</code> is a security boundary, not a chat turn: a remote agent asking for "the traveller's passport number to continue" may be legitimate or may be harvesting data the original task never authorised, so the client must check requests against the original delegation scope before answering. Cancellation is racy — a cancel can cross a completion in flight — so treat terminal artifacts as authoritative and reconcile side effects rather than assuming cancel won. Version skew is another trap: Agent Cards are cacheable, skills evolve, and a card fetched last week may advertise a binding the server has retired; honour cache headers and re-fetch on protocol errors before retrying blindly.</p>
+<p>Decision rules follow. Use A2A when the counterparty genuinely owns live state or judgement you cannot replicate (airline inventory, a bank's compliance checks) and the task is naturally asynchronous. Prefer MCP tools or plain APIs when you need deterministic schemas, transactional guarantees, or full observability, because opacity is a cost you pay only for organisational independence. Cap delegated authority in the credential, not the prompt: read-only scopes for discovery, single-use payment tokens for commitment, per-task spend ceilings. Require every artifact that could trigger a downstream action to carry provenance — which agent, which task, what timestamp, what validity window — and verify signatures where the stakes justify it. Finally, log the full task transcript on your side; when a delegated agent errs, your log is the only evidence that survives the boundary.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://a2a-protocol.org/latest/specification/">A2A Protocol specification</a></li>
+<li><a href="https://modelcontextprotocol.io/">Model Context Protocol</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>A2A: horizontal agent delegation; MCP: vertical tool access.</li>
@@ -557,7 +589,7 @@ trust: authenticated identity, scoped delegation, auditable task records</code><
 <li>Liability and data terms precede consequential use.</li>
 </ul></article><nav class='pager'><a href='0070-mcp-model-context-protocol.html'>&larr; MCP (Model Context Protocol)</a><a class='next' href='0072-multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate-and.html'>Multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate) and their cost/failure overhead &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

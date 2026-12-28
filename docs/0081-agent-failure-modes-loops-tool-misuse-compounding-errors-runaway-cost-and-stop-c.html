@@ -4,6 +4,9 @@
 <title>Agent failure modes (loops, tool misuse, compounding errors, runaway cost) and stop conditions · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-failure-modes-loops-tool-misuse-compounding-errors-runaway-cost-and-stop-conditions">Agent failure modes (loops, tool misuse, compounding errors, runaway cost) and stop conditions</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Agent failure modes (loops, tool misuse, compounding errors, runaway cost) and stop conditions</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,923 words · ~10 min read</div><article><h1 id="agent-failure-modes-loops-tool-misuse-compounding-errors-runaway-cost-and-stop-conditions">Agent failure modes (loops, tool misuse, compounding errors, runaway cost) and stop conditions</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Agent failure modes are the characteristic ways a model–tool loop goes wrong over multiple steps: it loops without progress, calls tools with wrong arguments or for wrong purposes, builds later steps on earlier mistakes, or spends unbounded tokens, time, and money. Stop conditions are the externally enforced rules — step caps, budgets, progress checks, approval gates — that terminate or escalate a run regardless of what the model wants to do next. The pair belongs together: autonomy without engineered stopping is an incident waiting for a trigger.</p>
@@ -495,7 +498,21 @@
 expected cost ≈ sum over steps of (context_tokens_t * price)  # grows ~quadratically if history resends</code></pre>
 <p>Defences layer. Prevention: typed tool schemas with validation, allowlisted tools per task, least-privilege credentials, read/write tool separation. Detection: duplicate-call hashing, progress metrics (new information gained, subgoals completed), anomaly alerts on spend velocity. Containment: hard caps enforced in the harness — never ask the model to respect a budget it cannot count — plus circuit breakers, sandboxed side effects, and dry-run modes. Recovery: checkpoint state so a failed run resumes or rolls back, idempotency keys so retries do not double-apply, and escalation packets that hand a human the trajectory, not just an error string.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Agent loop</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Progress + budget checks</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Loop / misuse detected?</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Stop, escalate, or continue</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------------+
 | Agent loop                  |
 +-----------------------------+
                |
@@ -514,7 +531,7 @@ expected cost ≈ sum over steps of (context_tokens_t * price)  # grows ~quadrat
 | Stop, escalate, or continue |
 +-----------------------------+
                |
-             `-- fail / no: block, escalate, or roll back</code></pre>
+             `-- fail / no: block, escalate, or roll back</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a research agent is asked to compile competitor pricing. Without caps, it re-searches near-identical queries, opens the same pages, and each step resends a growing context; one run reaches 214 steps and a hypothetical $38 before a human notices. With fences — 40-step cap, $3 budget, duplicate query hashing, and a progress check requiring a new source or extracted price every 5 steps — the same task terminates at step 37 having spent $2.41, escalating with a partial table and a note on which competitors were missing. Task quality barely changed; cost variance collapsed. That variance, not the average, is what finance and on-call actually fear.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -541,6 +558,22 @@ expected cost ≈ sum over steps of (context_tokens_t * price)  # grows ~quadrat
 <p><strong>Q3. How do compounding errors change design?</strong> Shorten chains, checkpoint subgoals with verified state, re-ground facts from tools instead of trusting history, and put verification where errors are cheapest to catch.</p>
 <p><strong>Q4. When should an agent escalate instead of retrying?</strong> When retries repeat without new information, when action risk exceeds its tier, when confidence signals disagree, or when budget for the subgoal is spent. Escalate with trajectory and partial results.</p>
 <p><strong>Q5. What stop conditions are non-negotiable?</strong> Step cap, budget cap, wall-clock cap, loop detection, risk-tier approval gate, and a working kill switch.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="why-small-per-step-error-rates-become-large-run-failure-rates">Why small per-step error rates become large run failure rates</h3>
+<p>Model a trajectory as \(n\) consequential steps, where step \(i\) is correct with probability \(p_i\) conditional on everything before it. A completely clean run requires every step to be correct, so by the chain rule \(P(\text{clean})=\prod_{i=1}^{n} p_i\), which reduces to \(p^n\) when the \(p_i\) are equal. The logarithm makes the compounding visible: \(\log P(\text{clean})=n\log p\), so reliability decays exponentially in horizon, not linearly. Recovery changes the model rather than merely improving \(p\): if a verifier catches a fraction \(r\) of errors before they enter state, the effective per-step survival becomes \(p+(1-p)r\), and checkpointing converts one \(n\)-step gamble into independent segments whose failures can be retried without discarding verified work. This is why inserting a cheap postcondition check after a write is often worth more than a marginal model upgrade: it raises the exponent's base at exactly the steps where errors become premises for later reasoning.</p>
+<p>Cost compounds through a different mechanism. If each step appends \(a\) tokens of tool output to a resent history starting at \(c_0\) tokens, step \(t\) costs roughly \(c_0+at\) input tokens, and total input over \(n\) steps is the arithmetic series below. Doubling the horizon therefore roughly quadruples resent-context spend once \(an\) dominates \(c_0\), even at a constant per-token price. Retries and parallel subagents multiply this further, and a loop is the pathological case where \(n\) itself is unbounded, so no per-step price discipline can rescue the total.</p>
+<div class="math-display">\[C_{\text{input}}(n)=\sum_{t=0}^{n-1}(c_0+at)=nc_0+a\frac{n(n-1)}{2},\qquad P(\text{clean})=\prod_{i=1}^{n}p_i\]</div>
+<h3 id="second-worked-example-hypothetical-sensitivity-analysis">Second worked example (hypothetical sensitivity analysis)</h3>
+<p>Hypothetical: an invoice-processing agent takes 25 consequential steps. At \(p=0.98\) per step, clean-run probability is \(0.98^{25}\approx0.60\); at \(p=0.95\) it falls to \(0.28\), and at \(p=0.90\) to \(0.07\). Now add verification after every fifth step that catches 80% of accumulated errors and triggers a segment retry. Treating each five-step segment independently, segment success before retry at \(p=0.95\) is \(0.95^5\approx0.77\); with detection-and-retry the chance a segment eventually passes cleanly rises toward \(0.77/(0.77+0.23\times0.2)\approx0.94\), and five such segments give roughly \(0.74\) overall instead of \(0.28\), at the price of extra verifier calls and occasional rework. Sensitivity to horizon is equally stark on cost: with \(c_0=2{,}000\) and \(a=800\) tokens, 25 steps resend about \(290{,}000\) input tokens, while a 100-step loop resends about \(4.16\) million — fourteen times more for four times the steps. The tail of the step distribution, not the median run, is decision-relevant.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Duplicate-call detection has false positives: polling a job-status endpoint, paging through results, and retrying after a transient 503 all repeat a tool legitimately, so hash on arguments plus relevant state version, and exempt declared polling tools with their own interval and deadline. Oscillation evades exact hashing when the agent alternates between two pages or paraphrases the same search query; near-duplicate detection needs semantic similarity over arguments or a progress measure, such as new entities extracted per five steps. A subtler failure is the successful-looking loop: each step changes state (creating drafts, tickets, files) so progress metrics fire, yet none of the changes advance the goal, which is why progress should be defined against subgoals or postconditions rather than state churn. Budget caps also interact badly with partial side effects: stopping mid-sequence can leave a payment authorised but unrecorded, so caps must trigger a safe-abort path — finish or roll back the current atomic unit, then stop — rather than a hard kill. Finally, a verifier that shares the agent's false premise (for example, checking a total against the same misread invoice) certifies compounding errors instead of catching them; independence of the check matters as much as its existence.</p>
+<h3 id="decision-rules-and-thresholds">Decision rules and thresholds</h3>
+<p>Set caps from the distribution of successful trajectories, not from intuition: a step cap near the p95 of successful runs plus headroom, a cost cap derived from value per task, and a wall-clock cap from the user's latency tolerance, all enforced in the harness. Require a progress signal — subgoal completed, new verified fact, postcondition advanced — within a window sized to the task, and escalate with the full trajectory when it is absent. Treat repeated identical write calls as a hard stop after two attempts, since writes are where loops become damage, while allowing more latitude for idempotent reads. Route any action whose blast radius exceeds a pre-set tier to approval regardless of remaining budget, and make the success exit depend on an independent postcondition check, never on the model declaring itself done. Review cap-hit runs weekly: a rising rate signals a tool, prompt, or environment change, not a need for a bigger cap.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Anthropic, <a href="https://www.anthropic.com/research/building-effective-agents">Building effective agents</a> — agent loop patterns and guardrail guidance.</li>
+<li>OWASP, <a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">Top 10 for Large Language Model Applications</a> — excessive agency and related failure categories.</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Failures: loops, tool misuse, compounding errors (p^n), runaway cost, goal drift, premature stop.</li>
@@ -552,7 +585,7 @@ expected cost ≈ sum over steps of (context_tokens_t * price)  # grows ~quadrat
 <li>Kill switch: one click, tested regularly.</li>
 </ul></article><nav class='pager'><a href='0080-proactive-background-agents.html'>&larr; Proactive/background agents</a><a class='next' href='0082-agent-supervision-design-and-trust-architecture.html'>Agent supervision design and trust architecture &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#why-small-per-step-error-rates-become-large-run-failure-rates'>Why small per-step error rates become large run failure rates</a><a class='toc-3' href='#second-worked-example-hypothetical-sensitivity-analysis'>Second worked example (hypothetical sensitivity analysis)</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules-and-thresholds'>Decision rules and thresholds</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Autonomy envelope (permissions, budgets, approval thresholds, escalation) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="autonomy-envelope-permissions-budgets-approval-thresholds-escalation">Autonomy envelope (permissions, budgets, approval thresholds, escalation)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Autonomy envelope (permissions, budgets, approval thresholds, escalation)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,534 words · ~8 min read</div><article><h1 id="autonomy-envelope-permissions-budgets-approval-thresholds-escalation">Autonomy envelope (permissions, budgets, approval thresholds, escalation)</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>An autonomy envelope is the explicit boundary within which an agent may act without human approval: permitted tools and data, spending and rate budgets, action risk classes, approval thresholds, and escalation triggers. Outside the envelope, the agent must pause, ask, or hand off. It converts vague trust in an agent into enforceable, auditable limits.</p>
@@ -493,7 +496,24 @@ enforce in code: pre-action checks, budget counters, kill switch, audit log
 expand/contract based on measured reliability per action class</code></pre>
 <p>Envelopes can vary by context: tighter for external-facing actions, looser in sandboxed research, per-customer or per-environment policies. Violations and near-boundary events are logged and reviewed; frequent boundary hits signal either miscalibrated limits or changing task mix.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Task</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Autonomy envelope: tools+budgets</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Pre-action policy checks</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Act within limits</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Escalate at threshold</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------------------+
 | Task                             |
 +----------------------------------+
                   |
@@ -515,7 +535,7 @@ expand/contract based on measured reliability per action class</code></pre>
                   v
 +----------------------------------+
 | Escalate at threshold            |
-+----------------------------------+</code></pre>
++----------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a procurement agent may research suppliers freely, draft purchase orders, and auto-approve orders under $500 from approved vendors, with a $5,000 daily cap. Orders above threshold route to a manager with evidence attached; new vendors always require human onboarding. In its first quarter it processes 1,900 orders, escalates 140, and produces zero unauthorised spend. Reliability data then justifies raising auto-approval to $1,000 for two proven categories. The envelope made autonomy safe to grant and easy to expand on evidence.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -548,6 +568,19 @@ expand/contract based on measured reliability per action class</code></pre>
 <p><strong>Q3: How does the envelope evolve?</strong> Expand on measured reliability per action class; contract after incidents; review on model changes.</p>
 <p><strong>Q4: Budget dimensions?</strong> Steps, tokens, money, time — per task and per period, with anomaly alerts.</p>
 <p><strong>Q5: Escalation design?</strong> Staffed path, context-rich handoff, SLA, clean resumption.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>An autonomy envelope is a set of constraints that must hold jointly, and its mathematics is about composition. A per-action limit ("orders under $500 auto-approve") bounds single losses but not aggregate ones: an agent issuing 200 orders of $499 spends $99,800 while violating nothing. Real envelopes therefore layer at least four caps — per-action, per-period aggregate, per-counterparty, and rate — because each blocks a different abuse or accident shape. Formally the envelope is an intersection of half-spaces over the agent's action stream, and safety analysis asks whether the worst case inside that intersection is acceptable, not whether the typical case is. If worst-case daily spend under your caps exceeds what the business can absorb in a bad day, the envelope is wrong regardless of model quality. In symbols, for actions \(a_1,\dots,a_n\) with amounts \(x_i\):</p>
+<div class="math-display">\[\max_i x_i\le C_{\text{action}},\qquad \sum_{i\in\text{day}} x_i\le C_{\text{day}},\qquad \sum_{i\in\text{counterparty}} x_i\le C_{\text{cp}}.\]</div>
+<p>All three must hold simultaneously; satisfying any two says nothing about the third.</p>
+<p><strong>Second worked example (hypothetical).</strong> A support agent may issue goodwill credits up to $25 each, $2,000 per day aggregate, at most 3 per customer per month. A prompt-injection campaign across 400 compromised accounts each extracts the $25 maximum: the daily cap binds at $2,000, so loss is bounded and, crucially, the cap being hit is itself a detection signal by mid-morning. Now remove the per-customer cap and keep the others: a single account can be credited repeatedly until the daily budget is gone, converting a distributed nuisance into targeted extraction and starving legitimate customers. Sensitivity analysis on caps should always ask which constraint binds first under attack, under honest-but-buggy looping, and under a legitimate demand spike — three different regimes that want different responses (freeze, circuit-break, and temporary raise with approval, respectively).</p>
+<p>Escalation thresholds deserve the same rigour as approval gates: escalate when expected loss \(eL\) exceeds the cost of human involvement, but also escalate on <em>novelty</em> — new counterparty, unusual amount distribution, first time a tool combination is used — because your error estimate \(e\) is only calibrated on familiar territory. Budgets should be enforced outside the model, in the tool layer, since a model that can talk its way past a budget check in its own context window has no budget. Permissions follow least privilege per task, not per agent identity: the research phase needs read access, the execution phase needs a narrow write scope, and holding both simultaneously widens the blast radius of any single compromised step. Time-box credentials so a leaked token expires before it is useful.</p>
+<p>Edge cases: structuring, where a large action is split into sub-threshold pieces — by the agent optimising for speed, or by an attacker who has read your thresholds; detect it by aggregating over rolling windows per beneficiary, not just per action. Threshold probing, where repeated near-limit actions map the envelope; alert on clustering just below caps. Envelope drift, where temporary raises during an incident never revert; give every raise an expiry. And the approval-threshold cliff: items at $499 and $501 get wildly different scrutiny though their risk is identical, so add random audit sampling below the line to keep the sub-threshold region honest.</p>
+<p>Decision rules: write the envelope as enforceable policy in code, versioned and reviewed like code; simulate worst cases against it before launch; make hitting any cap loud, not silent; review envelope utilisation weekly and expand autonomy only on measured error rates, in small increments, with the ability to contract instantly. Autonomy is earned per action class, never granted to the agent as a personality trait.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">OWASP Top 10 for LLM Applications</a></li>
+<li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Envelope: scope, budgets, thresholds, rate limits, escalation.</li>
@@ -557,7 +590,7 @@ expand/contract based on measured reliability per action class</code></pre>
 <li>Policy as versioned configuration, separate from prompts.</li>
 </ul></article><nav class='pager'><a href='0074-human-in-the-loop-and-approval-gates.html'>&larr; Human-in-the-loop and approval gates</a><a class='next' href='0076-agent-harness-engineering-runtime-state-tool-execution-checks-recovery.html'>Agent harness engineering (runtime, state, tool execution, checks, recovery) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

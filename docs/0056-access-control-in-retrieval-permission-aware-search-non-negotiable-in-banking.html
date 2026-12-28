@@ -4,6 +4,9 @@
 <title>Access control in retrieval (permission-aware search — non-negotiable in banking) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="access-control-in-retrieval-permission-aware-search-non-negotiable-in-banking">Access control in retrieval (permission-aware search — non-negotiable in banking)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Access control in retrieval (permission-aware search — non-negotiable in banking)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,772 words · ~9 min read</div><article><h1 id="access-control-in-retrieval-permission-aware-search-non-negotiable-in-banking">Access control in retrieval (permission-aware search — non-negotiable in banking)</h1>
 <blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Access control in retrieval ensures search returns only documents the requesting user is authorised to see, enforced inside the retrieval layer rather than by filtering generated answers afterwards. Permission-aware search propagates identity and entitlements into indexing metadata and query-time filters, so unauthorised content never enters the model's context. In banking and other regulated settings this is a hard requirement, not a feature.</p>
@@ -493,7 +496,24 @@
 enforce in: index metadata + query filter + citation rendering + cache keys</code></pre>
 <p>Hard parts: group membership changes must propagate quickly (revocation latency is a security metric); nested groups and inherited permissions need flattening or graph checks; shared documents with per-section permissions; and caches keyed without user scope serving another user's results. Audit logs record who retrieved what, supporting investigations and regulatory evidence. Defence in depth adds output checks, but they are a backstop, never the primary control.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">User identity + groups</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Query with ACL filter</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Only authorised chunks</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Generate + cite</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Cache key includes permissions</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------+
 | User identity + groups         |
 +--------------------------------+
                  |
@@ -517,7 +537,7 @@ enforce in: index metadata + query filter + citation rendering + cache keys</cod
 | Cache key includes permissions |
 +--------------------------------+
                  |
-               `-- fail / no: block, escalate, or roll back</code></pre>
+               `-- fail / no: block, escalate, or roll back</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an internal assistant indexes HR, finance, and engineering documents in one corpus. Post-filtering after retrieval initially hides unauthorised chunks from display, but a prompt-injection test extracts salary-band content that had entered context for a general employee. Redesign: ACL metadata on chunks, entitlement filters inside hybrid search, per-user cache keys, and citation rendering that re-checks permission. Red-team extraction then returns nothing, recall for authorised users improves because top-k is no longer wasted on filtered items, and audit logs show clean separation.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -547,6 +567,30 @@ enforce in: index metadata + query filter + citation rendering + cache keys</cod
 <p><strong>Q3: Permission revoked — how fast must it bite?</strong> Define revocation latency SLO; event-driven updates for sensitive groups, verified by canary probes.</p>
 <p><strong>Q4: Are embeddings sensitive?</strong> Yes, they derive from content and can leak; classify, encrypt, and ACL them like source text.</p>
 <p><strong>Q5: Cache design with permissions?</strong> Key caches by entitlement scope or avoid cross-user caching of retrieved content entirely.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="pre-filtering-versus-post-filtering-and-the-recall-arithmetic">Pre-filtering versus post-filtering, and the recall arithmetic</h3>
+<p>Let a user be authorised for a fraction \(p\) of the corpus, and suppose retrieval returns the top \(k\) chunks by relevance before permissions are applied. Post-filtering keeps only authorised hits, so the expected surviving count is \(kp\) when authorisation is uncorrelated with relevance — and far worse when it is correlated, as when the most relevant documents are precisely the restricted ones. To reliably obtain \(k\) authorised results by post-filtering, the candidate pool must grow like \(k/p\); at \(p=0.02\), typical for a narrowly-scoped employee in a bank-wide corpus, that means retrieving 250 candidates to fill 5 slots, with variance making some queries return almost nothing:</p>
+<div class="math-display">\[E[\text{surviving}] = kp, \qquad N_{\text{needed}} \approx \frac{k}{p}\]</div>
+<p>Pre-filtering inverts this: the ACL predicate is pushed into the index so traversal only visits authorised chunks, and top-\(k\) means top-\(k\) among what the user may see. The engineering difficulty is that approximate nearest-neighbour graphs are built over all vectors; filtering during graph traversal can strand the search in a region where authorised nodes are sparse, degrading recall in ways that depend on how permissions cluster. Engines answer this differently — filtered HNSW with over-fetching, per-tenant indexes, or partition-by-classification — and the right choice depends on the distribution of \(p\) across users, not on a benchmark with uniform permissions. The security argument is stronger than the recall argument, though: post-filtering still places unauthorised text inside the retrieval service's response path, and any bug, log line, cache entry or timing side-channel downstream can leak it, whereas pre-filtered content never leaves the index.</p>
+<p>Formally, authorisation is a predicate over chunk attributes and user attributes, \(\text{allow}(u,c) = (\text{groups}(u)\cap\text{acl}(c)\neq\emptyset)\land(\text{class}(c)\leq\text{clearance}(u))\land(\text{region}(c)\in\text{regions}(u))\), and every clause must be evaluated with data as fresh as the revocation SLA demands.</p>
+<h3 id="sensitivity-analysis-hypothetical">Sensitivity analysis (hypothetical)</h3>
+<p>Hypothetically, simulate 10,000 queries across user cohorts with authorised fractions from 0.5 down to 0.005. Post-filtering top-50 keeps a median of 25 chunks for broad-access users but only 1–2 for the narrowest cohort, and answer accuracy for that cohort falls 18 points despite identical underlying relevance, purely from candidate starvation. Pre-filtered search restores accuracy to within a point across cohorts, but p95 latency rises from 60 ms to 140 ms for narrow cohorts because filtered graph traversal explores more nodes per accepted hit; partitioning the index by classification tier recovers most of that latency at the cost of duplicating broadly-visible chunks across partitions, growing index size by roughly 35%. Revocation sensitivity is starker: if group-membership changes propagate hourly rather than within a minute, a departed deal-team member retains searchable access for up to 60 minutes, and no ranking quality compensates for that window in an audit.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Nested groups are the classic correctness trap: a user in group A, which is nested in group B, must inherit B's documents, and flattening must handle cycles and depth limits without silently truncating. Shared documents with per-section permissions break chunk-level inheritance — the chunking boundary and the permission boundary disagree, so the safe rule is that a chunk inherits the most restrictive ACL of any section it overlaps. Caches leak across users when keys omit entitlement scope: a cached answer or retrieved set generated for a privileged user served to an unprivileged one is a breach with no model involvement. Embeddings themselves leak weakly — nearest-neighbour structure can reveal that a restricted document exists and roughly what it concerns — so similarity scores and counts must be computed only over authorised sets, including in "no results" responses. Service accounts are another hole: ingestion or evaluation jobs running with god-mode credentials whose outputs, logs or eval sets then circulate beyond the original ACL.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>Enforce permissions inside retrieval as a pre-filter on both lexical and vector paths; treat any post-filtering as a defect, not a design.</li>
+<li>Store stable group IDs and classification attributes on every chunk at ingestion, and include ACL changes in the content hash so permission-only updates re-index.</li>
+<li>Set and measure a revocation-latency SLA — minutes, not hours — covering identity changes, ACL edits and cache invalidation.</li>
+<li>Key every cache, including semantic and answer caches, by entitlement scope, or do not cache across users at all.</li>
+<li>Test with adversarial accounts: narrow-access users, revoked users, conflict-walled users, and verify zero restricted chunks in context, citations, counts and logs.</li>
+<li>Log who retrieved which chunk IDs for audit, and review break-glass usage as a standing agenda item.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenSearch documentation, "Document-level security" — https://docs.opensearch.org/latest/security/access-control/document-level-security/</li>
+<li>NIST, "Role Based Access Control" project — https://csrc.nist.gov/projects/role-based-access-control</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Enforce ACLs in retrieval, before context; output filtering is backstop only.</li>
@@ -556,7 +600,7 @@ enforce in: index metadata + query filter + citation rendering + cache keys</cod
 <li>Canary restricted documents probed continuously by test users.</li>
 </ul></article><nav class='pager'><a href='0055-citations-and-groundedness.html'>&larr; Citations and groundedness</a><a class='next' href='0057-multi-source-enterprise-search.html'>Multi-source/enterprise search &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#pre-filtering-versus-post-filtering-and-the-recall-arithmetic'>Pre-filtering versus post-filtering, and the recall arithmetic</a><a class='toc-3' href='#sensitivity-analysis-hypothetical'>Sensitivity analysis (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

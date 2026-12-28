@@ -4,6 +4,9 @@
 <title>Proactive/background agents · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="proactive-background-agents">Proactive/background agents</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Proactive/background agents</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,634 words · ~8 min read</div><article><h1 id="proactive-background-agents">Proactive/background agents</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A proactive or background agent acts without a user prompt in the moment: it wakes on a schedule, an event, or a threshold crossing, does work — monitoring, researching, drafting, reconciling — and surfaces results or requests approval asynchronously. The user delegates an outcome and a mandate ("watch competitor pricing and alert me on changes over 5%") rather than issuing each step. Its defining design problem is initiative: acting enough to be useful, never so much that it surprises, spams, or spends without consent.</p>
@@ -494,7 +497,21 @@ notify only if expected_value(alert) &gt; interruption_cost
 <p>Mandate design specifies scope (which data, which actions), budgets (tokens, money, actions per day), approval gates (draft vs send), quiet hours, and expiry (mandates should lapse and be renewed, not run forever). Observability must be retrospective: an activity log the user can audit — what ran, what it read, what it changed, what it cost — because trust in unsupervised work comes from inspectability after the fact.</p>
 <p>Cost control differs from interactive use: a runaway loop at 3 a.m. burns budget with no user present to stop it. Hard caps per run and per day, circuit breakers on repeated failures, and dead-letter handling for poison inputs are mandatory, not polish.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Trigger: schedule/event</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Load state, gather</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Act / notify / stay silent</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Value beats interruption cost?</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------+
 | Trigger: schedule/event        |
 +--------------------------------+
                  |
@@ -513,7 +530,7 @@ notify only if expected_value(alert) &gt; interruption_cost
 | Value beats interruption cost? |
 +--------------------------------+
                  |
-               `-- fail / no: block, escalate, or roll back</code></pre>
+               `-- fail / no: block, escalate, or roll back</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a sales-ops background agent watches CRM accounts for risk signals — champion left the company, usage dropped 30%, support escalations rose. It runs nightly over 2,000 accounts. Version one alerts on any signal: 140 alerts a week, account owners ignore them within a fortnight. Version two scores combined signals, alerts only the top tier (about 12 a week), digests the rest weekly, and suppresses repeats for 14 days. Hypothetical outcome: alert-to-action rate rises from 9% to 61%, and two churn saves are attributed in a quarter. The model did not improve; the interruption policy did.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -539,6 +556,18 @@ notify only if expected_value(alert) &gt; interruption_cost
 <p><strong>Q3. How do you prevent runaway cost overnight?</strong> Hard per-run/per-day budgets enforced outside the model, step caps, circuit breakers on repeated failure, and alerts on spend velocity.</p>
 <p><strong>Q4. How does the user stay in control?</strong> Explicit mandate with scope, budget, approval gates, quiet hours, expiry, pause/kill switch, and a readable activity log.</p>
 <p><strong>Q5. How do you evaluate it?</strong> Alert precision and action rate, task completion, cost per run, duplicate-action rate, and user mute/opt-out rate as the ultimate trust signal.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A proactive agent's core decision — interrupt or stay silent — is a classification problem governed by base rates, and base rates are brutal. Suppose a genuinely urgent event occurs on 0.5% of account-days, and the agent's detector has 90% sensitivity and 95% specificity. By Bayes' rule, the probability an alert is real is</p>
+<div class="math-display">\[P(\text{real}\mid\text{alert})=\frac{0.9\times0.005}{0.9\times0.005+0.05\times0.995}\approx\frac{0.0045}{0.0543}\approx8.3\%.\]</div>
+<p>Eleven of twelve interruptions are false, and users will mute the agent within weeks regardless of how good the demo felt. Raising specificity to 99.5% lifts precision to about 47% — still half false. This is why proactive systems live or die on precision engineering: combining independent signals, requiring persistence across two checks, and reserving interruption for the tier where precision is demonstrably high, while everything else goes to a digest the user reads on their own schedule.</p>
+<p><strong>Second worked example (hypothetical).</strong> An agent watches 2,000 accounts nightly for churn risk; true churn events run at 10 per week. Version one alerts on any single signal: 140 alerts weekly, of which 8 are real — 6% precision, and owners stop opening them. Version two requires two independent signals (usage drop plus champion departure, say) or one signal persisting three days: 14 alerts weekly, 7 real, 50% precision, while recall falls from 80% to 70%. Expected value decides: if catching a churn event early saves $3,000 in expectation and each alert costs 20 minutes of owner time valued at $25, version one nets $8\times3000-140\times25=$20{,}500$ on paper but zero in practice once ignored; version two nets $7\times3000-14\times25=$20{,}650$ and stays trusted. Sensitivity: if alert cost is really 45 minutes including context-switching, version one's net falls by a further $2,300 while version two barely moves — interruption cost estimation is where these business cases are won and lost.</p>
+<p>The mandate is the contract that makes proactivity legitimate: scope (what it may read), actions (what it may do without asking), budget, quiet hours, expiry, and a kill switch. Triggers need deduplication and idempotency because events arrive at-least-once: the same threshold crossing observed by two runs must not send two messages or place two orders. State must carry timestamps, since acting on a stale snapshot — reordering stock already replenished, alerting on a resolved incident — is the signature background-agent embarrassment; re-verify current state immediately before any irreversible action. Cost control is structural, not hopeful: per-run and per-day caps enforced outside the model, step limits, and circuit breakers that trip on repeated failure or spend velocity, because nobody is watching at 3 a.m. when a loop decides to re-read the entire CRM.</p>
+<p>Edge cases: alert storms during incidents, when every account trips simultaneously and the agent must aggregate rather than amplify; feedback loops, where the agent's own actions (a discount email) trigger its own sensors; mandate creep as users casually widen scope in chat without revisiting budget or approval gates; and silent death, where a broken trigger means weeks of no alerts that look exactly like calm — heartbeat reporting ("checked 2,000 accounts, nothing to report") distinguishes the two. Decision rules: optimise precision at the interruption tier and recall in the digest; measure action rate per alert and mute rate as the ultimate trust metrics; expire mandates and re-confirm them; log every read, decision, action, and cost so trust can be audited retrospectively; and make pause and kill one click, tested, and actually effective within one run cycle.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic, How we built our multi-agent research system</a></li>
+<li><a href="https://docs.temporal.io/">Temporal documentation (durable execution)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Triggers: schedule, event, threshold, chain; always with durable state + idempotency.</li>
@@ -550,7 +579,7 @@ notify only if expected_value(alert) &gt; interruption_cost
 <li>Kill switch and pause must be one click and actually work.</li>
 </ul></article><nav class='pager'><a href='0079-voice-agents-and-real-time-agents.html'>&larr; Voice agents and real-time agents</a><a class='next' href='0081-agent-failure-modes-loops-tool-misuse-compounding-errors-runaway-cost-and-stop-c.html'>Agent failure modes (loops, tool misuse, compounding errors, runaway cost) and stop conditions &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
