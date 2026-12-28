@@ -555,8 +555,8 @@ gate: auto-allow (read, reversible) | confirm (write, bounded) | human-approve (
 <p>If an action is irreversible or moves money above your stated threshold, then bind human approval to the exact hashed payload and revalidate state at execution. If a tool accepts free-form URLs, SQL, shell or file paths, then replace it with a narrow typed operation or place it behind an allowlist proxy. If approvers exceed roughly 40 decisions a day each, then raise thresholds or add velocity limits instead of accepting rubber-stamping. If credentials outlive the task or exceed the user's own permissions, then reissue them scoped, short-lived and on-behalf-of the principal. If code execution is offered, then run it ephemeral with no secrets, capped resources and egress denied by default, including DNS. If you cannot reconstruct from logs who approved what, with which arguments, then the agent is not ready for write access to production systems.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>NIST SP 800-207: Zero Trust Architecture — https://csrc.nist.gov/pubs/sp/800/207/final</li>
-<li>RFC 6749: The OAuth 2.0 Authorization Framework — https://www.rfc-editor.org/rfc/rfc6749</li>
+<li>NIST SP 800-207: Zero Trust Architecture — <a href="https://csrc.nist.gov/pubs/sp/800/207/final">https://csrc.nist.gov/pubs/sp/800/207/final</a></li>
+<li>RFC 6749: The OAuth 2.0 Authorization Framework — <a href="https://www.rfc-editor.org/rfc/rfc6749">https://www.rfc-editor.org/rfc/rfc6749</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

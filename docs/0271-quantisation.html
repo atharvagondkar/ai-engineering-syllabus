@@ -554,8 +554,8 @@ memory ~= params * bits / 8   (plus scales/zero-points overhead)
 <p>If the model fits in FP8 or INT8 on hardware you already own, then prefer that over INT4; the quality risk is near zero and kernels are mature. If INT4 is required to fit, then keep embeddings and the output head at 8 or 16 bits and use group size 64 rather than 128 when the extra ~6% memory is affordable. If your golden set shows any exact-match slice (arithmetic, extraction, code) dropping more than 2 percentage points versus the bf16 reference, then route that slice to a higher-precision deployment instead of accepting a blended average. If decode throughput improves by less than 1.3× after quantising, then suspect a fallback kernel and profile before blaming the format. If calibration data cannot match production language and length, then choose AWQ-style activation-aware scaling with whatever representative traffic you can legally sample, and re-validate monthly.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers — https://arxiv.org/abs/2210.17323</li>
-<li>AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration — https://arxiv.org/abs/2306.00978</li>
+<li>GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers — <a href="https://arxiv.org/abs/2210.17323">https://arxiv.org/abs/2210.17323</a></li>
+<li>AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration — <a href="https://arxiv.org/abs/2306.00978">https://arxiv.org/abs/2306.00978</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

@@ -566,8 +566,8 @@ pipeline: query -&gt; [BM25 top-100] + [dense top-100] -&gt; RRF fuse
 <p>Rules: if exact-identifier queries exceed roughly 15% of traffic or carry disproportionate value, then lexical retrieval and identifier-preserving analysis are mandatory, not optional. If candidate recall@50 is below target, then deepen pools or fix retrievers before blaming the reranker. If fusion underperforms the better single system on a slice, then adjust \(k\) or add a slice-specific boost rather than abandoning hybrid globally. If filters can exclude most of the corpus for a given user, then push them into both searches and measure recall under realistic filter selectivity. If rewriting or HyDE is proposed, then gate it by query class and require slice-level gains, with identifier queries excluded by default. If rerank latency threatens the budget, then cut rerank depth before cutting retrieval depth, because pool recall caps everything downstream.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>The Probabilistic Relevance Framework: BM25 and Beyond: https://doi.org/10.1561/1500000019</li>
-<li>Reciprocal Rank Fusion outperforms Condorcet and individual rank learning methods: https://doi.org/10.1145/1571941.1572114</li>
+<li>The Probabilistic Relevance Framework: BM25 and Beyond: <a href="https://doi.org/10.1561/1500000019">https://doi.org/10.1561/1500000019</a></li>
+<li>Reciprocal Rank Fusion outperforms Condorcet and individual rank learning methods: <a href="https://doi.org/10.1145/1571941.1572114">https://doi.org/10.1145/1571941.1572114</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

@@ -555,8 +555,8 @@ sample from softmax(logits) restricted to allowed_tokens, renormalised</code></p
 <p>If a field's absence is legitimate in more than about 5% of inputs, then make it nullable and measure the null rate; a sudden drop signals hallucinated filling. If parse-or-schema validity is below 99.5% with prompting alone at your volume, then move to constrained decoding rather than adding retries. If repair retries exceed 10% of requests, then fix the schema or prompt instead of paying for a second call forever. If the schema has more than roughly 30 fields or nesting deeper than three levels, then split extraction into staged calls with smaller schemas. If an enum exceeds about 50 values, then retrieve candidates first and constrain to that shortlist. If a downstream action is irreversible, then require semantic validation plus authorisation checks even when schema validity is guaranteed, because validity says nothing about truth.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models — https://arxiv.org/abs/2411.15100</li>
-<li>JSON Schema 2020-12 Core Specification — https://json-schema.org/draft/2020-12/json-schema-core</li>
+<li>XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models — <a href="https://arxiv.org/abs/2411.15100">https://arxiv.org/abs/2411.15100</a></li>
+<li>JSON Schema 2020-12 Core Specification — <a href="https://json-schema.org/draft/2020-12/json-schema-core">https://json-schema.org/draft/2020-12/json-schema-core</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

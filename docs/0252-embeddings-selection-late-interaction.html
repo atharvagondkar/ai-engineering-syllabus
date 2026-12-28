@@ -560,8 +560,8 @@ ColBERT score(q, d) = sum over query tokens i of max over doc tokens j (q_i . d_
 <p>Thresholds to apply: if a cross-encoder reranker closes most of the gap to late interaction on your golden set, then buy the reranker first and defer multi-vector storage. If corpus size times average chunk tokens pushes late-interaction storage past roughly ten times the single-vector index, then require a measured recall gain of several points to proceed. If any language subset trails the aggregate by more than about five recall points, then evaluate multilingual or language-specific models explicitly. If chunks exceed the model's input limit for more than a small fraction of the corpus, then fix chunking or choose a long-input model before comparing quality. If dimensionality can be truncated Matryoshka-style with under a point of recall loss, then two-stage search usually beats paying full-dimension costs everywhere. If re-embedding migration cannot run dual-index with shadow evaluation, then postpone the model change until it can.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT: https://arxiv.org/abs/2004.12832</li>
-<li>MTEB: Massive Text Embedding Benchmark: https://arxiv.org/abs/2210.07316</li>
+<li>ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT: <a href="https://arxiv.org/abs/2004.12832">https://arxiv.org/abs/2004.12832</a></li>
+<li>MTEB: Massive Text Embedding Benchmark: <a href="https://arxiv.org/abs/2210.07316">https://arxiv.org/abs/2210.07316</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

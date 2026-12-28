@@ -566,8 +566,8 @@ quality gates: empty-text rate, OCR confidence, table-parse success, language mi
 <p>Operational thresholds: if empty or low-text pages exceed roughly 1–2% for a source, then OCR fallback and parser investigation come before any retrieval tuning. If table-bearing documents drive a meaningful share of questions, then require layout-aware parsing with header repetition and measure table-question accuracy separately. If source-versus-index count drift exceeds about 0.5%, then alert and reconcile, because silent sync breakage compounds. If permission changes are not reflected within minutes for sensitive corpora, then treat ACL sync as a security bug, not a freshness preference. If near-duplicates exceed a few percent of the corpus, then canonicalise before indexing so top-k is not five copies of one document. If a parser upgrade is proposed, then re-run ingestion quality gates on a sampled audit set and compare ceilings, not just downstream vibes.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Docling Technical Report: https://arxiv.org/abs/2408.09869</li>
-<li>Apache Tika project: https://tika.apache.org/</li>
+<li>Docling Technical Report: <a href="https://arxiv.org/abs/2408.09869">https://arxiv.org/abs/2408.09869</a></li>
+<li>Apache Tika project: <a href="https://tika.apache.org/">https://tika.apache.org/</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

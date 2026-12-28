@@ -558,8 +558,8 @@ overlap: 10-20% for fixed-size; structure-aware uses heading context instead</co
 <p>Decision rules: if recall@k failures show subjectless fragments, then add heading paths or contextual prefixes before changing the embedding model. If failures show the right chunk retrieved but answers still wrong, then the reading term dominates — enlarge parents or return more surrounding context rather than shrinking chunks. If the corpus updates hourly or faster, then avoid per-chunk LLM calls in the ingestion path unless their gain is measured and large. If a content type has native structure (tables, code, clauses), then give it a dedicated splitter; one global size is a bug. If overlap exceeds about 20%, then check whether top-k is returning near-duplicates and crowding out diverse evidence. If a strategy change cannot be expressed as movement in recall, answer accuracy, and tokens per query on a golden set, then it is not yet a decision, only a preference.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Anthropic, Contextual Retrieval: https://www.anthropic.com/news/contextual-retrieval</li>
-<li>Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models: https://arxiv.org/abs/2409.04701</li>
+<li>Anthropic, Contextual Retrieval: <a href="https://www.anthropic.com/news/contextual-retrieval">https://www.anthropic.com/news/contextual-retrieval</a></li>
+<li>Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models: <a href="https://arxiv.org/abs/2409.04701">https://arxiv.org/abs/2409.04701</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

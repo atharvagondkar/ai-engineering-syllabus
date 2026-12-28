@@ -560,8 +560,8 @@ idempotency: store(key, request_hash, response) -&gt; replay returns stored resp
 <p>If an operation has side effects and clients may retry, then require idempotency keys with stored outcomes before launch. If retry volume exceeds about 10% of total requests in any five-minute window, then shed retries and surface errors instead of amplifying an outage. If a provider returns 429, then honour Retry-After, apply client-side token-bucket limiting, and queue or degrade rather than retrying immediately. If work takes longer than roughly ten seconds or bursts beyond quota, then move it behind a queue with progress reporting and a dead-letter path. If a webhook can change state, then verify its signature, deduplicate by event ID, process asynchronously and reconcile critical state by polling. If an API change is not purely additive, then version it and run contract tests with consumers before deprecating anything.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>RFC 9110: HTTP Semantics — https://www.rfc-editor.org/rfc/rfc9110</li>
-<li>OpenAPI Specification — https://spec.openapis.org/oas/latest.html</li>
+<li>RFC 9110: HTTP Semantics — <a href="https://www.rfc-editor.org/rfc/rfc9110">https://www.rfc-editor.org/rfc/rfc9110</a></li>
+<li>OpenAPI Specification — <a href="https://spec.openapis.org/oas/latest.html">https://spec.openapis.org/oas/latest.html</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

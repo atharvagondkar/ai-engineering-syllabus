@@ -565,8 +565,8 @@ cache: stable prefix (system+tools+examples) cached; variable suffix uncached</c
 <p>Decision rules: if cache hit rate drops below roughly 80% on a stable workload, then hunt for volatile content in the prefix before negotiating prices. If an eval improvement is smaller than about two standard errors, then enlarge the set or run paired tests instead of shipping on noise. If a category or slice regresses more than a point while the average improves, then block the release until the slice is understood. If a single call's accuracy plateaus after two prompt iterations, then decompose into staged calls with separate evals rather than adding more instructions. If a model upgrade is available, then treat it as a prompt change: full evals, shadow, canary, and only then move the pin. If a rule in the prompt cannot be tied to a measured failure, then it is a candidate for removal at the next revision.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>OpenAI prompt engineering guide: https://platform.openai.com/docs/guides/prompt-engineering</li>
-<li>Anthropic prompt engineering overview: https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview</li>
+<li>OpenAI prompt engineering guide: <a href="https://platform.openai.com/docs/guides/prompt-engineering">https://platform.openai.com/docs/guides/prompt-engineering</a></li>
+<li>Anthropic prompt engineering overview: <a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview">https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

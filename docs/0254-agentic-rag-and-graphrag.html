@@ -575,8 +575,8 @@ graph:    corpus -&gt; entities/edges -&gt; communities -&gt; summaries
 <p>Decision rules: if multi-hop questions are under roughly 5% of traffic, then improve single-pass retrieval and skip the agent loop. If per-hop recall measured on a multi-hop golden set is below about 0.8, then fix the base retriever before adding iterations, because \(r^h\) punishes weak hops. If thematic volume cannot amortise extraction plus refresh within a stated cost per query, then do not build the graph. If the agentic loop exceeds its step or cost budget without sufficiency, then return a partial answer naming the missing evidence instead of searching indefinitely. If corpus churn is high, then prefer agentic retrieval over precomputed graph structure unless refresh is automated and audited. If a router sends traffic to expensive paths, then evaluate the router itself per class, because misrouting factoids to global search burns money and accuracy simultaneously.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>From Local to Global: A Graph RAG Approach to Query-Focused Summarization: https://arxiv.org/abs/2404.16130</li>
-<li>Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection: https://arxiv.org/abs/2310.11511</li>
+<li>From Local to Global: A Graph RAG Approach to Query-Focused Summarization: <a href="https://arxiv.org/abs/2404.16130">https://arxiv.org/abs/2404.16130</a></li>
+<li>Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection: <a href="https://arxiv.org/abs/2310.11511">https://arxiv.org/abs/2310.11511</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

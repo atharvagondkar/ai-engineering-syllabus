@@ -560,8 +560,8 @@ online/offline skew = same feature name, different computation or freshness</cod
 <p>If a feature cannot be computed identically offline and online from one definition, then do not ship it until the feature store owns both paths. If freshness lag p95 exceeds the SLA your product promises, then alert on lag and degrade gracefully — stale answers labelled as such beat confident wrong ones. If a pipeline change alters historical values, then version the dataset, notify consumers and keep the prior snapshot reproducible. If reprocessing cost dominates a pipeline's budget, then add change detection and incremental processing before scaling compute. If deletes cannot propagate to features, indexes and backups within your policy window, then stop ingesting personal data into that pipeline. If row counts, null rates or distributions step-change beyond agreed thresholds, then quarantine the partition and fail the run loudly rather than poisoning downstream models.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Apache Kafka Documentation — https://kafka.apache.org/documentation/</li>
-<li>Feast Feature Store Documentation — https://docs.feast.dev/</li>
+<li>Apache Kafka Documentation — <a href="https://kafka.apache.org/documentation/">https://kafka.apache.org/documentation/</a></li>
+<li>Feast Feature Store Documentation — <a href="https://docs.feast.dev/">https://docs.feast.dev/</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
