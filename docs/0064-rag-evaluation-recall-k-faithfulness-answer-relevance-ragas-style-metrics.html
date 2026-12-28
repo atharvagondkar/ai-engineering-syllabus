@@ -489,7 +489,7 @@
 <h2 id="intuition">Intuition</h2>
 <p>A RAG system is a relay team: retrieval runs the first leg, generation the second. Timing only the finish line tells you the team is slow, not who dropped the baton. Stage metrics localise the loss so effort goes to the leg that is actually failing.</p>
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
-<p>Build a labelled set: questions, gold relevant chunks or documents, and reference answers. Retrieval: hit-rate@k (often loosely called recall@k) is the fraction of questions whose gold evidence appears in top k; strict recall@k is relevant retrieved divided by all relevant items; nDCG rewards ranking relevant items higher with graded relevance. Generation, RAGAS-style (metric names/definitions per Ragas documentation, https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/ — verify current docs): faithfulness decomposes the answer into claims and checks each against retrieved context; answer relevance compares the answer (or questions regenerated from it) to the original query; context recall checks whether retrieved context covers the reference answer's claims; context precision checks whether top-ranked chunks are the relevant ones.</p>
+<p>Build a labelled set: questions, gold relevant chunks or documents, and reference answers. Retrieval: hit-rate@k (often loosely called recall@k) is the fraction of questions whose gold evidence appears in top k; strict recall@k is relevant retrieved divided by all relevant items; nDCG rewards ranking relevant items higher with graded relevance. Generation, RAGAS-style (metric names/definitions per Ragas documentation, <a href="https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/">https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/</a> — verify current docs): faithfulness decomposes the answer into claims and checks each against retrieved context; answer relevance compares the answer (or questions regenerated from it) to the original query; context recall checks whether retrieved context covers the reference answer's claims; context precision checks whether top-ranked chunks are the relevant ones.</p>
 <pre><code>hit-rate@k = questions with gold evidence in top-k / all questions  (often loosely called recall@k; strict recall@k = relevant retrieved / all relevant — state which you use)
 faithfulness = supported claims / total claims in answer
 context recall = reference claims covered by context / total reference claims
@@ -576,8 +576,8 @@ report with slices: question type, source, language, answerable vs unanswerable<
 <p>Decision rules: gate releases on pre-registered thresholds per metric and slice, with sample sizes printed beside every number; require paired significance, or a minimum discordant-question count, before claiming a retrieval improvement; sweep \(k\) jointly against faithfulness and cost; recalibrate judges whenever judge model, decomposition prompt, or answer style changes; and keep a sealed split that tuning never touches. Treat any single blended score as a reporting convenience, never as the gate.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Es et al., "RAGAS: Automated Evaluation of Retrieval Augmented Generation" — https://arxiv.org/abs/2309.15217</li>
-<li>Ragas documentation, "Available metrics" — https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/</li>
+<li>Es et al., "RAGAS: Automated Evaluation of Retrieval Augmented Generation" — <a href="https://arxiv.org/abs/2309.15217">https://arxiv.org/abs/2309.15217</a></li>
+<li>Ragas documentation, "Available metrics" — <a href="https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/">https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

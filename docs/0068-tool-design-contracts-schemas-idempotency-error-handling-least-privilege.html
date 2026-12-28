@@ -576,8 +576,8 @@ least privilege: per-tool credentials scoped to minimal data/actions, user-conte
 <p>Decision rules: classify every tool as read, reversible write, irreversible write, or financial, and attach controls by class — idempotency keys and confirmation for all writes, approval thresholds derived from expected-loss arithmetic for financial tools, audit logging everywhere. Require enums, IDs, and unit-suffixed fields wherever the domain allows; validate server-side regardless of schema promises. Return projected, paginated results with explicit truncation flags. Monitor per-tool error classes and retry rates as design feedback: a fixable-by-model error dominating volume means the schema or description is wrong, not that the model is careless.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Stripe, "Idempotent requests" API reference — https://docs.stripe.com/api/idempotent_requests?lang=java</li>
-<li>JSON Schema project, specification — https://json-schema.org/specification</li>
+<li>Stripe, "Idempotent requests" API reference — <a href="https://docs.stripe.com/api/idempotent_requests?lang=java">https://docs.stripe.com/api/idempotent_requests?lang=java</a></li>
+<li>JSON Schema project, specification — <a href="https://json-schema.org/specification">https://json-schema.org/specification</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

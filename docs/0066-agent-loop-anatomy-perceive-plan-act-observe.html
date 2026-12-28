@@ -580,8 +580,8 @@ termination: goal check, step/cost budget, no-progress detection, human stop</co
 <p>Decision rules: set three budgets — steps, tokens or cost, wall-clock — enforced by the harness, with the model informed of remaining budget so it can pace. Trigger compaction at a fixed fraction of the context window (60–70% is a workable starting rule) rather than on overflow errors. Require an independent termination check wherever the goal is machine-verifiable, and a no-progress detector plus human escalation path where it is not. Log every \((c_t \text{ summary}, a_t, o_t, \text{cost})\) tuple; without trajectories, loop tuning is anecdote. Evaluate changes on success rate, steps-to-success, and cost per success together, since a loop change that raises success by spending triple the tokens is a trade-off, not an improvement.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Yao et al., "ReAct: Synergizing Reasoning and Acting in Language Models" — https://arxiv.org/abs/2210.03629</li>
-<li>Shinn et al., "Reflexion: Language Agents with Verbal Reinforcement Learning" — https://arxiv.org/abs/2303.11366</li>
+<li>Yao et al., "ReAct: Synergizing Reasoning and Acting in Language Models" — <a href="https://arxiv.org/abs/2210.03629">https://arxiv.org/abs/2210.03629</a></li>
+<li>Shinn et al., "Reflexion: Language Agents with Verbal Reinforcement Learning" — <a href="https://arxiv.org/abs/2303.11366">https://arxiv.org/abs/2303.11366</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

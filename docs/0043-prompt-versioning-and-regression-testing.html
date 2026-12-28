@@ -576,8 +576,8 @@ canary: 5% traffic -&gt; compare live metrics -&gt; 25% -&gt; 100%, auto-rollbac
 <p>Decision rules: block promotion on any new critical-safety failure regardless of aggregate gain; require paired significance or a pre-registered minimum effect for quality claims; set slice thresholds scaled to slice size, using counts of new failures for small slices. Refresh a rotating portion of the suite from production monthly and keep a sealed holdout touched only at release gates. Re-run the full suite on model-snapshot changes even when the prompt is untouched. If the suite cannot detect the effect size you care about, say so in the release note rather than implying the gate verified safety it was too small to see.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>OpenAI Evals framework — https://github.com/openai/evals</li>
-<li>Liang et al., "Holistic Evaluation of Language Models" (HELM) — https://arxiv.org/abs/2211.09110</li>
+<li>OpenAI Evals framework — <a href="https://github.com/openai/evals">https://github.com/openai/evals</a></li>
+<li>Liang et al., "Holistic Evaluation of Language Models" (HELM) — <a href="https://arxiv.org/abs/2211.09110">https://arxiv.org/abs/2211.09110</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

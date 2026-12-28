@@ -582,8 +582,8 @@ retry cost: E[attempts] = 1/(1-p_fail); p_fail=0.05 -&gt; 1.05 attempts</code></
 <p>Decision rules: use constrained decoding whenever output feeds code, and reserve prompt-only formatting for human-read text. Keep schemas flat where possible, cap nesting depth, prefer enums over free text for closed sets, and make every field required-but-nullable rather than optional, so absence is explicit. Validate semantics after parsing — ranges, cross-field consistency, referential checks against source data — because the grammar cannot know that an end date precedes a start date. Set retry budgets by cost: if \(p_{\text{fail}}\) after repair exceeds roughly 1%, fix the schema or prompt instead of paying for loops. Track three rates separately in production: parse failure, schema failure, and semantic error; conflating them hides which layer is actually broken.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>JSON Schema specification — https://json-schema.org/specification</li>
-<li>OpenAI, "Structured model outputs" — https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=chat</li>
+<li>JSON Schema specification — <a href="https://json-schema.org/specification">https://json-schema.org/specification</a></li>
+<li>OpenAI, "Structured model outputs" — <a href="https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=chat">https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=chat</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
