@@ -4,6 +4,9 @@
 <title>Composition: A2A agent wrapped as an MCP tool (and vice versa) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="composition-a2a-agent-wrapped-as-an-mcp-tool-and-vice-versa">Composition: A2A agent wrapped as an MCP tool (and vice versa)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Composition: A2A agent wrapped as an MCP tool (and vice versa)</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,752 words · ~9 min read</div><article><h1 id="composition-a2a-agent-wrapped-as-an-mcp-tool-and-vice-versa">Composition: A2A agent wrapped as an MCP tool (and vice versa)</h1>
 <h2 id="definition">Definition</h2>
 <p>Wrapper composition bridges protocol ecosystems. An A2A agent wrapped as an MCP tool appears to an MCP-only host as a single callable tool — say <code>research_company(name)</code> — while internally the wrapper creates an A2A task, waits or polls, handles pauses, and returns the artifact as the tool result. Conversely, an MCP server can delegate to A2A agents behind one of its tools. The wrapper's real job is impedance matching: mapping a synchronous, schema-bound tool call onto an asynchronous, stateful task lifecycle without lying about either.</p>
 <h2 id="intuition">Intuition</h2>
@@ -494,7 +497,30 @@
   host retry with same call_id -&gt; same task, no duplicate side effects</code></pre>
 <p>The reverse wrapper — MCP server delegating via A2A — suits hosts that want one governed endpoint: the server enforces auth, budgets and allowlists centrally, then fans out to specialist agents.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Composition: A2A agent wrapped as an MCP tool (and vice versa)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Wrapper = impedance matching: sync tool call async task</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">lifecycle</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Start/poll/answer tool trio for long or pausable tasks</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Idempotency key per tool call</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Translate errors preserving retryable/terminal/pause</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">distinctions</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Composition: A2A agent wrapped as an MCP tool (and vice versa)     |
 +--------------------------------------------------------------------+
                                   |
@@ -518,7 +544,7 @@
 +--------------------------------------------------------------------+
 | 4. Translate errors preserving retryable/terminal/pause            |
 | distinctions                                                       |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: your IDE assistant speaks only MCP, but the compliance-checking agent your team built speaks A2A and takes 2–8 minutes per review. Wrapped naively as a blocking tool, every call hits the host's 60-second timeout and the model retries, creating three duplicate review tasks. Wrapped properly: <code>start_compliance_review(diff)</code> returns a task handle in under a second; <code>get_review(task_id)</code> polls; when the agent pauses to ask "is this customer-facing?", the poll result carries the question and <code>answer_review(task_id, answer)</code> resumes it. Hypothetical result: zero duplicate tasks, review latency unchanged, and the host model can do other work while waiting.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +571,27 @@
 <p><strong>Q3. How do retries stay safe?</strong> Idempotency key from the tool-call ID stored with the task; a retry returns the existing task instead of creating a new one.</p>
 <p><strong>Q4. What errors must survive translation?</strong> Retryable vs terminal, pause questions, and budget/deadline exhaustion — the host model needs these to decide its next step.</p>
 <p><strong>Q5. Who owns auth in the wrapper?</strong> The wrapper authenticates to the A2A agent with its own scoped credentials and authorises MCP callers separately; credentials do not pass through.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="the-impedance-mismatch-quantified">The impedance mismatch, quantified</h3>
+<p>A tool call is synchronous with a host timeout \(T\); an A2A task has a duration distribution. If task duration is roughly exponential with mean \(\mu\), a blocking wrapper succeeds with probability \(P(D \le T) = 1 - e^{-T/\mu}\). With \(\mu = 4\) minutes and a host timeout of 60 seconds, that is \(1 - e^{-0.25} \approx 22\%\) — four of five calls time out, and if the host model retries each timeout, expected duplicate tasks per request follow a geometric pattern that can triple load on the remote agent while producing no usable result. The wrapper's design space is therefore determined by the ratio \(T/\mu\): block only when \(T\) comfortably exceeds typical duration, otherwise return a handle immediately and expose polling or callback tools. Polling interval choice repeats the earlier trade in miniature: polling every \(\Delta\) detects completion with mean delay \(\Delta/2\) and costs \(\mu/\Delta\) calls, each consuming host context tokens — a cost unique to this composition, because every poll result enters the model's context window. Ten polls returning verbose status JSON can cost more tokens than the final artifact, so poll responses should be terse by design: state, progress hint, and nothing else until terminal.</p>
+<div class="math-display">\[P(\text{blocking wrapper succeeds}) = 1 - e^{-T/\mu}, \qquad \text{poll context cost} \approx \frac{\mu}{\Delta} \times \text{tokens per poll}.\]</div>
+<p>Pauses are the second mismatch. Input-required and auth-required have no tool-call analogue; the wrapper must either fail the call with a structured "needs input" result the host model can relay to the user, or hold the task and accept the answer through a companion tool.</p>
+<h3 id="a-second-quantified-example-hypothetical">A second quantified example (hypothetical)</h3>
+<p>Hypothetical: a data-analysis agent taking 30 seconds to 6 minutes (mean 2.5 minutes) is wrapped for an MCP host with a 45-second tool timeout. Blocking succeeds only \(1 - e^{-45/150} \approx 26\%\) of the time. The handle design returns in under a second; the host polls every 20 seconds, averaging about 7 polls per task. At 60 tokens per terse poll response, polling costs roughly 420 context tokens — acceptable — but the first implementation returned full task history at 900 tokens per poll, costing 6,300 tokens and crowding out the analysis itself. Sensitivity check: if a faster model cuts mean duration to 35 seconds, blocking success rises to \(1 - e^{-45/35} \approx 72\%\), still leaving a quarter of calls timing out and retrying; only when mean duration falls under about 12 seconds does blocking exceed 97% success and the handle machinery become unnecessary. The decision is thus a measurement of \(\mu\) against \(T\), revisited whenever the remote agent's speed changes.</p>
+<h3 id="wrapper-failure-modes">Wrapper failure modes</h3>
+<p>Duplicate tasks from host retries are the signature bug: without an idempotency key derived from the tool-call ID, every timeout spawns a fresh remote task, and side-effecting agents (sending email, issuing refunds) execute multiple times. Orphaned tasks are the dual: the host conversation ends, nobody polls again, and the remote task runs to completion consuming budget with no consumer — wrappers need cancellation on abandonment or a TTL the remote agent enforces. Error flattening — every failure becoming "tool error" — destroys the retryable-versus-terminal distinction the host needs.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If \(1 - e^{-T/\mu} &lt; 0.95\) for measured task durations, then return a handle immediately; never block a tool call on a task distribution that mostly outlives the timeout.</li>
+<li>If the host may retry, then derive the A2A idempotency key from the tool-call ID so retries converge on one task.</li>
+<li>If poll responses exceed about 100 tokens, then trim them to state plus progress; context is the scarcest resource in this composition.</li>
+<li>If the remote agent can pause for input or auth, then expose a companion answer tool and structured pause results; do not fail the task for a designed pause.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://a2a-protocol.org/dev/specification/">A2A Protocol specification</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/draft/architecture">Model Context Protocol — Architecture</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Wrapper = impedance matching: sync tool call ↔ async task lifecycle.</li>
@@ -562,7 +609,7 @@
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0310-composition-mcp-tools-inside-an-a2a-agent.html'>&larr; Composition: MCP tools inside an A2A agent</a><a class='next' href='0312-agent-gateway-router-ag-ui-acp-anp-awareness.html'>Agent gateway/router, AG-UI, ACP/ANP awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#the-impedance-mismatch-quantified'>The impedance mismatch, quantified</a><a class='toc-3' href='#a-second-quantified-example-hypothetical'>A second quantified example (hypothetical)</a><a class='toc-3' href='#wrapper-failure-modes'>Wrapper failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

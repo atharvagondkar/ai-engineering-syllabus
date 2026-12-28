@@ -4,6 +4,9 @@
 <title>Context engineering for harnesses · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="context-engineering-for-harnesses">Context engineering for harnesses</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Context engineering for harnesses</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,626 words · ~8 min read</div><article><h1 id="context-engineering-for-harnesses">Context engineering for harnesses</h1>
 <h2 id="definition">Definition</h2>
 <p>Context engineering is the harness discipline of deciding, at every step, exactly what enters the model's context window: system prompt, tool schemas, retrieved documents, conversation history, scratchpad and tool results — in what order, with what authority labels, and at what token cost. It supersedes prompt engineering as the operative skill because in agent systems the prompt is a small, static fraction of a large, dynamically assembled context.</p>
 <h2 id="intuition">Intuition</h2>
@@ -495,7 +498,27 @@ hard rules: untrusted content labelled data; constraints at edges;
             secrets never enter context; PII minimised per step</code></pre>
 <p>Instrument composition per step — token counts by component, logged with the trace — or optimisation is guesswork.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Context engineering for harnesses</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Assemble context deliberately per step</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Authority labels: system &gt; user &gt; tool/document data (never</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">instructions)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Prune tool schemas, summarise history, cap and rerank evidence</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Constraints at context edges</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Context engineering for harnesses                                  |
 +--------------------------------------------------------------------+
                                   |
@@ -518,7 +541,7 @@ hard rules: untrusted content labelled data; constraints at edges;
                                   v
 +--------------------------------------------------------------------+
 | 4. Constraints at context edges                                    |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a support agent's context averaged 28k tokens per step: system 2k, 46 tool schemas 9k, full history 8k, retrieved docs 6k, tool results 3k. Instrumentation plus ablation showed: pruning tool schemas to the 8 relevant per phase saved 7k with no quality change; summarising history older than 6 turns saved 5k; capping retrieved docs at 4 chunks with reranking saved 2k and slightly improved accuracy. Result: 14k tokens per step, hypothetical 48% cost reduction, latency down, eval pass rate unchanged at 87%. The exercise — cut tokens 30% without quality loss — succeeded because measurement preceded cutting.</p>
 <p>Context assembly should be versioned like code: templates, ordering rules and pruning policies change behaviour as surely as model swaps, so they belong in version control with eval gates on changes. When quality regresses, the first diagnostic question is what the context actually contained at the failing step — which is answerable only if composition snapshots are stored with traces, redacted appropriately.</p>
@@ -546,6 +569,20 @@ hard rules: untrusted content labelled data; constraints at edges;
 <p><strong>Q3. How do you handle untrusted content?</strong> Structural labelling as data, instruction hierarchy enforcement, and policy checks before tool calls — never relying on the model to distinguish.</p>
 <p><strong>Q4. Where do constraints go in a long context?</strong> At the edges — system prompt and near the current task — with evidence adjacent to the question it supports.</p>
 <p><strong>Q5. How many tools should be in context?</strong> As few as the phase needs; large tool sets degrade selection accuracy and burn tokens. Route or load on demand.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Context engineering is allocation under a budget with diminishing and sometimes negative returns. Every block — instructions, tool schemas, history, retrieved documents, examples — competes for window space and for the model's attention. If relevant signal is \(S\) tokens and distracting material is \(D\), answer quality often tracks a ratio more than an absolute count, and position matters: material in the middle of a long context is used less reliably than material at the start or end. Token cost is also quadratic in effect when a large static prefix is resent every step of a loop, so a 5k-token saving per step over 20 steps is 100k tokens per task, not 5k.</p>
+<div class="math-display">\[C_{\text{task}}\approx\sum_{t=1}^{T}\bigl(P+H_t+R_t\bigr),\qquad \text{signal ratio}=\frac{S}{S+D}\]</div>
+<p>where \(P\) is the fixed prefix, \(H_t\) history, and \(R_t\) retrieved material at step \(t\). Prompt caching softens the cost of a stable \(P\) but not its attention cost, and any edit early in the prefix can invalidate the cache for everything after it. Ordering blocks by stability — static instructions first, volatile tool results last — is thus both a cost and a quality decision.</p>
+<p><strong>Second hypothetical (distinct from the support-agent example above).</strong> A legal-research harness assembles 60k tokens per query: 3k instructions, 12k tool schemas, 35k retrieved passages, 10k history. Ablation in this hypothetical shows cutting retrieved passages from 35k to 14k by reranking and deduplication raises citation accuracy from 81% to 86%, because near-duplicate passages from superseded drafts were crowding out current text. Pruning tool schemas to the six tools used in this phase saves another 9k with no measured change. Sensitivity: if retrieval recall is poor and the decisive passage ranks below the cut, the same pruning drops accuracy to 74%; the safe threshold depends on recall at the chosen cutoff, so the team keeps 14k only while recall@cutoff stays above 92% on a labelled set. Context reduction is an empirical claim per corpus, not a universal virtue.</p>
+<p>Edge cases: instructions and retrieved text conflict, and the model follows the retrieved imperative; a tool schema description is stale relative to the deployed tool; examples in context teach a format that contradicts the current output contract; user data in context is treated as instruction; and summarised history drops a negation, flipping a constraint. Multilingual or code-heavy contexts also tokenise less efficiently, so budgets set on English prose silently overflow on other content.</p>
+<p>Decision rules: if a context block cannot show measured value in ablation, then remove or shrink it before enlarging the window. If signal ratio falls because retrieval returns near-duplicates, then deduplicate and rerank before adding passages. If decisive facts may sit mid-context, then place task-critical constraints at the end as well as the start. If prefix edits invalidate cache more than about 20% of steps, then reorder blocks by stability. If recall at the retrieval cutoff is below 90%, then widen retrieval or improve ranking rather than compressing harder.</p>
+<p>Context assembly should be versioned and observable like code. Log the exact blocks, order, token counts, and truncation decisions for sampled runs so a quality regression can be traced to a context change rather than blamed on the model. Maintain a small golden set of tasks with known decisive facts, and run it whenever retrieval, summarisation, or tool schemas change; context edits are behaviour changes and deserve regression tests. Treat third-party content as data with provenance labels, delimit it clearly, and never let retrieved text silently override system or developer instructions. The harness, not the model, owns these guarantees.</p>
+<p>Budget context per phase rather than per task, since planning, execution, and verification need different blocks and rarely benefit from carrying one another's full material.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2307.03172">Lost in the Middle: How Language Models Use Long Contexts</a></li>
+<li><a href="https://arxiv.org/abs/2310.08560">MemGPT: Towards LLMs as Operating Systems</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Assemble context deliberately per step; instrument by component.</li>
@@ -555,7 +592,7 @@ hard rules: untrusted content labelled data; constraints at edges;
 <li>Optimise yield per token with ablation evals, not vibes.</li>
 </ul></article><nav class='pager'><a href='0323-agent-loop-design-step-budget-stop-conditions-error-recovery.html'>&larr; Agent loop design: step budget, stop conditions, error recovery</a><a class='next' href='0325-memory-tiers-in-the-harness.html'>Memory tiers in the harness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

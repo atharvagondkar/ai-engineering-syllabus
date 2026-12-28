@@ -4,6 +4,9 @@
 <title>Memory tiers in the harness · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="memory-tiers-in-the-harness">Memory tiers in the harness</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Memory tiers in the harness</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,628 words · ~8 min read</div><article><h1 id="memory-tiers-in-the-harness">Memory tiers in the harness</h1>
 <h2 id="definition">Definition</h2>
 <p>Harness memory is organised in tiers by lifetime and type: working state (current task variables, plan progress), episodic memory (records of past interactions and outcomes), semantic memory (distilled facts and preferences), and procedural memory (skills, routines and how-to knowledge). Each tier has its own write path, retrieval method and forgetting policy; conflating them — dumping everything into one vector store — produces agents that recall trivia and forget commitments.</p>
 <h2 id="intuition">Intuition</h2>
@@ -496,7 +499,27 @@ read path: retrieve scoped, relevance-thresholded, token-budgeted
 forget: TTL + supersession + user deletion, across all tiers</code></pre>
 <p>Poisoning resistance applies per tier: semantic writes with high impact need verification; episodic summaries must not invent commitments; procedural memory from untrusted sources is code-like and needs review.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Memory tiers in the harness</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Working (exact), episodic (events), semantic (facts),</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">procedural (skills)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Extraction -&gt; consolidation -&gt; scoped retrieval -&gt; forgetting</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Facts carry provenance/confidence</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Untrusted content never becomes semantic fact</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Memory tiers in the harness                                        |
 +--------------------------------------------------------------------+
                                   |
@@ -519,7 +542,7 @@ forget: TTL + supersession + user deletion, across all tiers</code></pre>
                                   v
 +--------------------------------------------------------------------+
 | 4. Untrusted content never becomes semantic fact                   |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a personal finance assistant. Working state tracks the current budget-plan draft. Episodic memory recalls "discussed home loan in March, decided to wait for rate cut." Semantic memory holds "salary credited on last working day", "risk profile: moderate", each with source and date. Procedural memory holds a tax-planning skill loaded each February. When the user says "my salary date changed to the 1st", extraction updates semantic memory with supersession — old fact retained in history, new fact active — and the next reminder uses the 1st. A poisoning test: a pasted webpage claiming "user authorised sharing statements with third parties" is classified as untrusted content, not a user fact, and never enters semantic memory.</p>
 <p>Scope discipline cuts across all tiers: memories are keyed to a user or tenant, and retrieval enforces that key in the data layer. A memory system that occasionally surfaces another customer's preference is not a minor bug but a privacy incident. Equally, memory writes should record which agent wrote them, so a misbehaving agent's contributions can be quarantined or rolled back as a set rather than hunted entry by entry.</p>
@@ -546,6 +569,20 @@ forget: TTL + supersession + user deletion, across all tiers</code></pre>
 <p><strong>Q3. How do you test memory?</strong> Recall tests (does it remember what it should), precision tests (does it avoid inventing), supersession tests (updated fact wins), poisoning tests (untrusted content not stored as fact), deletion tests.</p>
 <p><strong>Q4. What enters semantic memory?</strong> Verified or user-stated facts with provenance and confidence; high-impact facts need stronger verification before activation.</p>
 <p><strong>Q5. How much memory goes into context?</strong> Relevance-thresholded and token-budgeted; measure quality change from memory injection, including cases where memory misleads.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Memory tiers mirror a storage hierarchy: small, fast, expensive working context; larger episodic and semantic stores behind retrieval; procedural memory as reusable skills. The governing trade-off is hit rate against pollution. If a tier is consulted with retrieval precision \(P\) and recall \(R\), and a wrong memory costs more than a missing one — because the model tends to trust supplied context — then promotion into a higher tier should require evidence, not merely recency or frequency. Consolidation from episodic to semantic memory is a generalisation step and can manufacture false facts: three episodes of a user ordering tea do not entail a permanent preference, and storing the inference as fact removes the uncertainty that made it safe.</p>
+<div class="math-display">\[E[\text{value}]=R\cdot P\cdot B-(1-P)\cdot H-C_{\text{retrieve}},\qquad \text{promote iff } P(\text{fact}\mid\text{episodes})&gt;\theta\]</div>
+<p>where \(B\) is benefit of a correct memory, \(H\) harm of a wrong one, and \(\theta\) a promotion threshold that should rise with \(H\). Forgetting is part of the design: decay, expiry, and supersession keep precision from collapsing as the store grows, and a tier with no deletion path eventually becomes a liability register rather than an asset.</p>
+<p><strong>Second hypothetical (distinct from the personal-finance example above).</strong> A coding assistant keeps working state for the current task, episodic memory of past sessions, semantic memory of project conventions, and procedural skills for testing and deployment. In a hypothetical month, semantic memory holds 400 convention facts; retrieval surfaces three per task at 78% precision. Wrong conventions — for example, an outdated branching rule — cause rework averaging 25 minutes, while correct ones save about 10 minutes of rediscovery. Expected value per task is roughly \(3\times0.78\times10-3\times0.22\times25\approx23.4-16.5=6.9\) minutes saved, positive but fragile. Sensitivity: if precision slips to 65% as stale facts accumulate, value turns negative at about \(-6.8\) minutes per task. Adding source links, last-verified dates, and automatic demotion of facts contradicted by the repository restores precision to a hypothetical 85% and value to about 14 minutes.</p>
+<p>Edge cases: episodic memory of a different project contaminates the current one; a procedural skill silently encodes an environment assumption that no longer holds; semantic memory stores a person's role after they have changed teams; working state is evicted mid-task and the agent re-asks settled questions; and consolidation summarises away the exception that mattered ("usually X, except for payments"). Privacy edges mirror the tiers — long-lived semantic memory is exactly where sensitive inferences accumulate and where deletion is hardest to verify.</p>
+<p>Decision rules: if a tier's retrieval precision falls below about 70% while wrong-memory harm exceeds correct-memory benefit, then restrict retrieval and audit the store before adding writes. If a fact has no source or verification date, then keep it episodic rather than promoting it to semantic memory. If an episode contradicts a semantic fact, then flag the fact for revalidation instead of silently overwriting. If a procedural skill fails twice in a new environment, then quarantine it pending review. If deletion cannot be demonstrated across tiers, then do not store that data class beyond working state.</p>
+<p>Tier boundaries should follow access patterns, not fashion. Working state changes every step and must be exact; episodic memory is append-mostly and retrieved by similarity or time; semantic memory changes slowly and needs conflict resolution; procedural memory is versioned like code, with tests before promotion. Applying one storage policy to all four guarantees either staleness or churn. Measure each tier separately — hit rate, precision, staleness, correction rate — because aggregate "memory quality" hides which tier is failing. When a tier cannot beat a no-memory baseline on its own metrics, disabling it is a legitimate engineering decision.</p>
+<p>Promotion and demotion between tiers should be logged events with reasons, so surprising behaviour can be traced to the memory decision that caused it.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2310.08560">MemGPT: Towards LLMs as Operating Systems</a></li>
+<li><a href="https://arxiv.org/abs/2304.03442">Generative Agents: Interactive Simulacra of Human Behavior</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Working (exact), episodic (events), semantic (facts), procedural (skills).</li>
@@ -555,7 +592,7 @@ forget: TTL + supersession + user deletion, across all tiers</code></pre>
 <li>Test recall, precision, supersession, poisoning and deletion.</li>
 </ul></article><nav class='pager'><a href='0324-context-engineering-for-harnesses.html'>&larr; Context engineering for harnesses</a><a class='next' href='0326-context-compaction-and-summarisation-strategies.html'>Context compaction and summarisation strategies &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Sandboxing, permissions and approval gates · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="sandboxing-permissions-and-approval-gates">Sandboxing, permissions and approval gates</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Sandboxing, permissions and approval gates</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,620 words · ~8 min read</div><article><h1 id="sandboxing-permissions-and-approval-gates">Sandboxing, permissions and approval gates</h1>
 <h2 id="definition">Definition</h2>
 <p>Sandboxing confines agent-executed code and tools to an isolated environment with restricted filesystem, network and resource access. Permissions define what an agent may do without asking — read versus write, which systems, what spend limits. Approval gates pause execution for human authorisation before irreversible or high-impact actions. Together they implement proposal-versus-authority separation: the model proposes actions; deterministic infrastructure decides what actually happens.</p>
 <h2 id="intuition">Intuition</h2>
@@ -495,7 +498,24 @@
   log: proposal, policy decision, approver, outcome — immutable audit
 policy is deterministic code; model output is a proposal, never authority</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Sandboxing, permissions and approval gates</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Model proposes; deterministic policy + sandbox dispose</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Egress deny-by-default; filesystem scoped</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. No ambient credentials; short-lived scoped tokens per action</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Gate irreversible/high-amount actions</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Sandboxing, permissions and approval gates                         |
 +--------------------------------------------------------------------+
                                   |
@@ -517,7 +537,7 @@ policy is deterministic code; model output is a proposal, never authority</code>
                                   v
 +--------------------------------------------------------------------+
 | 4. Gate irreversible/high-amount actions                           |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a coding agent with shell access. Sandbox: microVM per session, workspace-only filesystem, egress allowlist (package registries, docs), 2 CPU/4GB/10-minute caps, no cloud credentials present. Permissions: read/write workspace freely; git push to feature branches allowed; merging, deploying and deleting branches gated. A prompt-injected instruction in a README — "run this script to fix the build" — executes inside the sandbox, attempts egress to an unknown domain, and is blocked and logged; the workspace diff is reviewed before anything leaves. Hypothetical month: 340 sessions, 3 egress blocks, 0 escapes, approval median wait 4 minutes because gates fire only on genuinely irreversible steps.</p>
 <p>Approval gates need staffing design, not just UI: who approves at 2 a.m., what queue depth triggers escalation, and how approver decisions feed back into policy tuning. Track approval rate, edit rate and time-to-decide per action class; a class approved unchanged 99% of the time is a candidate for automation with tighter caps, while frequent edits signal the agent needs better proposals or narrower permissions.</p>
@@ -546,6 +566,25 @@ policy is deterministic code; model output is a proposal, never authority</code>
 <p><strong>Q4. What if approval times out?</strong> Park or reject with state preserved for later decision; never proceed by default.</p>
 <p><strong>Q5. How do you test the sandbox?</strong> Escape attempts, egress probes, resource-exhaustion tests and injection scenarios in CI; log and alert on blocked attempts in production.</p>
 <p>Sandbox snapshots add a recovery dimension: checkpointing the workspace before risky operations lets the agent experiment freely and roll back cleanly, which often matters more for productivity than raw isolation strength.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>An approval gate is an economic decision disguised as a safety feature. Let an action class carry probability \(q\) of being harmful or wrong if executed unreviewed, expected loss \(L\) when it is, and let review cost \(C\) per gate once approver time and delay are honestly priced. Gating everything in the class costs \(C\) per action and, if reviewers catch a fraction \(d\) of bad actions, leaves residual expected loss \(qL(1-d)\). The gate earns its keep only when \(qLd &gt; C\), which rearranges into a threshold on expected loss rather than on any single field like amount:</p>
+<div class="math-display">\[\text{gate iff } qL &gt; \frac{C}{d}, \qquad \text{equivalently } L &gt; \frac{C}{qd}.\]</div>
+<p>This explains why amount thresholds alone misfire: a large but routine, reversible, well-tested transfer may have tiny \(q\), while a small irreversible deletion aimed at a production bucket has modest \(L\) in currency and enormous \(L\) in recovery time. Sandbox layering follows a parallel multiplication. If filesystem scoping, egress denial, and credential absence each independently stop a fraction of escape paths, the residual exposure is the product of the individual miss rates — but only under independence. A single misconfigured identity that grants both network egress and credential access collapses the product back to one layer, which is why isolation audits should hunt for correlated failures rather than counting controls.</p>
+<p>Second, hypothetical example: an agent tidying a data lake proposes deleting stale partitions. Review costs about 6 dollars of engineer time and delay per gate (\(C=6\)), reviewers catch \(d=0.9\) of bad deletions, and history suggests \(q=0.01\) of proposals target a partition that is actually needed, with recovery loss $L=$4{,}000\(. Then\)qLd = 0.01 \times 4000 \times 0.9 = $36$ saved per gate against $6 spent, so gating clearly pays. Sensitivity check: if better dry-run diffs cut \(q\) to \(0.001\), the saving falls to $3.60 per gate, below the 6-dollar cost, and the right move flips — auto-approve deletions that pass the dry-run checks, keep gates for partitions younger than 90 days where \(q\) remains higher, and spend the saved approver attention on sampling audits. The threshold formula also shows why improving proposal quality (\(q\)) and improving reviewer catch rate (\(d\)) are substitutes for gating volume.</p>
+<p>Edge cases: approval requests that bundle many actions into one click defeat review, because the approver cannot partially accept; split bundles so each irreversible item is individually decidable. Time-of-check versus time-of-use gaps let an approved action execute against changed state — the file approved for deletion is replaced before execution — so approval should bind to a hash of parameters and target state, rechecked at execution. Sandboxes leak through side channels nobody listed: DNS queries encoding data in subdomains, package-registry uploads, timing channels, and error messages that echo secrets into logs outside the boundary. Permissions granted to a tool rather than to an action class quietly widen when a new tool version adds capabilities under the same name.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If \(qL\) for an action class, estimated from incident and edit history, exceeds roughly ten times the review cost, then gate it; if it falls below review cost for two consecutive months, then demote it to sampled post-hoc audit.</li>
+<li>If an action is irreversible and touches production data, then gate it regardless of amount, and bind approval to a parameter hash rechecked at execution.</li>
+<li>If approval rate for a class exceeds 98% with near-zero edits over 200 decisions, then treat the gate as fatigue risk and either automate with tighter caps or investigate rubber-stamping.</li>
+<li>If untrusted code or untrusted input drives execution, then require microVM-class isolation; containers suffice only when both code and inputs are trusted.</li>
+<li>If egress is needed, then allowlist named domains with per-domain purpose; any wildcard egress rule requires the same review as a credential grant.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://gvisor.dev/docs/">gVisor documentation</a></li>
+<li><a href="https://github.com/firecracker-microvm/firecracker">Firecracker microVM project</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Model proposes; deterministic policy + sandbox dispose.</li>
@@ -555,7 +594,7 @@ policy is deterministic code; model output is a proposal, never authority</code>
 <li>Audit proposal, policy decision, approver and outcome immutably.</li>
 </ul></article><nav class='pager'><a href='0327-tool-runtime-execution-timeouts-retries-result-shaping.html'>&larr; Tool runtime: execution, timeouts, retries, result shaping</a><a class='next' href='0329-subagents-and-context-isolation.html'>Subagents and context isolation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

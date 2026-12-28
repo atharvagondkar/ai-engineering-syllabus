@@ -4,6 +4,9 @@
 <title>Subagents and context isolation · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="subagents-and-context-isolation">Subagents and context isolation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Subagents and context isolation</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,606 words · ~8 min read</div><article><h1 id="subagents-and-context-isolation">Subagents and context isolation</h1>
 <h2 id="definition">Definition</h2>
 <p>Subagents are child agents spawned by a main agent to handle a bounded subtask in a fresh, isolated context window, returning a distilled result. Isolation is the point: the subagent's exploration — file dumps, search results, dead ends — never pollutes the main context, and the main agent's history does not bias or bloat the subagent's work. The main agent briefs, budgets and integrates; the subagent executes and reports.</p>
 <h2 id="intuition">Intuition</h2>
@@ -493,7 +496,27 @@ win iff report quality adequate AND parent context saved &gt; coordination overh
 parallel subagents: latency = max(subagent latencies) + integration</code></pre>
 <p>Choose subagents for volume-heavy, self-contained subtasks: research sweeps, codebase exploration, log analysis, document extraction. Keep tightly-coupled, iterative work in the main context where shared state changes every step.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Subagents and context isolation</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Fresh context per subtask; parent receives distilled report</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">only</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Brief = objective + inputs + schema + evidence + budget</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Parallelise independent subagents</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Cheaper models for volume work</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Subagents and context isolation                                    |
 +--------------------------------------------------------------------+
                                   |
@@ -516,7 +539,7 @@ parallel subagents: latency = max(subagent latencies) + integration</code></pre>
                                   v
 +--------------------------------------------------------------------+
 | 4. Cheaper models for volume work                                  |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a main agent drafting an investment memo spawns three subagents in parallel — financials extraction, competitor scan, regulatory scan — each briefed with schema and 15-step budget on a mid-tier model. Each explores 30–60k tokens of source material; reports return at roughly 1k tokens each with citations. Parent context grows by ~3.5k tokens instead of ~140k, synthesis quality improves because the parent reasons over findings rather than raw dumps, and wall-clock is 2 minutes versus a hypothetical 7 serially. Total spend is higher than a single-agent run that truncates sources, but lower than a single frontier-model run reading everything — and the eval shows fewer missed regulatory items.</p>
 <p>Nested spawning needs a depth limit for the same reason delegation does: subagents spawning subagents multiplies cost and dilutes accountability. Most harnesses cap depth at one or two and require the parent to approve deeper fan-out explicitly, with budgets subdivided at each level so the total remains bounded by the original run's cap.</p>
@@ -543,6 +566,25 @@ parallel subagents: latency = max(subagent latencies) + integration</code></pre>
 <p><strong>Q3. Which model for subagents?</strong> Sized to subtask: cheaper models for search/extraction, stronger for analysis. Parent keeps the strongest reasoning for integration.</p>
 <p><strong>Q4. How do you trust the report?</strong> Schema validation, citation resolution, spot-checks against sources, and confidence/gap fields required in the report format.</p>
 <p><strong>Q5. When do subagents hurt?</strong> Tightly-coupled iterative work, tiny subtasks, or when nuance loss in distillation outweighs context saved.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Isolation pays when the parent's retained context, not total token spend, is the scarce resource. Let a subtask require exploring \(E\) tokens of source material, let the brief cost \(B\) tokens, and let the report return \(R\) tokens. Done inline, the parent carries roughly \(E\) extra tokens through every subsequent reasoning step, so its cost compounds across the remaining \(s\) steps of the run; delegated, the parent carries \(B+R\) while \(E\) is paid once, possibly at a cheaper model's price. A crude break-even, pricing parent tokens at \(c_p\) per token-step and subagent tokens at \(c_c\), is:</p>
+<div class="math-display">\[\text{delegate iff } (E - B - R)\, s\, c_p \;&gt;\; E\, c_c + \text{coordination cost}.\]</div>
+<p>The left side grows with remaining steps \(s\), which is why early, volume-heavy exploration in a long run delegates well while the same subtask near the end does not. Latency has its own arithmetic: \(n\) parallel subagents finish at the maximum of their durations, not the mean, so adding workers yields diminishing returns and a fat tail. If each subagent independently has a 10% chance of a slow spiral, the chance at least one of eight spirals is \(1-0.9^8 \approx 57\%\) — parallelism converts rare individual stalls into routine makespan stalls unless per-subagent budgets and deadlines truncate the tail.</p>
+<p>Second, hypothetical example: auditing a monorepo before a framework migration, a parent spawns six subagents, one per service, each reading about 45k tokens of code and returning a 900-token report against a 250-token brief. Parent context grows by roughly \(6 \times 1{,}150 \approx 6.9\)k tokens instead of 270k, and with perhaps 15 parent steps remaining, the retained-context saving dwarfs the cheaper-model exploration bill. Sensitivity check: if reports balloon to 6k tokens each because the brief failed to demand a schema, parent growth becomes about 37.5k tokens and, worse, the parent must now re-read six mini-essays with overlapping caveats — the isolation win shrinks toward the coordination cost. Conversely, if each service held only 4k tokens of relevant code, inline reading would cost 24k parent tokens once, and spawning six agents would mostly purchase overhead; the break-even formula, fed honest \(E\) and \(R\), separates these regimes before the run rather than after the invoice.</p>
+<p>Edge cases: subagents that share a mutable workspace can overwrite each other's findings or race on the same files, so isolation should extend to write scopes, not just context. A brief that omits a constraint the parent considered obvious — a deadline, a forbidden source, a definition of done — produces a polished report answering the wrong question, and the parent cannot see the omission from the report alone. Correlated errors are subtler: six subagents on the same model with similar briefs may all miss the same class of issue, and their agreement then masquerades as independent confirmation. Finally, reports that cite sources the parent never opens transfer trust without evidence; citation resolution should be mechanical, checking that quoted text exists at the cited location.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If expected exploration exceeds roughly 15k tokens and the report can be schema-bound under 1.5k, then delegate; if exploration is under about 5k tokens, then read inline.</li>
+<li>If subtasks share state that changes between steps, then keep them in the parent even when they are voluminous.</li>
+<li>If fan-out exceeds about eight parallel subagents, then require per-subagent deadlines and a partial-results policy, because tail latency dominates the makespan.</li>
+<li>If a report's claims cannot be spot-checked against cited sources within a few minutes, then reject the brief design, not just the report.</li>
+<li>If two subagents return materially conflicting findings, then spawn a targeted verification pass or read the disputed source directly instead of averaging the reports.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic, How we built our multi-agent research system</a></li>
+<li><a href="https://code.claude.com/docs/en/sub-agents">Claude Code sub-agents documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Fresh context per subtask; parent receives distilled report only.</li>
@@ -553,7 +595,7 @@ parallel subagents: latency = max(subagent latencies) + integration</code></pre>
 </ul>
 <p>A useful accounting habit: report context saved alongside spend. Teams often track subagent cost but not the parent-context tokens avoided, which biases decisions against isolation even when total cost and quality both improve. Measure both sides of the ledger on the same eval set, including synthesis quality, before setting spawn thresholds in the harness.</p></article><nav class='pager'><a href='0328-sandboxing-permissions-and-approval-gates.html'>&larr; Sandboxing, permissions and approval gates</a><a class='next' href='0330-skills-plugins-and-hooks-in-harnesses.html'>Skills, plugins and hooks in harnesses &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

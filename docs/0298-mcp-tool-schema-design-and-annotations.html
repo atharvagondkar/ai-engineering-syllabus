@@ -4,6 +4,9 @@
 <title>MCP tool schema design and annotations · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mcp-tool-schema-design-and-annotations">MCP tool schema design and annotations</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP tool schema design and annotations</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,620 words · ~8 min read</div><article><h1 id="mcp-tool-schema-design-and-annotations">MCP tool schema design and annotations</h1>
 <blockquote>L9. MCP deep-dive: protocol, transports, auth &amp; security (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>MCP tool design is crafting the contract the model and host rely on: tool name, natural-language description, JSON Schema for inputs, optional output schema with structured content, and annotations — hints such as read-only, destructive, idempotent and open-world — that hosts use for approval UX and policy. Good schemas measurably improve tool-selection accuracy, argument correctness and safe automation; poor ones cause misfires no prompt can fully fix.</p>
@@ -492,13 +495,36 @@
 eval: tool-selection accuracy, argument validity, task success, approval appropriateness</code></pre>
 <p>Exercise: A/B two tool descriptions and measure selection accuracy on an eval set before shipping either.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  MCP tool schema design:
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">MCP tool schema design:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">name: verb_object (search_tickets, create_refund)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">description: when to use, when NOT to, side effects</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">inputSchema: typed, constrained (limit&lt;=50), required minimal</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">annotations: readOnlyHint, destructiveHint, idempotentHint,</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">openWorldHint -- hints for host approval policy</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">output: structured + compact; errors teach the retry</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>MCP tool schema design:
   name: verb_object (search_tickets, create_refund)
   description: when to use, when NOT to, side effects
   inputSchema: typed, constrained (limit&lt;=50), required minimal
   annotations: readOnlyHint, destructiveHint, idempotentHint,
                openWorldHint -- hints for host approval policy
-  output: structured + compact; errors teach the retry</code></pre>
+  output: structured + compact; errors teach the retry</code></pre></details></figure>
 <blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a server exposes <code>query</code> (runs SQL) and <code>search_docs</code> with vague descriptions; the model sends documentation questions to SQL and vice versa, selection accuracy 71% on a 200-task eval. Redesign: rename to <code>run_analytics_sql</code> and <code>search_product_docs</code>, descriptions state boundaries explicitly ("use for metrics over warehouse tables; not for product documentation"), SQL tool gets read-only annotation plus server-side read-only enforcement, inputs gain enums for common metrics and a required <code>limit</code> with default 100, outputs return structured rows plus row count. Selection accuracy rises to 93% hypothetically, argument errors halve, and the host auto-approves doc search while gating SQL that touches sensitive tables. No model change — pure contract design.</p>
@@ -520,6 +546,19 @@ eval: tool-selection accuracy, argument validity, task success, approval appropr
 <p><strong>Q: What belongs in a description?</strong> A: Purpose, use-when/not-when versus siblings, side effects, input formats/units, and limits.</p>
 <p><strong>Q: Why output schemas?</strong> A: Structured content enables reliable chaining, host rendering and validation instead of prose parsing.</p>
 <p><strong>Q: How do you version tool changes?</strong> A: Tool-list diffs in CI, selection evals re-run, staged rollout, host notification of breaking schema changes.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Tool selection is a classification problem, and its difficulty scales combinatorially. With \(T\) tools in the catalogue, there are \(\binom{T}{2}\) pairs that could be confused with each other; doubling the catalogue roughly quadruples the confusion surface while only doubling the token cost of definitions. That is why description quality matters more as servers accumulate: each description must discriminate its tool from its nearest neighbours, not merely describe it in isolation. The highest-value sentence in a description is usually the negative one — "not for product documentation; use <code>search_product_docs</code> instead" — because it directly attacks the dominant confusion pair. Evals should therefore report a confusion matrix, not just top-line accuracy, so authors can see which pair to disambiguate next:</p>
+<div class="math-display">\[\text{confusion pairs}=\binom{T}{2}=\frac{T(T-1)}{2}, \qquad \text{definition cost per turn}=T\times d\ \text{tokens}\]</div>
+<p>Schema design has a similar measurable structure. Every required field is a chance for the model to omit or hallucinate a value; every free-text field where an enum would do is a chance for a near-miss string the server must reject. Constraining inputs — enums, patterns, numeric bounds, defaults for the common case — converts model errors into either impossible or recoverable. Output design completes the contract: structured content with stable identifiers lets the next step chain without re-parsing prose, and error messages that name the offending argument and the acceptable range turn a failed call into a corrected retry instead of a loop.</p>
+<p>Consider a hypothetical operations server grown to \(T=48\) tools averaging \(d=160\) definition tokens: the catalogue costs 7,680 tokens per turn and presents \(\binom{48}{2}=1{,}128\) confusion pairs. An eval of 300 tasks shows 88% selection accuracy, with most errors concentrated in three pairs. Sensitivity check: merging or retiring 12 rarely used tools cuts the catalogue to 36 tools, definition cost to 5,760 tokens, and confusion pairs to 630 — a 44% reduction in confusion surface from a 25% reduction in tools. Alternatively, rewriting just the six descriptions involved in the top confusion pairs, adding explicit not-when boundaries, might lift accuracy several points at zero token cost. The quantitative lesson is to spend effort where the confusion matrix points, and to treat tool count itself as a cost centre with quadratic side effects.</p>
+<p>Edge cases: annotations that lie, whether through sloppiness or malice, poison host policy — a destructive tool marked read-only may be auto-approved, so hosts should treat annotations from untrusted servers as claims to verify, and servers must enforce safety regardless of their own hints. Schemas with <code>additionalProperties</code> left open invite the model to invent parameters that are silently ignored, masking misunderstandings. Defaults that differ between description text and server behaviour teach the model wrong expectations. Renaming a tool breaks prompts, evals and user habits simultaneously; treat renames as breaking API changes with a deprecation window. Very long descriptions crowd out siblings and can contain instructions that manipulate the model beyond the tool's purpose, which is tool poisoning by the author.</p>
+<p>Decision rules: if two tools are confused in more than about 2% of eval tasks, then rewrite both descriptions with mutual boundaries or merge the tools. If a field has fewer than roughly twenty legitimate values, then make it an enum. If a tool is destructive or irreversible, then annotate it honestly and require host approval, whatever the selection evals say. If catalogue definitions exceed about 10% of the context window, then prune, merge or load tools per task. If a schema or description changes, then diff the tool list in CI and re-run selection evals before release, including for supposedly cosmetic edits.</p>
+<p>Finally, treat tool definitions as published API documentation for two audiences at once: the model selecting among them today, and the human reviewer deciding whether the server's capabilities are acceptable. A description that is precise enough for the model is usually precise enough for the reviewer, and vagueness that frustrates one should alarm the other. Publishing the same definitions in developer docs keeps both audiences reading a single contract instead of drifting copies.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/server/tools">MCP specification: Tools</a></li>
+<li><a href="https://json-schema.org/draft/2020-12/json-schema-validation">JSON Schema Validation specification</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Names verb-noun and distinct; descriptions state boundaries vs siblings.</li>
@@ -529,7 +568,7 @@ eval: tool-selection accuracy, argument validity, task success, approval appropr
 <li>Measure selection/argument accuracy; diff tool lists on every change.</li>
 </ul></article><nav class='pager'><a href='0297-mcp-gateway-pattern.html'>&larr; MCP gateway pattern</a><a class='next' href='0299-mcp-long-running-tasks-progress-and-notifications.html'>MCP long-running tasks, progress and notifications &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

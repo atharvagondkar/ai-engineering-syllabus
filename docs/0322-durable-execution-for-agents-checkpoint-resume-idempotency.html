@@ -4,6 +4,9 @@
 <title>Durable execution for agents: checkpoint, resume, idempotency · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="durable-execution-for-agents-checkpoint-resume-idempotency">Durable execution for agents: checkpoint, resume, idempotency</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Durable execution for agents: checkpoint, resume, idempotency</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,623 words · ~8 min read</div><article><h1 id="durable-execution-for-agents-checkpoint-resume-idempotency">Durable execution for agents: checkpoint, resume, idempotency</h1>
 <h2 id="definition">Definition</h2>
 <p>Durable execution means an agent run survives process crashes, deploys and machine failures, resuming from persisted state rather than restarting or vanishing. It rests on three mechanisms: checkpointing state after each step, resuming from the last checkpoint on recovery, and idempotent tools so that re-executing a step after a crash does not repeat side effects — no double payments, duplicate emails or double bookings.</p>
 <h2 id="intuition">Intuition</h2>
@@ -494,7 +497,27 @@ resume: load last checkpoint; re-issue in-flight step with SAME key
 guarantee: at-least-once execution + idempotent tools = effectively-once effects</code></pre>
 <p>Systems in this space — workflow engines like Temporal, or agent frameworks with built-in checkpointers (for example LangGraph persistence) — provide the machinery; your job is designing steps as resumable units, keeping state serialisable, and making every side effect idempotent or compensatable. Human-wait steps (approval, input-required) are checkpoints too: the run parks durably for hours or days, consuming no worker.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Durable execution for agents: checkpoint, resume, idempotency</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Checkpoint every step; resume from last checkpoint</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. At-least-once execution + idempotent tools = effectively-once</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">effects</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Idempotency keys deterministic: hash(run, step, tool)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Human waits are parked checkpoints with TTLs</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Durable execution for agents: checkpoint, resume, idempotency      |
 +--------------------------------------------------------------------+
                                   |
@@ -517,7 +540,7 @@ guarantee: at-least-once execution + idempotent tools = effectively-once effects
                                   v
 +--------------------------------------------------------------------+
 | 4. Human waits are parked checkpoints with TTLs                    |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an agent processing a 200-invoice batch, paying approved invoices. At invoice 137 the worker is killed during a deploy — after the payment API succeeded, before the checkpoint wrote. On resume, the step re-issues with the same idempotency key; the payment layer returns the original transaction ID without charging again. The batch completes with exactly 200 payments. Test protocol: kill the process at randomised points across 50 runs (hypothetical), assert zero duplicate payments and zero lost invoices. Without idempotency keys, the same test produces duplicates in roughly the fraction of runs where the crash lands in the ambiguity window — rare per run, certain at scale.</p>
 <p>Checkpoint storage choices follow run characteristics: a database row per checkpoint suits most systems, with object storage for large artifacts referenced by pointer rather than embedded. Retention matters too — checkpoints contain conversation and tool data, so they inherit privacy, encryption and deletion obligations, and completed runs should expire checkpoints on a defined schedule rather than accumulating a shadow copy of every interaction forever.</p>
@@ -544,6 +567,19 @@ guarantee: at-least-once execution + idempotent tools = effectively-once effects
 <p><strong>Q3. What goes in a checkpoint?</strong> Step index, serialisable agent state, tool results, budget consumed, pending intent — enough to resume without re-asking the model to reconstruct history.</p>
 <p><strong>Q4. Build or buy durability?</strong> Workflow engines give timers, signals and replay; frameworks give checkpointers. Hand-rolling is justified only for narrow, well-understood runs.</p>
 <p><strong>Q5. How do you test durability?</strong> Kill processes at randomised points, including mid-tool-call, and assert effectively-once side effects and completion across many runs.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Durable execution separates deciding from doing, and records enough state that a crash becomes a resume rather than a restart. The core hazard is the gap between a side effect succeeding and its record being checkpointed. If a step takes time \(t\), checkpoints occur every \(\Delta\), and crashes arrive as a Poisson process with rate \(\lambda\), the probability a given step is caught in the ambiguous window is roughly proportional to the unrecorded interval. Idempotency keys convert that ambiguity from "maybe charged twice" into "ask the downstream system what happened," which is why the key must be deterministic from the logical step, not generated fresh on retry.</p>
+<div class="math-display">\[P(\text{ambiguous step})\approx1-e^{-\lambda \Delta}\approx\lambda\Delta,\qquad E[\text{rework}]\approx\frac{\Delta}{2}\ \text{per crash}\]</div>
+<p>Checkpoint frequency trades overhead against rework: checkpointing every step costs a write per step but bounds rework to one step; checkpointing every \(k\) steps saves writes and replays up to \(k\) steps, which is safe only if replay is side-effect-free or idempotent. Event-sourced designs log intentions before acting and outcomes after, so recovery can distinguish "never attempted," "attempted, outcome unknown," and "completed."</p>
+<p><strong>Second hypothetical (distinct from the invoice-payment example above).</strong> A travel-booking agent books flights, hotels, and transfers across a 40-step workflow, checkpointing after each booking. Suppose worker crashes occur on 1.5% of runs and a booking call takes 8 seconds while checkpoint write takes 0.4 seconds. Without idempotency keys, a crash in the post-booking, pre-checkpoint window — roughly 5% of crash timings in this hypothetical — risks a duplicate hotel booking on resume, an expected duplicate rate near 0.075% of runs but with high per-incident cost and refund friction. Sensitivity: if checkpointing moves to before the call with an "intent" record plus deterministic key, duplicates fall to near zero while adding one write per booking; if instead the team only checkpoints every five steps to save writes, ambiguous bookings per crash rise roughly fivefold. Write cost is trivial beside duplicate-booking cost, so the arithmetic favours intent-logging every side effect.</p>
+<p>Edge cases: the idempotency key is stored only in memory and lost in the crash it was meant to survive; downstream idempotency expires after 24 hours but the workflow resumes after a weekend; a step is idempotent for creation but not for the notification it triggers; schema changes during a long-running workflow make old checkpoints unreadable; and exactly-once is claimed end-to-end when only one leg of the journey actually supports it. Human approval steps add another wrinkle — resuming must not re-ask an approval already given, nor treat a stale approval as fresh consent.</p>
+<p>Decision rules: if a step has external side effects, then log intent with a deterministic idempotency key before executing it. If downstream idempotency retention is shorter than maximum workflow pause, then reconcile by query before re-issuing. If replay of a step is not provably safe, then checkpoint immediately after it regardless of write cost. If a checkpoint cannot be versioned and migrated, then cap workflow lifetime below the schema-change horizon. If outcome is unknown after resume, then query the downstream system; never guess and never blindly retry a payment-like action.</p>
+<p>Recovery testing is where durable execution proves itself. Kill workers at random points — before, during, and after side effects — and assert that final state matches an uninterrupted run, including notifications and audit records, not only the primary database. Test long pauses too: resume after credential rotation, schema migration, and downstream idempotency expiry, because those are the resumes production actually performs. Also verify that checkpoints contain enough context to explain decisions later; a workflow that resumes correctly but cannot say why it paid, booked, or messaged is only half durable. Auditability is part of the state, not a logging afterthought.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a></li>
+<li><a href="https://arxiv.org/abs/2310.08560">MemGPT: Towards LLMs as Operating Systems</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Checkpoint every step; resume from last checkpoint.</li>
@@ -553,7 +589,7 @@ guarantee: at-least-once execution + idempotent tools = effectively-once effects
 <li>Version checkpoint schemas; test by killing mid-run.</li>
 </ul></article><nav class='pager'><a href='0321-multi-agent-failure-modes-loops-cascades-cost-blow-ups.html'>&larr; Multi-agent failure modes: loops, cascades, cost blow-ups</a><a class='next' href='0323-agent-loop-design-step-budget-stop-conditions-error-recovery.html'>Agent loop design: step budget, stop conditions, error recovery &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

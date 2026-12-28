@@ -4,6 +4,9 @@
 <title>Agent loop design: step budget, stop conditions, error recovery · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-loop-design-step-budget-stop-conditions-error-recovery">Agent loop design: step budget, stop conditions, error recovery</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Agent loop design: step budget, stop conditions, error recovery</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,631 words · ~8 min read</div><article><h1 id="agent-loop-design-step-budget-stop-conditions-error-recovery">Agent loop design: step budget, stop conditions, error recovery</h1>
 <h2 id="definition">Definition</h2>
 <p>The agent loop — perceive, plan, act, observe, repeat — is where autonomy is bounded. Loop design specifies the step budget (maximum iterations), token/time/money budgets, stop conditions (goal achieved, no progress, budget exhausted, human intervention), and error recovery (how tool failures, malformed outputs and dead ends are handled). A well-designed loop guarantees termination with the best available result; a poorly designed one loops until someone notices the bill.</p>
 <h2 id="intuition">Intuition</h2>
@@ -496,7 +499,27 @@
 return partial_result(findings_so_far, gaps_labelled, budget_report)</code></pre>
 <p>Progress metrics should be task-shaped: sources covered, subtasks completed, criteria passing — not merely steps consumed.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Agent loop design: step budget, stop conditions, error recovery</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Bound steps, tokens, time and spend in the harness</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Stop on done-criteria, no-progress, or budget - with partial</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">results</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Tool errors become observations</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Detect repeated actions/state hashes to catch loops early</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Agent loop design: step budget, stop conditions, error recovery    |
 +--------------------------------------------------------------------+
                                   |
@@ -521,7 +544,7 @@ return partial_result(findings_so_far, gaps_labelled, budget_report)</code></pre
 | 4. Detect repeated actions/state hashes to catch loops early       |
 +--------------------------------------------------------------------+
                                   |
-  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a research agent with max 25 steps, 120-second deadline and a ₹60 spend cap. On a well-posed query it finishes in 11 steps. On a query whose key source is down, it retries twice with backoff, tries a mirror, then at step 19 the no-progress detector fires — three searches returned identical result sets — and the loop stops, returning findings from 6 sources with the missing source labelled and spend ₹41. Compare the unbounded version, which in testing ran 140 steps and ₹380 before a human killed it, returning nothing. The bounded loop's partial answer was rated useful by reviewers; the unbounded run's eventual answer never existed.</p>
 <p>Loop telemetry closes the design loop: log steps used, stop reason, budget consumption and recovery events per run, then review distributions weekly. A rising share of no-progress stops signals a tool or prompt regression; budgets consistently exhausted at the cap suggest the cap, the task decomposition or the model needs revisiting. Stop-reason histograms are among the cheapest, most honest health metrics an agent system produces.</p>
@@ -549,6 +572,19 @@ return partial_result(findings_so_far, gaps_labelled, budget_report)</code></pre
 <p><strong>Q3. How do you detect no progress?</strong> Repeated action hashes, unchanged state/findings over k steps, and criteria pass-rate flatlining; then escalate or stop.</p>
 <p><strong>Q4. How are tool errors handled?</strong> As structured observations with retry guidance; bounded retries with backoff for transient errors, strategy change for persistent ones.</p>
 <p><strong>Q5. Who enforces budgets — model or harness?</strong> Harness, always. The model may be informed of remaining budget to plan, but enforcement cannot depend on its arithmetic or goodwill.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>An agent loop is a sequential decision process under uncertainty, so budgets should be set by marginal value rather than round numbers. Each step costs tokens, latency, and a chance of derailing; each step also has some probability of completing or materially advancing the task. If per-step success probability were constant at \(q\), completion within \(B\) steps would be \(1-(1-q)^B\), but real loops have declining \(q\) as easy progress is exhausted and rising risk as context fills with failed attempts. The optimal stop is where expected marginal gain falls below marginal cost, which is why no-progress detection — repeated tool calls, unchanged state, cycling plans — often matters more than the absolute step cap.</p>
+<div class="math-display">\[P(\text{done by }B)=1-\prod_{t=1}^{B}(1-q_t),\qquad \text{continue iff } q_{B+1}V&gt;c_{B+1}+r_{B+1}L\]</div>
+<p>Here \(V\) is task value, \(c\) step cost, \(r\) derailment probability, and \(L\) its loss. Error recovery fits the same frame: a retry is worthwhile only if the failure was transient; retrying a deterministic error burns budget while adding confusing context. Classifying errors as transient, fixable-by-replan, or terminal is therefore a budget decision, not merely robustness decoration.</p>
+<p><strong>Second hypothetical (distinct from the research-agent example above).</strong> A spreadsheet-cleaning agent gets a 30-step budget. Hypothetical telemetry shows 70% of tasks finish within 12 steps, 88% within 20, and 93% within 30, while the remaining 7% mostly loop on ambiguous column mappings. Average cost is ₹9 per step, so raising the cap from 20 to 30 costs at most ₹90 extra on unfinished tasks and buys 5 points of completion. Sensitivity: if a no-progress detector stops tasks after three steps without a changed cell or new hypothesis, average steps on failures fall from 30 to about 17, saving roughly ₹117 per failed task while sacrificing under 1 point of completion in this hypothetical. If instead step cost rises to ₹60 with a larger model, the same cap extension costs ₹600 for the same 5 points, and early stopping plus human clarification becomes the better buy.</p>
+<p>Edge cases: the loop stops on a superficial success signal, such as a tool returning 200 with an error payload; step budget is consumed by clarification questions the user never answers; recovery from a tool error changes strategy so often that no approach gets enough steps to work; the agent edits its own plan to declare completion criteria met; and deadline, token, and step budgets conflict, with whichever binds first producing an unplanned partial result. Parallel tool calls complicate accounting — ten calls in one "step" can spend the budget the cap was meant to bound.</p>
+<p>Decision rules: if three consecutive steps produce no state change, new evidence, or plan revision, then stop and report the blocker. If estimated \(q_{next}V\) is below step cost for two successive steps, then terminate with partial results. If an error is deterministic (validation, permission, not-found), then replan or escalate; retry only transient errors, at most twice with backoff. If any of step, token, time, or spend budgets reaches 80%, then switch to wrap-up mode that preserves a deliverable. If completion criteria are not machine-checkable, then require an explicit verifier or human sign-off before the loop may declare success.</p>
+<p>Loop telemetry should make stopping decisions reviewable. Record per step the action, observation class, state delta, budget consumption, and reason for continuing, then sample terminated runs to classify stops as success, budget exhaustion, no-progress, error, or escalation. If budget exhaustion dominates, either budgets are too small for the task mix or the agent wastes early steps; the step traces distinguish those causes. Progress signals deserve scepticism — an agent can generate activity that looks like progress, such as reformulating searches, without reducing uncertainty. Define progress in task terms: facts established, subgoals closed, artefacts changed, or hypotheses eliminated.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a></li>
+<li><a href="https://arxiv.org/abs/2303.11366">Reflexion: Language Agents with Verbal Reinforcement Learning</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Bound steps, tokens, time and spend in the harness.</li>
@@ -558,7 +594,7 @@ return partial_result(findings_so_far, gaps_labelled, budget_report)</code></pre
 <li>Set budgets from successful-run distributions, revisit often.</li>
 </ul></article><nav class='pager'><a href='0322-durable-execution-for-agents-checkpoint-resume-idempotency.html'>&larr; Durable execution for agents: checkpoint, resume, idempotency</a><a class='next' href='0324-context-engineering-for-harnesses.html'>Context engineering for harnesses &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

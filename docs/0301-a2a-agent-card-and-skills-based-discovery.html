@@ -4,6 +4,9 @@
 <title>A2A Agent Card and skills-based discovery · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="a2a-agent-card-and-skills-based-discovery">A2A Agent Card and skills-based discovery</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>A2A Agent Card and skills-based discovery</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,634 words · ~8 min read</div><article><h1 id="a2a-agent-card-and-skills-based-discovery">A2A Agent Card and skills-based discovery</h1>
 <blockquote>L10. A2A deep-dive &amp; MCP↔A2A composition (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>In the Agent2Agent (A2A) protocol, an Agent Card is the JSON document an agent publishes to describe itself: identity, provider, skills, endpoint interfaces, capabilities, input/output modes and authentication requirements. Clients discover cards via a well-known URI (<code>/.well-known/agent-card.json</code>), registries, or direct configuration, then select agents by skill. In v1.0, <code>supportedInterfaces[]</code> carries URL, protocol binding and protocol version per interface, <code>capabilities.extendedAgentCard</code> signals a richer authenticated card, and signed cards use JWS with RFC 8785 canonicalisation.</p>
@@ -496,13 +499,36 @@
   "securitySchemes": { "oauth": { "type": "oauth2", "...": "..." } } }</code></pre>
 <p>Exercise: publish a card and build a client that discovers, verifies and calls the agent by skill.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  A2A discovery:
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">A2A discovery:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">GET /.well-known/agent-card.json</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Agent Card {name, provider, version, skills[], capabilities</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">{streaming, pushNotifications, extendedAgentCard},</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">supportedInterfaces[{url, protocolBinding, protocolVersion}],</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">security schemes, signatures}</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">card = contract: advertise only what you actually honour</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>A2A discovery:
   GET /.well-known/agent-card.json --&gt;
   Agent Card {name, provider, version, skills[], capabilities
     {streaming, pushNotifications, extendedAgentCard},
     supportedInterfaces[{url, protocolBinding, protocolVersion}],
     security schemes, signatures}
-  card = contract: advertise only what you actually honour</code></pre>
+  card = contract: advertise only what you actually honour</code></pre></details></figure>
 <blockquote>Primary source: Agent2Agent (A2A) Protocol specification v1.0.0 — https://a2a-protocol.org/v1.0.0/specification — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a procurement orchestrator needs three specialists: sourcing, legal review and payments. Each publishes an Agent Card at its well-known URI; the orchestrator's registry syncs cards nightly, verifies signatures, and indexes skills. A purchase request routes by skill tags: sourcing agent for quotes, legal agent for contract review (extended card, visible only after enterprise authentication, reveals a privileged clause-analysis skill), payments agent for settlement. When the payments agent rotates its endpoint, the card updates and clients pick it up on refresh without redeployment. A lookalike card on a typosquatted domain fails signature and allowlist checks and is quarantined with an alert. Routing accuracy is evaluated like tool selection: given tasks, does the orchestrator pick the right agent and skill?</p>
@@ -523,6 +549,28 @@
 <p><strong>Q: Why signed cards?</strong> A: Tamper evidence and provider authenticity so routing/data are not redirected to impostors; JWS over RFC 8785 canonical JSON.</p>
 <p><strong>Q: What is the extended Agent Card?</strong> A: A richer card revealed after authentication, keeping sensitive skills/endpoints out of public view.</p>
 <p><strong>Q: How do you write good skills?</strong> A: Precise capability statements with boundaries, tags and examples, evaluated by routing accuracy.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="routing-is-a-classification-problem-with-a-staleness-term">Routing is a classification problem with a staleness term</h3>
+<p>Treat skill selection as scoring every advertised skill \(i\) against a request \(q\): a deterministic filter first removes cards whose security schemes, input modes, or protocol versions the client cannot satisfy, and only survivors reach semantic ranking. That ordering matters because a high text similarity cannot compensate for an unusable OAuth scheme. A useful score is \(s_i = \alpha \cos(q, d_i) + \beta t_i - \gamma c_i\), where \(d_i\) is the skill description plus examples, \(t_i\) is exact tag overlap, and \(c_i\) encodes observed latency or price. The margin \(m = s_{(1)} - s_{(2)}\) between the best and second-best skills predicts routing reliability better than the top score alone: a top score of \(0.91\) with a runner-up at \(0.90\) is a coin toss dressed as confidence, whereas \(0.78\) against \(0.41\) is a clean separation. Calibrate a margin threshold on labelled routing cases and send sub-threshold requests to clarification or a human-curated shortlist rather than letting argmax silently decide.</p>
+<p>Caching introduces the second error source. If an endpoint, skill set, or key changes as a Poisson process with rate \(\lambda\) per day and the card is cached for \(T\) days, the probability that a cached card is stale at use time is</p>
+<div class="math-display">\[P(\text{stale}) = 1 - e^{-\lambda T} \approx \lambda T \quad \text{for small } \lambda T.\]</div>
+<p>Total misrouting risk is roughly the sum of ranking error and staleness error, so halving cache TTL only helps when \(\lambda T\) is comparable to the ranking error; otherwise you are paying registry traffic to fix the smaller term.</p>
+<h3 id="a-second-quantified-example-hypothetical">A second quantified example (hypothetical)</h3>
+<p>Hypothetical: a hospital network indexes 240 agents averaging 6 skills each, so 1,440 skill descriptions compete per request. On 500 labelled requests, top-1 routing is 88% correct, but among the 61% of requests where the margin exceeds \(0.12\), accuracy is 97%; the remaining 39% are only 74% correct. Routing the low-margin slice to a clarifying question that resolves 80% of them lifts overall accuracy to about \(0.61 \times 0.97 + 0.39 \times (0.8 \times 0.97 + 0.2 \times 0.74) \approx 95\%\), at the cost of one extra turn on roughly a third of requests. Sensitivity check: cards change on average every 20 days (\(\lambda = 0.05\)/day); a 7-day cache gives \(P(\text{stale}) \approx 30\%\) for at least one field having changed, while a 12-hour cache drops that to about 2.5% — but if only endpoint changes matter and those occur every 200 days, the 7-day figure falls to 3.4%, and the shorter TTL buys almost nothing.</p>
+<h3 id="where-discovery-breaks">Where discovery breaks</h3>
+<p>Skill descriptions written as marketing copy collapse margins: ten agents all claiming to "analyse documents intelligently" are indistinguishable to any ranker, and examples that overlap neighbouring skills actively pull traffic across boundaries. Extended cards create a subtler failure — a client that caches the public card and never re-fetches after authentication will route around skills it was entitled to use, while one that caches the extended card across tenants can leak the existence of privileged skills to callers who should never see them.</p>
+<h3 id="decision-rules-for-card-consumers-and-publishers">Decision rules for card consumers and publishers</h3>
+<ul>
+<li>If the top-two margin is below your calibrated threshold (start near \(0.10\)–\(0.15\) cosine units), then clarify or present a shortlist; never let argmax break near-ties for irreversible skills such as payments.</li>
+<li>If a skill moves money, deletes data, or reads regulated records, then require an allowlisted provider identity plus a verified signature, regardless of registry ranking.</li>
+<li>If \(\lambda T &gt; 0.02\) for endpoint or key fields, then shorten TTL or add conditional revalidation; if it is below \(0.002\), spend effort on description quality instead.</li>
+<li>If an extended card was fetched under one tenant's credentials, then key its cache entry by tenant and never serve it to another caller.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://a2a-protocol.org/latest/topics/agent-discovery/">A2A Protocol — Agent Discovery and Agent Card</a></li>
+<li><a href="https://a2a-protocol.org/dev/specification/">A2A Protocol specification</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Card = identity + skills + interfaces + capabilities + auth requirements.</li>
@@ -532,7 +580,7 @@
 <li>Skill descriptions drive routing — write and evaluate them precisely.</li>
 </ul></article><nav class='pager'><a href='0300-mcp-security-tool-poisoning-injection-via-tools-confused-deputy.html'>&larr; MCP security: tool poisoning, injection via tools, confused deputy</a><a class='next' href='0302-a2a-task-lifecycle-and-states.html'>A2A task lifecycle and states &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#routing-is-a-classification-problem-with-a-staleness-term'>Routing is a classification problem with a staleness term</a><a class='toc-3' href='#a-second-quantified-example-hypothetical'>A second quantified example (hypothetical)</a><a class='toc-3' href='#where-discovery-breaks'>Where discovery breaks</a><a class='toc-3' href='#decision-rules-for-card-consumers-and-publishers'>Decision rules for card consumers and publishers</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Swarm and handoff patterns · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="swarm-and-handoff-patterns">Swarm and handoff patterns</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Swarm and handoff patterns</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,692 words · ~8 min read</div><article><h1 id="swarm-and-handoff-patterns">Swarm and handoff patterns</h1>
 <h2 id="definition">Definition</h2>
 <p>In swarm and handoff patterns, peer agents pass control of a conversation or task directly to each other. The currently active agent decides — usually by calling a transfer tool naming the next agent — that another specialist should take over, handing along shared context (conversation history, state variables). There is no central supervisor; routing emerges from agents' own decisions, and whichever agent holds control speaks to the user.</p>
 <h2 id="intuition">Intuition</h2>
@@ -493,7 +496,27 @@ handoff(to, reason): allowed iff to ∈ targets(active)
 cost ≈ Σ turns across agents; context grows unless summarised at handoff</code></pre>
 <p>Capability routing quality depends on agent descriptions and handoff criteria being crisp: overlapping scopes ("support handles refunds" and "billing handles refunds") guarantee ping-ponging. Evals should measure routing accuracy and handoffs-per-resolution, not only final answer quality.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Swarm and handoff patterns</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Handoff = transfer tool swaps active agent, state travels</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Crisp, non-overlapping scopes with exclusion rules prevent</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">ping-pong</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Cap handoffs (e.g; 5), detect cycles, escalate to human</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Carry structured state + summary</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Swarm and handoff patterns                                         |
 +--------------------------------------------------------------------+
                                   |
@@ -516,7 +539,7 @@ cost ≈ Σ turns across agents; context grows unless summarised at handoff</cod
                                   v
 +--------------------------------------------------------------------+
 | 4. Carry structured state + summary                                |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a telecom assistant with agents for sales, technical support, billing and retention. A user starts with a slow-internet complaint (support), mentions the bill doubled (handoff to billing with summary: "fibre 200 Mbps, bill ₹999→₹1,999 after promo expiry, speed issue unresolved"), then threatens to cancel (handoff to retention, which offers a plan). Three handoffs, one conversation, no repetition because structured state travelled. In testing, an early version looped billing↔retention on discount requests; adding a rule — retention owns all discount decisions, billing must not re-accept discount topics — plus a max-5-handoffs cap with human escalation ended the loop. Hypothetical metrics: median 1.4 handoffs per resolved chat, loop rate under 0.5%.</p>
 <p>Implementation detail that separates demos from production: handoff must be a structured event, not the model merely mentioning another agent in prose. Log source, target, reason, state snapshot and timestamp for every transfer, and make the transfer tool validate that the target exists and accepts this topic before switching. That log is your debugging surface when a user reports being bounced, and your analytics surface for finding scope overlaps: pairs of agents with frequent bidirectional handoffs almost always indicate a boundary that needs redrawing rather than a prompt that needs pleading with.</p>
@@ -544,6 +567,19 @@ cost ≈ Σ turns across agents; context grows unless summarised at handoff</cod
 <p><strong>Q3. How do you prevent loops?</strong> Max handoff count, cycle detection on (agent, topic) pairs, exclusion rules in prompts, and escalation to a human or supervisor when the budget exhausts.</p>
 <p><strong>Q4. How do you eval routing?</strong> Labelled conversations with expected agent sequences; measure routing accuracy, handoffs per resolution, loop rate and repeat-question rate.</p>
 <p><strong>Q5. Who is accountable for the final answer?</strong> The system, via the logged handoff chain; design so the last holder confirms resolution explicitly rather than the chat merely ending.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A handoff graph is a Markov chain over agents, not merely a user-interface convenience. Let \(P_{ij}\) be the probability that agent \(i\) transfers to agent \(j\), let \(c_i\) be the expected token cost of one visit to \(i\), and let \(r_i\) be the probability that a visit ends the task. Expected remaining cost \(E_i\) satisfies a Bellman-style recursion because a transfer buys another visit rather than a guaranteed answer. If the spectral radius of the transfer submatrix approaches one, expected visits explode even when every individual reply is short; the familiar ping-pong loop is therefore a convergence failure, not just poor manners. Context makes it worse: if each holder appends \(a\) tokens and no summary is written, the \(n\)-th holder reads roughly \(na\) history tokens, so cumulative input grows quadratically in handoffs.</p>
+<div class="math-display">\[E_i=c_i+\sum_j P_{ij}E_j,\qquad \mathbf{E}=(\mathbf{I}-\mathbf{P})^{-1}\mathbf{c},\qquad C_{\text{hist}}(n)\approx a\frac{n(n+1)}{2}\]</div>
+<p>The inverse exists only when absorption is eventually certain. Practically, estimate \(\mathbf{P}\) from logged transfers per intent, solve for expected visits, and compare agents by cost-to-resolution rather than cost-per-turn. A cheap triage agent that transfers 70% of cases can be more expensive than a pricier generalist that closes them.</p>
+<p><strong>Second hypothetical (distinct from the telecom example above).</strong> A travel-disruption swarm has flight, hotel, refund, and human-escalation agents handling 10,000 disrupted itineraries. Flight closes 55% itself, transfers 30% to hotel and 15% to refund; hotel closes 80% but returns 10% to flight when rebooking changes dates; refund closes 90% and returns 5% to flight. Solving the visit equations gives about 1.38 agent-visits per case and, at a hypothetical ₹22 average model-plus-tool cost per visit, ₹30.4 per case before human time. Sensitivity: if hotel-to-flight returns rise from 10% to 25% because date changes are not written into shared state, visits rise to roughly 1.62 and cost to ₹35.6, a 17% increase caused by one missing field. If a structured itinerary object cuts that return rate to 4%, visits fall near 1.29. The lever is state completeness, not a larger router model.</p>
+<p>Edge cases are specific. A user changes intent mid-transfer, so the receiving agent answers the previous question. Two agents each believe the other owns refunds under a threshold. A transfer tool fires with a summary but drops consent already given, forcing re-consent. The last holder apologises for a promise made by an earlier holder that was never logged. Language or accessibility needs are treated as topic routing and the user is bounced to a specialist who lacks the original task context. Finally, an adversarial user repeatedly triggers transfers to exhaust budget or reach a more permissive agent; handoff targets are a privilege boundary, not only a routing choice.</p>
+<p>Decision rules: if expected visits per resolved case exceed 1.6, then merge the two most mutually transferring agents or add a supervisor for that intent. If any ordered pair \(A\to B\to A\) exceeds 3% of sessions, then require new evidence or a changed structured field before the return transfer is allowed. If handoff count reaches 4, then stop peer transfer and escalate with the full chain. If summary fidelity on audited fields (amounts, dates, consent, open promise) is below 98%, then pass structured state verbatim and forbid summary-only transfer. If one agent receives transfers but closes under 40%, then narrow its advertised scope before adding prompt text.</p>
+<p>Measurement should separate routing quality from resolution quality. Log the intent at entry, every transfer with its reason code, fields carried, fields dropped, and who closed the case; then report first-agent resolution, transfers per resolution, and repeat-contact rate together. A swarm can look efficient on transfers while failing users who return tomorrow with the same problem. Reason codes also reveal taxonomy defects: if "other" exceeds roughly 10% of transfers, the agent boundaries probably do not match real demand. Finally, test handoffs adversarially with users who change topic twice, contradict earlier statements, and ask the receiving agent to ignore prior constraints, because those are precisely the paths production traffic will find.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2308.08155">AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation</a></li>
+<li><a href="https://arxiv.org/abs/2303.17760">CAMEL: Communicative Agents for "Mind" Exploration of Large Language Model Society</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Handoff = transfer tool swaps active agent, state travels.</li>
@@ -553,7 +589,7 @@ cost ≈ Σ turns across agents; context grows unless summarised at handoff</cod
 <li>Eval routing accuracy and loop rate, not just final answers.</li>
 </ul></article><nav class='pager'><a href='0313-supervisor-orchestrator-worker-architecture.html'>&larr; Supervisor / orchestrator–worker architecture</a><a class='next' href='0315-planner-executor-verifier-separation.html'>Planner–executor–verifier separation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

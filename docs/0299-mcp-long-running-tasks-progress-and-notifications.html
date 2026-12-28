@@ -4,6 +4,9 @@
 <title>MCP long-running tasks, progress and notifications · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mcp-long-running-tasks-progress-and-notifications">MCP long-running tasks, progress and notifications</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP long-running tasks, progress and notifications</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,613 words · ~8 min read</div><article><h1 id="mcp-long-running-tasks-progress-and-notifications">MCP long-running tasks, progress and notifications</h1>
 <blockquote>L9. MCP deep-dive: protocol, transports, auth &amp; security (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Long-running MCP work — report generation, large migrations, deep research — outlives a single request/response. The tasks extension (<code>io.modelcontextprotocol/tasks</code>, official extension in the 2026-07-28 revision, polled via <code>tasks/get</code>) returns a durable task handle the client can poll, cancel and retrieve results from, even after disconnects. Progress notifications stream incremental status during execution, and list-changed notifications tell clients when tools, resources or prompts change so they can refresh discovery. Together they make asynchronous, observable tool execution a protocol feature instead of a timeout workaround.</p>
@@ -487,19 +490,73 @@
 <p>Some jobs are not conversations; they are work orders. You submit the order, get a ticket number, check status, get notified when stages complete, and collect the result when ready — possibly tomorrow, possibly from a different device. Forcing such work into a synchronous call produces timeouts, lost results and duplicate submissions. Task handles plus progress turn the agent experience from staring at a spinner into managing a queue of jobs.</p>
 <h2 id="how-it-works">How it works</h2>
 <p>Pattern: client calls a tool that supports tasks; server creates a task with ID, status (working, input-required, completed, failed, cancelled), timestamps and optional TTL, returning the handle immediately or after a short synchronous window. Client polls task status/result, or subscribes to notifications where transport supports server push (SSE streams); progress notifications carry progress token, completed/total or message updates, throttled to avoid flooding. Cancellation is explicit: client requests cancel, server stops work cooperatively, cleans partial artefacts, and marks the task cancelled — with honesty about operations that cannot be undone. Elicitation integrates: a task can enter input-required, surface the question, and resume on answer. Durability: task state persists server-side (database, not memory) so client restarts and server deploys do not orphan jobs; result retrieval is idempotent and authorisation-checked per principal — task IDs are unguessable and bound to their owner. List-changed notifications (<code>tools/list_changed</code> and equivalents) prompt clients to re-run discovery; clients diff the new list and re-apply policy before exposing changes to the model. Resource update notifications similarly invalidate cached context. Timeouts and TTLs: tasks expire, results are retained for a defined window, and clients handle expiry errors by resubmitting deliberately, not blindly.</p>
-<pre><code>call tool -&gt; { taskId, status: working } -&gt; progress notifications (optional)
+<figure class="diagram"><svg viewBox="0 0 860 256" role="img" aria-label="How it works" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="19" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="44" text-anchor="middle">call tool</text>
+<line class="dg-arrow" x1="258" y1="39" x2="306" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="19" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="44" text-anchor="middle">{ taskId, status: working }</text>
+<line class="dg-arrow" x1="554" y1="39" x2="602" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="50" rx="10"/>
+<text class="dg-text" x="726" y="35" text-anchor="middle">progress notifications</text>
+<text class="dg-text" x="726" y="52" text-anchor="middle">(optional)</text>
+<line class="dg-arrow" x1="430" y1="68" x2="430" y2="102" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="113" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="138" text-anchor="middle">poll/subscribe</text>
+<line class="dg-arrow" x1="406" y1="133" x2="454" y2="133" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="108" width="388" height="50" rx="10"/>
+<text class="dg-text" x="652" y="129" text-anchor="middle">completed { result } | failed { error } | input-</text>
+<text class="dg-text" x="652" y="146" text-anchor="middle">required { elicitation }</text>
+<line class="dg-arrow" x1="430" y1="162" x2="430" y2="196" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="202" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="226" text-anchor="middle">cancel(taskId)</text>
+<line class="dg-arrow" x1="406" y1="222" x2="454" y2="222" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="202" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="226" text-anchor="middle">cooperative stop, cleanup, status: cancelled</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>call tool -&gt; { taskId, status: working } -&gt; progress notifications (optional)
 poll/subscribe -&gt; completed { result } | failed { error } | input-required { elicitation }
-cancel(taskId) -&gt; cooperative stop, cleanup, status: cancelled</code></pre>
+cancel(taskId) -&gt; cooperative stop, cleanup, status: cancelled</code></pre></details></figure>
 <p>Exercise: implement a long-running tool with progress, cancellation and result retrieval after client restart.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  MCP long-running tasks (official extension
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">MCP long-running tasks (official extension</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">io.modelcontextprotocol/tasks):</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">tools/call</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">task handle {id, status: working}</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">client polls tasks/get; progress notifications where supported</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">completed {result} | failed | input-required</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">(elicitation) | cancelled</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">durable server-side state; unguessable ids bound to principal;</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">list-changed notifications refresh discovery (tools/list_changed)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>MCP long-running tasks (official extension
   io.modelcontextprotocol/tasks):
   tools/call --&gt; task handle {id, status: working}
   client polls tasks/get; progress notifications where supported
         --&gt; completed {result} | failed | input-required
             (elicitation) | cancelled
   durable server-side state; unguessable ids bound to principal;
-  list-changed notifications refresh discovery (tools/list_changed)</code></pre>
+  list-changed notifications refresh discovery (tools/list_changed)</code></pre></details></figure>
 <blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a data-export MCP tool generating compliance reports over 40M rows takes 6–12 minutes. Synchronous version times out at gateway limits, users retry, and three duplicate exports compete for warehouse capacity. Task-based redesign: submission returns a task ID in under a second; progress notifications report stages (extracting, aggregating, rendering) with percentages; the host shows a job card users can leave and return to; cancellation stops the warehouse query and deletes partial files; results are downloadable for 24 hours via an authorised link. Duplicate submissions with the same idempotency key return the existing task instead of starting new work. Support tickets about "stuck exports" fall to near zero hypothetically, and warehouse cost drops because duplicates vanish.</p>
@@ -520,6 +577,18 @@ cancel(taskId) -&gt; cooperative stop, cleanup, status: cancelled</code></pre>
 <p><strong>Q: How do you secure task results?</strong> A: Unguessable IDs bound to the owning principal, authorisation on every poll/retrieval, expiry and audit.</p>
 <p><strong>Q: What must cancellation guarantee?</strong> A: Cooperative stop, cleanup of partial artefacts, honest status, and clarity about irreversible steps already taken.</p>
 <p><strong>Q: How should clients handle list-changed?</strong> A: Re-run discovery, diff against approved snapshot, re-apply allowlists/policy, then expose to the model.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Polling and push notifications trade load against latency in a way that can be written down. If \(N\) clients each poll a task every \(\Delta\) seconds, the server absorbs \(N/\Delta\) status requests per second, most returning "still working". The expected delay between completion and the client noticing is \(\Delta/2\) with fixed-interval polling. Exponential backoff — start at \(\Delta_0\), multiply by a factor each poll up to a cap — cuts request volume for long tasks while keeping early responsiveness, at the price of slower completion detection late in the task. Progress notifications invert the trade: near-zero detection delay and no wasted polls, but the server must maintain streams and throttle updates so a chatty task does not flood clients and proxies:</p>
+<div class="math-display">\[\text{poll load}=\frac{N}{\Delta}, \qquad \mathbb{E}[\text{detection delay}]=\frac{\Delta}{2}, \qquad \Delta_k=\min\left(\Delta_0\cdot r^{k},\ \Delta_{\max}\right)\]</div>
+<p>Task durability is the other half of the mechanism. A task handle is only useful if the state behind it survives client restarts, server deploys and load-balancer hops, which means persisting status, progress, result location and ownership in a database rather than process memory. The handle itself is a bearer capability unless bound to a principal: unguessable identifiers (128 bits of randomness is a sane floor) plus an authorisation check on every poll, cancel and result fetch. Idempotency keys on submission close the duplicate-work hole, mapping a retried submission to the existing task instead of starting a second warehouse query. TTLs bound storage: results retained for a stated window, then expired with a clear error that tells the client to resubmit deliberately.</p>
+<p>Hypothetically, a reporting server runs 3,000 concurrent tasks whose clients poll every 5 seconds: that is 600 status requests per second, dwarfing the submission rate and mostly returning no change. Switching to backoff from 2 seconds doubling to a 60-second cap reduces steady-state polling for long tasks by roughly an order of magnitude, while average completion-detection delay rises toward 30 seconds for tasks finishing during a capped interval — acceptable for a 10-minute report, unacceptable for a 20-second job. Sensitivity check: if task count grows to 20,000 during a month-end spike, fixed 5-second polling means 4,000 requests per second of pure status traffic, enough to starve the workers doing the actual reports; the same spike under capped backoff stays near 350 requests per second. The design conclusion is to make poll interval adaptive to expected duration, advertise a suggested retry delay in status responses, and prefer notifications where the transport supports them.</p>
+<p>Edge cases: cancellation that acknowledges instantly while the underlying job keeps billing is worse than honest "cancelling" state with a completion signal. Input-required tasks that wait forever for an elicitation answer hold resources; expire them and surface the expiry. Progress percentages that go backwards or stall at 99% destroy user trust faster than no percentage at all — report stages when totals are unknown. List-changed notifications arriving mid-task must not yank tools the running task depends on; clients should diff and apply policy for new calls without breaking in-flight ones. Result retrieval after expiry, or by a different principal, must fail identically so existence of other users' tasks is not leaked.</p>
+<p>Rules: if expected runtime exceeds roughly half the gateway timeout, then return a task handle instead of holding the request. If concurrent tasks times poll rate would exceed about 10% of server request capacity, then enforce backoff or push notifications. If a submission can be retried by clients, then require an idempotency key and deduplicate on it. If cancellation cannot stop the underlying work, then say so in status and report actual termination when it happens. If task state is not in durable, principal-bound storage, then the feature is a demo, not a task system.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/utilities/progress">MCP specification: Progress</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/utilities/cancellation">MCP specification: Cancellation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Durable task handle: poll, cancel, retrieve after restart; state in a database.</li>
@@ -529,7 +598,7 @@ cancel(taskId) -&gt; cooperative stop, cleanup, status: cancelled</code></pre>
 <li>List-changed triggers rediscovery plus policy diff, never blind trust.</li>
 </ul></article><nav class='pager'><a href='0298-mcp-tool-schema-design-and-annotations.html'>&larr; MCP tool schema design and annotations</a><a class='next' href='0300-mcp-security-tool-poisoning-injection-via-tools-confused-deputy.html'>MCP security: tool poisoning, injection via tools, confused deputy &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

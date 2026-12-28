@@ -4,6 +4,9 @@
 <title>Skills, plugins and hooks in harnesses · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="skills-plugins-and-hooks-in-harnesses">Skills, plugins and hooks in harnesses</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Skills, plugins and hooks in harnesses</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,617 words · ~8 min read</div><article><h1 id="skills-plugins-and-hooks-in-harnesses">Skills, plugins and hooks in harnesses</h1>
 <h2 id="definition">Definition</h2>
 <p>Skills are packaged procedural knowledge — typically a <code>SKILL.md</code>-style document with instructions, examples and optional scripts — that an agent loads when a task matches, rather than carrying in its system prompt permanently. Plugins bundle skills, tools and configuration into installable units. Hooks are deterministic code executed at lifecycle points (before/after tool calls, on session start, on compaction) that can inspect, modify or block actions. Skills inform the model; hooks constrain it.</p>
 <h2 id="intuition">Intuition</h2>
@@ -493,7 +496,24 @@ hook(pre_tool): if command matches deny pattern -&gt; block + structured reason
 hook(post_tool): redact secrets/PII from result before context entry
 plugin = skills + tools + hooks + config; treat as code: review, pin versions, sign</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Skills, plugins and hooks in harnesses</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Skills = packaged procedures, progressively disclosed</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Hooks = deterministic enforcement outside the model</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Plugins = supply chain: review, pin, sandbox, eval</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Index cheap always; full skill text only when triggered</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Skills, plugins and hooks in harnesses                             |
 +--------------------------------------------------------------------+
                                   |
@@ -515,7 +535,7 @@ plugin = skills + tools + hooks + config; treat as code: review, pin versions, s
                                   v
 +--------------------------------------------------------------------+
 | 4. Index cheap always; full skill text only when triggered         |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a finance agent with 30 skills (reconciliation, tax filing, audit prep…) would need roughly 45k tokens if all loaded; with progressive disclosure the index costs ~1.5k and the two triggered skills add 3k. A pre-tool hook blocks shell commands matching deletion patterns outside the workspace and any command containing credential-file paths; a post-tool hook redacts account numbers from tool results. In testing, a jailbreak attempt persuades the model to attempt a blocked command; the hook stops it deterministically and the attempt is logged. A third-party plugin update is pinned and diff-reviewed before rollout after a skill-text change is found to alter approval behaviour — supply-chain discipline applied to prose.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -541,6 +561,25 @@ plugin = skills + tools + hooks + config; treat as code: review, pin versions, s
 <p><strong>Q3. How do you trust a plugin?</strong> Review skill text and scripts, pin versions, verify signatures/source, run in sandbox with least privilege, eval before rollout.</p>
 <p><strong>Q4. How do you test skills?</strong> Trigger accuracy on labelled tasks, output quality evals with/without the skill, and regression tests on updates.</p>
 <p><strong>Q5. What belongs in a hook?</strong> Blocking dangerous commands, redacting secrets, enforcing budgets/policy, audit logging — deterministic checks at lifecycle points.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Progressive disclosure is a bet on trigger accuracy, and the bet can be priced. Suppose a harness offers \(N\) skills whose index entries cost \(d\) tokens each, whose full bodies average \(s\) tokens, and a task genuinely needs \(k\) of them. Loading everything costs \(Ns\) on every task; disclosure costs \(Nd + ks\) when triggering is perfect. The saving, \((N-k)s - Nd\), is large precisely when the catalogue is broad and each task is narrow. Imperfect triggering taxes both sides: a false trigger wastes \(s\) tokens and may actively mislead, while a missed trigger costs whatever quality the skill would have added, which is usually the larger term. If trigger recall is \(r\) and the skill's absence raises task failure probability by \(\Delta\), the expected failure cost per relevant task is \((1-r)\Delta\), a quantity that should be measured on labelled tasks rather than assumed from description quality:</p>
+<div class="math-display">\[\text{disclosure cost} \approx Nd + ks + f s, \qquad \text{miss risk} = (1-r)\Delta,\]</div>
+<p>where \(f\) is the expected number of false triggers. Hooks obey different arithmetic: they run serially on the critical path, so \(h\) hooks averaging \(t\) milliseconds add \(ht\) to every tool call, and a hook that itself calls a model converts a deterministic guard into a probabilistic, latency-bearing one — sometimes justified, never free.</p>
+<p>Second, hypothetical example: a contract-review agent carries 80 skills averaging \(s=1{,}800\) tokens with \(d=45\)-token index entries, and a typical matter triggers \(k=3\). Full loading would cost 144k tokens per task; disclosure costs \(80 \times 45 + 3 \times 1{,}800 = 9{,}000\) tokens, a sixteen-fold reduction that leaves room for the contracts themselves. Sensitivity check: let trigger recall fall to \(r=0.8\) for the jurisdiction-specific skills, where absence raises the chance of a missed clause from 4% to 19%, so \(\Delta=0.15\) and miss risk is \(0.2 \times 0.15 = 3\) extra failures per hundred matters. At that point rewriting descriptions and adding trigger examples buys more than any token saving, and for the two highest-stakes jurisdictions, force-loading the skill regardless of trigger judgement is rational despite breaking the disclosure pattern. The same sensitivity logic caps hook budgets: ten hooks at 30 ms each add 300 ms to every call, noticeable across a forty-call matter.</p>
+<p>Edge cases: two skills with overlapping triggers can both load and contradict each other, leaving precedence to whichever text the model happens to weight; the harness needs explicit conflict resolution or merged skills. A skill whose bundled script writes outside the workspace turns a knowledge package into an unreviewed tool, so scripts deserve tool-level permissions. Hooks that mutate arguments silently make traces lie about what the model proposed, harming debugging; log both versions. Plugin updates that change only prose can still change behaviour as surely as code changes, and a marketplace rating is not a substitute for diffing the skill text. Finally, a hook with a fail-open timeout is a guard that disables itself under load, exactly when abuse is likeliest.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If the catalogue exceeds about 20 skills or full loading would exceed 15% of the context window, then progressive disclosure is mandatory and trigger accuracy becomes a tracked metric.</li>
+<li>If measured trigger recall for a high-stakes skill falls below 95% on labelled tasks, then force-load it for its task class until descriptions are fixed.</li>
+<li>If a rule must hold under jailbreak or model confusion, then implement it as a hook; skill text may explain it but never carries it alone.</li>
+<li>If total hook latency exceeds roughly 100 ms per tool call at p95, then profile and prune hooks before adding more.</li>
+<li>If a plugin update changes skill text, scripts, or requested permissions, then require diff review and an eval pass before rollout, pinned to the previous version until then.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://code.claude.com/docs/en/skills">Claude Code skills documentation</a></li>
+<li><a href="https://code.claude.com/docs/en/hooks">Claude Code hooks documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Skills = packaged procedures, progressively disclosed.</li>
@@ -551,7 +590,7 @@ plugin = skills + tools + hooks + config; treat as code: review, pin versions, s
 </ul>
 <p>Skill authoring quality shows in examples: one worked example with correct output teaches format and judgement better than pages of abstract instruction, and a short "common mistakes" section prevents the errors previous runs actually made. Treat skills as living documents fed by failure traces, reviewed on the same cadence as code.</p></article><nav class='pager'><a href='0329-subagents-and-context-isolation.html'>&larr; Subagents and context isolation</a><a class='next' href='0331-guardrails-and-policy-enforcement-outside-the-model.html'>Guardrails and policy enforcement outside the model &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

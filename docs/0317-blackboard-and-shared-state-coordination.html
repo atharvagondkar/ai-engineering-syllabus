@@ -4,6 +4,9 @@
 <title>Blackboard and shared-state coordination · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="blackboard-and-shared-state-coordination">Blackboard and shared-state coordination</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Blackboard and shared-state coordination</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,648 words · ~8 min read</div><article><h1 id="blackboard-and-shared-state-coordination">Blackboard and shared-state coordination</h1>
 <h2 id="definition">Definition</h2>
 <p>Blackboard coordination gives multiple agents a shared workspace — a structured state store — that they read from and write to under explicit ownership and versioning rules, instead of messaging each other directly. Agents post partial findings, claims, artifacts and status to the board; other agents react to entries relevant to their speciality. The blackboard is the system's shared memory and its audit trail, which makes its concurrency rules as important as its schema.</p>
 <h2 id="intuition">Intuition</h2>
@@ -494,7 +497,24 @@ agent loop: read delta since last_seen_version -&gt; act -&gt; post entries
 board growth control: summarise/expire low-value entries; cap context injected per turn</code></pre>
 <p>Auditability is a genuine advantage: the board records who claimed what, when, based on which evidence — exactly what incident review and regulated workflows need.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Blackboard and shared-state coordination</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Typed entries: author, version, provenance, confidence, status</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Append-and-supersede; never edit another agent's entry</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Optimistic locking against lost updates</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Board = shared memory + audit trail</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Blackboard and shared-state coordination                           |
 +--------------------------------------------------------------------+
                                   |
@@ -516,7 +536,7 @@ board growth control: summarise/expire low-value entries; cap context injected p
                                   v
 +--------------------------------------------------------------------+
 | 4. Board = shared memory + audit trail                             |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an incident-response system with agents for logs, metrics, deploys and customer impact sharing a blackboard. The metrics agent posts "error rate 8% since 14:03, confidence high"; the deploy agent posts "release v2.31 at 14:01"; the logs agent posts a hypothesis "connection pool exhaustion" with evidence links. The coordinator reads deltas, sees the temporal correlation, and posts a decision entry: "rollback v2.31, owner: deploy agent." Two agents initially post conflicting root-cause hypotheses; both remain visible with evidence, and the losing one is marked superseded rather than deleted, so the post-incident review can see why the team initially chased the wrong lead. Hypothetical token saving: delta subscriptions cut board-related context by roughly 60% versus injecting the full board each turn.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -542,6 +562,20 @@ board growth control: summarise/expire low-value entries; cap context injected p
 <p><strong>Q3. How do agents avoid rereading everything?</strong> Change feeds and subscriptions by entry type; each agent tracks last-seen version and receives deltas, with periodic summaries for orientation.</p>
 <p><strong>Q4. What if two agents post contradictory findings?</strong> Both stay, with evidence and confidence; a decision entry resolves or supersedes. Deleting the loser destroys the audit trail and the lesson.</p>
 <p><strong>Q5. How do you stop board poisoning?</strong> Provenance requirements, acceptance thresholds for high-impact entry types, author reputation from past accuracy, and human approval for decision entries above a risk level.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A blackboard trades message routing for shared-state contention. Its benefit is that a specialist need not know who will use a finding; its cost is that every reader must filter, trust, and reconcile what others wrote. If \(k\) agents each post \(m\) entries of average length \(\ell\) tokens and every agent reads the whole board each round, reading cost grows as \(k^2 m\ell\) per round — the board quietly becomes the context bottleneck. Indexing, subscriptions, and typed entries convert that quadratic scan into targeted reads. Freshness matters too: an entry is a claim about the world at a time, so provenance, timestamp, confidence, and supersession links are part of the data model, not metadata decoration.</p>
+<div class="math-display">\[C_{\text{read}}\approx k\cdot B,\qquad B=\sum_{i=1}^{k} m_i\ell_i,\qquad P(\text{stale read})=1-e^{-\lambda \Delta t}\]</div>
+<p>Here \(B\) is board size in tokens, \(\lambda\) the rate at which underlying facts change, and \(\Delta t\) entry age. When \(\lambda\Delta t\) is not small, readers must revalidate rather than quote. A coordinator that periodically compacts the board into a current-state view bounds \(B\), but compaction itself can drop dissenting evidence, so raw entries should remain addressable beneath the summary.</p>
+<p><strong>Second hypothetical (distinct from the incident-response example above).</strong> A grant-proposal system has agents for literature, budget, compliance, and narrative sharing a board. Each posts about 25 entries averaging 180 tokens, so \(B\approx18{,}000\) tokens; if all four agents reread everything for six rounds, input is roughly \(4\times6\times18{,}000=432{,}000\) tokens, most of it unchanged. With typed subscriptions — budget reads only cost and deadline entries, compliance only eligibility and format — average read falls to 4,500 tokens and total input to about 108,000, a 75% saving. Sensitivity: if entry length doubles because agents paste full source text instead of evidence links, even subscribed reads double and the board crosses the point where a coordinator-mediated summary is cheaper. Capping entry length and linking artefacts is thus a cost control, not tidiness.</p>
+<p>Edge cases: two agents post contradictory facts and both remain "current"; a confident early hypothesis anchors later specialists, who post supporting rather than independent evidence; an agent writes instructions on the board that other agents obey, turning shared state into a prompt-injection channel; write conflicts overwrite a correction with an older cached value; and the board fills with low-value status chatter that buries the one decisive entry. Ownership ambiguity also appears — everyone can see an open question, so nobody answers it.</p>
+<p>Decision rules: if board size exceeds about 25% of a reader's context budget, then introduce subscriptions, typed schemas, or a compacted current-state view. If contradictory entries on the same key exceed 2% of keys, then require supersession links and a named resolver. If entries lack provenance or timestamp, then treat them as hints, never as facts other agents may cite. If \(\lambda\Delta t&gt;0.2\) for a fact class, then force revalidation before use. If an entry contains imperative instructions, then quarantine it unless its author is authorised to direct other agents.</p>
+<p>Schema design determines whether a blackboard stays usable as agents multiply. Entries should be typed claims — observation, hypothesis, decision, request, warning — each with author, evidence links, confidence, scope, and expiry, rather than free-text notes whose meaning readers must guess. A small controlled vocabulary for keys prevents the same fact appearing under five names and defeating contradiction detection. Access control belongs in the schema as well: some agents may read a class of entries without being allowed to write or supersede them. Treat the board as a database with an API, not as a shared scratchpad, and most coordination failures become queryable instead of anecdotal.</p>
+<p>Periodic board audits — sampling entries for accuracy, staleness, and contradiction — keep the shared state trustworthy enough for specialists to build on without rechecking everything themselves.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2308.08155">AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation</a></li>
+<li><a href="https://arxiv.org/abs/2304.03442">Generative Agents: Interactive Simulacra of Human Behavior</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Typed entries: author, version, provenance, confidence, status.</li>
@@ -551,7 +585,7 @@ board growth control: summarise/expire low-value entries; cap context injected p
 <li>Contradictions stay visible until a decision entry resolves them.</li>
 </ul></article><nav class='pager'><a href='0316-critic-reflection-and-debate-patterns.html'>&larr; Critic, reflection and debate patterns</a><a class='next' href='0318-hierarchical-multi-agent-systems.html'>Hierarchical multi-agent systems &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

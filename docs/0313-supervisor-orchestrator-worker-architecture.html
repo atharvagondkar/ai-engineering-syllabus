@@ -4,6 +4,9 @@
 <title>Supervisor / orchestrator–worker architecture · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="supervisor-orchestrator-worker-architecture">Supervisor / orchestrator–worker architecture</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Supervisor / orchestrator–worker architecture</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,702 words · ~9 min read</div><article><h1 id="supervisor-orchestrator-worker-architecture">Supervisor / orchestrator–worker architecture</h1>
 <h2 id="definition">Definition</h2>
 <p>A supervisor (orchestrator–worker) architecture places one coordinating agent in charge: it decomposes a task, delegates subtasks to specialist worker agents — often with narrower prompts, tools or models — collects their results, verifies and synthesises the final answer. Workers do not talk to each other or to the user; all communication funnels through the supervisor, which owns the plan, the budget and the final output.</p>
 <h2 id="intuition">Intuition</h2>
@@ -492,7 +495,24 @@ win condition: quality_gain &gt; cost_multiplier penalty
                AND subtasks are parallelisable or need distinct tools/models</code></pre>
 <p>Worker design matters more than supervisor cleverness: narrow scope, explicit output schema, own tool permissions, and a hard step budget. The supervisor needs verification criteria per subtask, not vibes — otherwise it rubber-stamps fluent worker output.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Supervisor / orchestrator-worker architecture</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Supervisor plans, delegates, verifies, synthesises</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Expect 2-5x tokens; demand eval-proven quality gain</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Parallelism + specialisation are the wins</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Briefs carry schema, budget and done-criteria</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Supervisor / orchestrator-worker architecture                      |
 +--------------------------------------------------------------------+
                                   |
@@ -514,7 +534,7 @@ win condition: quality_gain &gt; cost_multiplier penalty
                                   v
 +--------------------------------------------------------------------+
 | 4. Briefs carry schema, budget and done-criteria                   |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: "Assess whether to enter market X" split across three workers — market sizing, competitor scan, regulatory scan — each on a mid-tier model with search tools, supervised by a frontier model. Parallel workers finish in 90 seconds versus a hypothetical 4 minutes serially for one agent doing all three. Token cost is 3.1× the single-agent baseline, but on a 30-question eval the supervised version scores 82% rubric pass versus 71% single-agent, mainly because regulatory details stop being crowded out of one context. The same architecture on simple factual questions scores identically at 3× cost — so routing sends only multi-part research to the supervisor pattern.</p>
 <p>A practical sizing rule: start with two or three workers, not eight. Each added worker multiplies supervisor review tokens and the chance of contradictory findings, while parallelism gains flatten once the longest worker dominates latency. Instrument per-worker latency, token spend, rejection rate and how often the supervisor actually uses each worker's findings in synthesis; a worker whose output is routinely ignored or re-done should be merged back into the supervisor or given a sharper brief. Also decide failure policy in advance: if one worker times out, does the supervisor synthesise with a labelled gap, retry once, or abort? Choosing during an incident guarantees the worst option.</p>
@@ -541,6 +561,27 @@ win condition: quality_gain &gt; cost_multiplier penalty
 <p><strong>Q3. How does the supervisor verify?</strong> Per-subtask criteria: schema checks, citation resolution, numeric recomputation, and targeted re-delegation when a criterion fails.</p>
 <p><strong>Q4. What model for supervisor vs workers?</strong> Supervisor usually the strongest reasoner (planning/synthesis errors are costliest); workers sized to their subtask, often cheaper models with good tools.</p>
 <p><strong>Q5. How do you cap cost?</strong> Per-worker token/step budgets, a task-level cap the supervisor tracks, and early termination returning partial synthesis with gaps labelled.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="amdahl-order-statistics-and-the-synthesis-funnel">Amdahl, order statistics, and the synthesis funnel</h3>
+<p>Supervisor latency obeys Amdahl's law with a twist. If planning and synthesis take serial time \(T_s\) and worker time \(T_w\) parallelises across \(k\) workers, ideal latency is \(T_s + T_w/k\) only when workers are equal; real latency is \(T_s + \max_i T_{w,i}\), and the maximum of \(k\) heavy-tailed worker times grows with \(k\). For worker times with mean 60 seconds and an exponential tail, \(E[\max]\) for \(k = 3\) is about \(60 \times H_3 \approx 110\) seconds, and for \(k = 8\) about \(60 \times H_8 \approx 163\) seconds — adding workers past the point where subtasks stop shrinking buys tail latency, not speed. Cost moves the other way: total tokens are supervisor planning plus \(\sum_i\) worker tokens plus synthesis reading every report, so cost grows at least linearly in \(k\) while latency gains flatten, and the synthesis term grows with report length, punishing verbose workers twice.</p>
+<div class="math-display">\[T(k) = T_{\text{plan}} + \max_i T_{w,i} + T_{\text{synth}}(k), \qquad C(k) = C_{\text{sup}} + \sum_i C_{w,i} + C_{\text{synth}}(k)\]</div>
+<p>The funnel is the quality constraint. Workers exploring 20k tokens each must compress findings into reports the supervisor can read; compression ratio \(\rho\) trades detail against supervisor context, and errors compound multiplicatively: if decomposition is right with probability \(p_d\), each worker succeeds with \(p_w\), and synthesis faithfully integrates with \(p_s\), end-to-end success is bounded near \(p_d \cdot p_w^k \cdot p_s\) when every subtask is essential — at \(p_w = 0.95\) and \(k = 6\), worker reliability alone caps success at 74%. Redundancy or verification must therefore scale with \(k\): spot-checking, duplicate workers on critical subtasks with voting, or supervisor drill-down into artifacts.</p>
+<h3 id="a-second-quantified-example-hypothetical">A second quantified example (hypothetical)</h3>
+<p>Hypothetical: a due-diligence supervisor splits a target company into financials, legal exposure, technology, and market workers. Planning takes 20 seconds, workers average 150 seconds with the slowest at 260, synthesis takes 45 seconds: total about 325 seconds versus a single agent's measured 11 minutes, a \(2\times\) latency gain at \(3.4\times\) token cost. Rubric pass rate rises from 68% to 84% on a 50-case eval, driven by legal details no longer being crowded out. Sensitivity check: expanding to eight workers by splitting each domain in two cuts mean worker time to 90 seconds but the maximum only falls to about 210, synthesis reading eight reports rises to 70 seconds, and total latency improves merely to ~300 seconds while cost reaches \(5.1\times\) and pass rate stalls at 85% — the funnel, not worker capacity, is now binding. If instead the four workers' reports are capped at 800 structured tokens with artifact links, synthesis drops to 30 seconds and pass rate holds, showing report discipline beats worker count. If the task were a single factual lookup, the same machinery would score identically to one agent at \(3.4\times\) cost, so a complexity router gates the pattern.</p>
+<h3 id="how-supervisor-systems-degrade">How supervisor systems degrade</h3>
+<p>Decomposition failure is upstream of everything: subtasks that overlap waste budget on duplicate findings, subtasks with gaps produce confident syntheses missing a whole dimension, and neither is visible in worker-level metrics. Supervisor sycophancy — accepting worker reports uncritically because they are fluent and structured — turns verification into ceremony; criteria-based checks and occasional adversarial drill-downs keep it real. Contradiction handling decides quality in practice: when two workers disagree, a supervisor that averages or picks the more confident phrasing manufactures error, while one that spawns a targeted verification subtask converts disagreement into information. Budget blow-ups arrive via re-delegation loops, where the supervisor repeatedly finds reports insufficient and respawns workers without a global step or cost cap.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If subtasks are essential and \(p_w^k\) falls below your success target, then add verification or redundancy before adding workers.</li>
+<li>If \(T_{\text{plan}} + T_{\text{synth}}\) already exceeds half of single-agent latency, then parallelism cannot rescue the design; simplify or stay single-agent.</li>
+<li>If worker reports exceed about 1,000 tokens each, then impose structured caps with artifact links; synthesis cost and funnel loss grow with verbosity.</li>
+<li>If two workers contradict on a material claim, then spawn a verification subtask rather than letting synthesis arbitrate by fluency.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic — How we built our multi-agent research system</a></li>
+<li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic — Building effective agents</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Supervisor plans, delegates, verifies, synthesises; workers stay isolated.</li>
@@ -550,7 +591,7 @@ win condition: quality_gain &gt; cost_multiplier penalty
 <li>Always benchmark against one strong agent before adopting.</li>
 </ul></article><nav class='pager'><a href='0312-agent-gateway-router-ag-ui-acp-anp-awareness.html'>&larr; Agent gateway/router, AG-UI, ACP/ANP awareness</a><a class='next' href='0314-swarm-and-handoff-patterns.html'>Swarm and handoff patterns &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#amdahl-order-statistics-and-the-synthesis-funnel'>Amdahl, order statistics, and the synthesis funnel</a><a class='toc-3' href='#a-second-quantified-example-hypothetical'>A second quantified example (hypothetical)</a><a class='toc-3' href='#how-supervisor-systems-degrade'>How supervisor systems degrade</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

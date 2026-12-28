@@ -4,6 +4,9 @@
 <title>MCP gateway pattern · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mcp-gateway-pattern">MCP gateway pattern</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP gateway pattern</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,656 words · ~8 min read</div><article><h1 id="mcp-gateway-pattern">MCP gateway pattern</h1>
 <blockquote>L9. MCP deep-dive: protocol, transports, auth &amp; security (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>An MCP gateway is an intermediary that fronts many MCP servers behind one endpoint for hosts: it authenticates users, enforces per-user/per-team tool allowlists and policy, namespaces and filters tools, rate-limits, audits every call, and routes to backend servers. It applies API-gateway governance to the MCP ecosystem, trading an extra hop and a potential single point of failure for central control.</p>
@@ -492,12 +495,41 @@ tools/call -&gt; policy check -&gt; rate limit -&gt; route (backend creds) -&gt;
 backends trust gateway identity assertions; users never hold backend tokens</code></pre>
 <p>Exercise: build a minimal gateway proxying two servers with per-user tool allowlists and audit logs.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  MCP gateway pattern:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">MCP gateway pattern:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">hosts/clients</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[gateway: authN/Z, allowlisted servers,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">tool filtering, rate limits, audit, FinOps]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="290" text-anchor="middle">&gt; server A</text>
+<line class="dg-arrow" x1="258" y1="286" x2="306" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">&gt; server B</text>
+<line class="dg-arrow" x1="554" y1="286" x2="602" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="290" text-anchor="middle">&gt; C</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">one enforcement point for many servers; gateway routes on</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Mcp-Method / Mcp-Name headers (2026-07-28) without body parsing</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>MCP gateway pattern:
   hosts/clients --&gt; [gateway: authN/Z, allowlisted servers,
                      tool filtering, rate limits, audit, FinOps]
                         +--&gt; server A   +--&gt; server B   +--&gt; C
   one enforcement point for many servers; gateway routes on
-  Mcp-Method / Mcp-Name headers (2026-07-28) without body parsing</code></pre>
+  Mcp-Method / Mcp-Name headers (2026-07-28) without body parsing</code></pre></details></figure>
 <blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a 2,000-person company standardises on fifteen MCP servers. Before: personal tokens scattered, two servers with broad database access enabled by default, no central audit. After gateway rollout: SSO-authenticated access, teams see only entitled tools (finance tools invisible to engineering), destructive tools require approval enforced at the gateway, backend credentials rotated centrally, and a security team dashboard shows tool usage, denials and anomalies. An incident where a server update poisons a tool description is contained by disabling that server at the gateway fleet-wide in minutes. Costs: p95 added latency 35 ms hypothetically, gateway on-call rotation, and careful HA design after an early single-replica outage blocks all agent work for an hour — the lesson that governance centralisation demands reliability investment.</p>
@@ -520,6 +552,19 @@ backends trust gateway identity assertions; users never hold backend tokens</cod
 <p><strong>Q: What are the costs?</strong> A: Added latency, HA/reliability burden, and a high-value target that needs serious hardening.</p>
 <p><strong>Q: How do backends trust the gateway?</strong> A: Verified identity assertions/mTLS and scoped exchanged tokens; backends still enforce their own authorisation.</p>
 <p><strong>Q: Gateway down — then what?</strong> A: HA replicas, health-based routing, and an explicit, governed degraded mode rather than silent direct connections.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A gateway is a queue in front of queues, and its latency behaviour follows the usual nonlinear law. If policy evaluation, authorisation and logging take mean service time \(1/\mu\) per call and calls arrive at rate \(\lambda\), utilisation is \(\rho=\lambda/\mu\), and mean time in the gateway grows like \(1/(\mu-\lambda)\) in the simplest model. The practical reading: at 50% utilisation the gateway adds about twice its raw service time; at 90% it adds roughly ten times. Headroom is therefore not waste but the difference between a 10 ms policy check and a 100 ms one, and it must be provisioned for agent fan-out peaks — one user prompt can trigger dozens of tool calls in seconds — rather than average request rates:</p>
+<div class="math-display">\[W_{\text{gateway}}\approx\frac{1}{\mu-\lambda}=\frac{1/\mu}{1-\rho}, \qquad \rho=\frac{\lambda}{\mu}\]</div>
+<p>Tool filtering deserves a similarly quantitative framing. Presenting a principal with only entitled tools shrinks the catalogue the model must reason over, which reduces both token cost and the chance of selecting a wrong or forbidden tool. If a company runs 15 servers averaging 12 tools, an unfiltered catalogue is 180 tools; filtering to a team's 4 relevant servers leaves 48. Fewer, relevant options measurably improve selection accuracy, so the gateway's security control doubles as a quality control. The catch is that filtering is presentation, not enforcement: the gateway must re-authorise every <code>tools/call</code>, because a model (or an attacker who can craft requests) may invoke a tool that was never listed.</p>
+<p>Hypothetically, a gateway replica evaluates policy in 8 ms mean service time, so \(\mu=125\) calls/s. At peak \(\lambda=100\) calls/s, \(\rho=0.8\) and mean gateway time is about \(8/(1-0.8)=40\) ms, with p95 considerably worse. Sensitivity check: a policy change that adds a synchronous DLP scan raising service time to 12 ms drops \(\mu\) to about 83 calls/s, below the 100 calls/s arrival rate — the queue becomes unstable and latency grows without bound until load sheds. The fix is architectural: cache entitlements with short TTLs, run DLP asynchronously on responses where policy allows, and scale replicas so peak \(\rho\) stays under roughly 0.7. Note how a seemingly small 4 ms policy addition crosses a stability cliff; gateway changes need load testing at fan-out-shaped traffic, not unit tests alone.</p>
+<p>Edge cases concentrate in identity and failure handling. Backend servers that trust gateway-asserted identity without verifying signatures or mTLS will accept forged assertions from anything that can reach them, so backends must authenticate the gateway and still enforce their own authorisation. Audit logs that record full tool arguments become a concentrated store of secrets and personal data; redact by field and restrict access. A gateway outage that silently falls back to direct host-to-server connections converts an availability incident into a security incident. Policy rollouts can deny legitimate work fleet-wide, so stage them with denial-rate alarms and instant rollback. Namespacing must survive incidents: when a tool misbehaves, responders need to know which backend owns it from the qualified name alone.</p>
+<p>Rules: if peak utilisation per replica would exceed about 0.7, then add replicas or make policy checks cheaper before launch. If a tool is filtered from a principal's list, then still re-authorise at call time; presentation is never the control. If backend credentials can be held centrally, then they must be, with rotation that does not touch laptops. If gateway latency p95 exceeds the agreed budget (say 50 ms added), then profile policy and logging before blaming backends. If the gateway is down, then fail closed or enter an explicitly governed degraded mode — never improvise direct connections.</p>
+<p>Observability must distinguish gateway faults from backend faults, or every incident becomes an argument. Tagging spans and logs with the stage that rejected or delayed a call — authentication, entitlement, policy, routing, backend execution — lets on-call engineers see whether denials spike because of a bad policy push or a dying backend. That distinction also protects the gateway's reputation with product teams, who otherwise blame the visible intermediary for every upstream failure.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices">MCP specification: Security Best Practices</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization">MCP specification: Authorization</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Gateway: auth, entitlements, filtered namespaced tools, policy, audit, routing.</li>
@@ -529,7 +574,7 @@ backends trust gateway identity assertions; users never hold backend tokens</cod
 <li>Fleet-wide kill switch per server is a headline feature.</li>
 </ul></article><nav class='pager'><a href='0296-mcp-registry-discovery-and-server-vetting.html'>&larr; MCP registry, discovery and server vetting</a><a class='next' href='0298-mcp-tool-schema-design-and-annotations.html'>MCP tool schema design and annotations &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>A2A messages, parts and artifacts · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="a2a-messages-parts-and-artifacts">A2A messages, parts and artifacts</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>A2A messages, parts and artifacts</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,656 words · ~8 min read</div><article><h1 id="a2a-messages-parts-and-artifacts">A2A messages, parts and artifacts</h1>
 <blockquote>L10. A2A deep-dive &amp; MCP↔A2A composition (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A2A communication is built from messages, parts and artifacts. Messages are conversational turns between client and agent (roles ROLE_USER and ROLE_AGENT in v1.0). Artifacts are the typed outputs a task produces — documents, datasets, structured results. Both are composed of parts: a unified Part type discriminated by member — text, raw bytes, URL reference, or structured data — with mediaType and filename metadata, and extensions can annotate messages and artifacts.</p>
@@ -493,12 +496,32 @@ Part = { text } | { data: {...} } | { raw: base64, mediaType, filename }
 Artifact { artifactId, name, parts: [Part], extensions[] }  // deliverable, streamable</code></pre>
 <p>Exercise: exchange a structured-data artifact plus a file artifact between two agents, with mode negotiation and validation.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  A2A messages, parts, artifacts:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">A2A messages, parts, artifacts:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Message {messageId, role: ROLE_USER | ROLE_AGENT, parts[]}</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Part = exactly one of text | raw bytes | url | data (JSON),</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">mediaType</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Artifact {artifactId, parts[]} = the deliverable of a task,</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">streamable in chunks (append, lastChunk)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>A2A messages, parts, artifacts:
   Message {messageId, role: ROLE_USER | ROLE_AGENT, parts[]}
   Part = exactly one of text | raw bytes | url | data (JSON),
          + mediaType
   Artifact {artifactId, parts[]} = the deliverable of a task,
-  streamable in chunks (append, lastChunk)</code></pre>
+  streamable in chunks (append, lastChunk)</code></pre></details></figure>
 <blockquote>Primary source: Agent2Agent (A2A) Protocol specification v1.0.0 — https://a2a-protocol.org/v1.0.0/specification — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a financial-analysis agent receives a message with a text part ("analyse Q3 variance") and a data part containing account filters. It replies with a message asking which cost centres to include (input-required), receives the answer, then streams an artifact: first a data part with variance table JSON the client renders as an interactive grid, then a URL part pointing to a signed PDF report in object storage, mediaType application/pdf, with an extensions entry carrying citation sources for figures. The client stores artifacts against the task for audit, renders the table natively, and offers the PDF for download — no transcript scraping. A second client that declared text-only output modes receives a text summary artifact instead of PDF, per negotiation.</p>
@@ -520,6 +543,28 @@ Artifact { artifactId, name, parts: [Part], extensions[] }  // deliverable, stre
 <p><strong>Q: How does modality negotiation work?</strong> A: Agent Card and skill input/output modes declare accepted media types; agents honour client modes or error explicitly.</p>
 <p><strong>Q: What are extensions for?</strong> A: Domain metadata like citations/confidence without breaking core schema; unknown extensions must be safely ignorable.</p>
 <p><strong>Q: How do you secure artifacts?</strong> A: Owner-scoped retrieval, signed expiring URLs, media-type/size validation, malware scanning, untrusted-content handling.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="inline-bytes-versus-url-parts-the-break-even">Inline bytes versus URL parts: the break-even</h3>
+<p>A raw part carries bytes inline, typically base64-encoded in JSON, which inflates payload size by a factor of \(4/3\) before JSON escaping and copies at every hop. A URL part instead stores the object once and passes a reference of a few hundred bytes, at the cost of an extra fetch, signed-URL expiry management, and an authorisation check at download time. If an artifact of size \(S\) bytes is delivered to \(n\) consumers, inline cost scales as \(n \cdot \frac{4}{3}S\) in transfer plus \(n\) copies in task history storage, while URL cost scales as \(S\) stored once plus \(n\) fetches of \(S\) — the same transfer, but history stays small and consumers can stream or range-request.</p>
+<div class="math-display">\[C_{\text{inline}} \approx n \cdot \tfrac{4}{3}S \;\text{stored in history}, \qquad C_{\text{url}} \approx S \;\text{stored once} + n \;\text{fetches}\]</div>
+<p>The real crossover is therefore about history and context: anything that will be re-read when a task resumes, listed, or audited should not be inline, because every <code>GetTask</code> then drags the payload along.</p>
+<p>Streaming artifacts with append semantics add a second equation. Splitting an artifact of size \(S\) into chunks of size \(c\) adds per-chunk overhead \(o\) (IDs, media type, JSON framing, event envelope), so overhead fraction is \(o/(c+o)\); with \(o \approx 300\) bytes and \(c = 1\) KB, nearly a quarter of the stream is framing, while \(c = 64\) KB makes framing negligible but delays first render and increases retransmission cost after a disconnect.</p>
+<h3 id="a-second-quantified-example-hypothetical">A second quantified example (hypothetical)</h3>
+<p>Hypothetical: a satellite-imagery agent returns, per task, a 6 MB GeoTIFF, a 40 KB JSON statistics table, and a 2 KB text summary. Inline, the GeoTIFF becomes 8 MB of base64 in the task record; with 2,000 tasks/day retained for 90 days, history storage holds \(8\text{ MB} \times 180{,}000 \approx 1.44\) TB of duplicated imagery, and every task fetch moves 8 MB even for clients that only want the summary. As a URL part with object storage, history per task drops to about 45 KB (8.1 GB over the same window) and imagery is fetched only by the 30% of clients that open it. Sensitivity check: if retention shrinks to 7 days and tasks fall to 100/day, inline history is only 5.6 GB and the simpler inline design is defensible; the decision flips on \(n \times \text{retention}\), not on file size alone. If the statistics table grows to 400 KB because it now carries per-pixel histograms, it crosses into URL territory too, despite being "just JSON".</p>
+<h3 id="failure-modes-specific-to-parts-and-artifacts">Failure modes specific to parts and artifacts</h3>
+<p>Media type lies are common: a part declaring <code>application/pdf</code> whose bytes are actually HTML will be rendered by a trusting client in a context where script execution or phishing becomes possible, so clients should sniff or sandbox rather than trust the label. Signed URLs expire mid-workflow — a task paused in input-required for two days may hold artifact links that died after one — so artifacts referenced across pauses need re-signing on fetch, not URLs baked into history. Append semantics invite duplication: a reconnecting client that replays chunks without deduplicating by artifact ID and chunk position renders doubled tables. Data parts carry schema drift risk, where an agent quietly renames a field and downstream renderers show blanks instead of errors; versioning the data schema inside the part metadata turns that into a detectable mismatch.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If a part exceeds about 256 KB, or will be re-read on task resume, then send it as a URL part and keep only metadata inline.</li>
+<li>If \(o/(c+o) &gt; 0.05\) for your chunking, then increase chunk size unless a human is watching the stream render.</li>
+<li>If the client's declared output modes exclude your richest artifact, then transcode or summarise server-side; never send an unrenderable mode and call the task complete.</li>
+<li>If an artifact URL can outlive its signature, then re-sign on every fetch and store the object key, not the signed URL, in task history.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://a2a-protocol.org/dev/specification/">A2A Protocol specification</a></li>
+<li><a href="https://github.com/a2aproject/A2A">A2A project repository</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Messages = turns (ROLE_USER/ROLE_AGENT); artifacts = deliverables with IDs.</li>
@@ -529,7 +574,7 @@ Artifact { artifactId, name, parts: [Part], extensions[] }  // deliverable, stre
 <li>Validate and scan artifact content; scope retrieval to task owner.</li>
 </ul></article><nav class='pager'><a href='0302-a2a-task-lifecycle-and-states.html'>&larr; A2A task lifecycle and states</a><a class='next' href='0304-a2a-streaming-sse-and-push-notifications.html'>A2A streaming (SSE) and push notifications &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#inline-bytes-versus-url-parts-the-break-even'>Inline bytes versus URL parts: the break-even</a><a class='toc-3' href='#a-second-quantified-example-hypothetical'>A second quantified example (hypothetical)</a><a class='toc-3' href='#failure-modes-specific-to-parts-and-artifacts'>Failure modes specific to parts and artifacts</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

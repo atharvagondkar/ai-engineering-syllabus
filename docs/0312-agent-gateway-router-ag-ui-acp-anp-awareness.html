@@ -4,6 +4,9 @@
 <title>Agent gateway/router, AG-UI, ACP/ANP awareness · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-gateway-router-ag-ui-acp-anp-awareness">Agent gateway/router, AG-UI, ACP/ANP awareness</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Agent gateway/router, AG-UI, ACP/ANP awareness</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,825 words · ~9 min read</div><article><h1 id="agent-gateway-router-ag-ui-acp-anp-awareness">Agent gateway/router, AG-UI, ACP/ANP awareness</h1>
 <h2 id="definition">Definition</h2>
 <p>An agent gateway is the control plane between callers and a fleet of agents: it routes requests to the right agent or protocol, enforces authentication, policy, budgets and rate limits, and records traces. AG-UI (Agent–User Interaction protocol) standardises the other edge — streaming agent state, messages and tool activity to a frontend so UIs can render progress, approvals and partial results consistently. ACP (Agent Communication Protocol) and ANP (Agent Network Protocol) are alternative agent-to-agent protocol efforts to track alongside A2A and MCP; awareness means knowing they exist, what layer they target, and not betting architecture on any single one prematurely.</p>
 <h2 id="intuition">Intuition</h2>
@@ -494,7 +497,27 @@ AG-UI events: RUN_STARTED, TEXT_DELTA, TOOL_CALL, STATE_DELTA,
               INPUT_REQUESTED, RUN_FINISHED   (frontend renders, never parses prose)</code></pre>
 <p>Protocol landscape discipline: MCP (agent↔tools), A2A (agent↔agent), AG-UI (agent↔frontend) are complementary layers; ACP/ANP overlap the agent↔agent layer with different design centres (ACP from the BeeAI/Linux Foundation lineage, ANP emphasising decentralised identity and discovery). Track them, isolate them behind your gateway, and let the gateway absorb protocol churn.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Agent gateway/router, AG-UI, ACP/ANP awareness</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Gateway = routing + policy + budgets + tracing for an agent</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">fleet</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. AG-UI = typed event/state streaming from agent to frontend</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. MCP tools, A2A delegation, AG-UI frontend: complementary layers</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. ACP/ANP: track, do not hard-couple</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Agent gateway/router, AG-UI, ACP/ANP awareness                     |
 +--------------------------------------------------------------------+
                                   |
@@ -517,7 +540,7 @@ AG-UI events: RUN_STARTED, TEXT_DELTA, TOOL_CALL, STATE_DELTA,
                                   v
 +--------------------------------------------------------------------+
 | 4. ACP/ANP: track, do not hard-couple                              |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a bank runs 14 internal agents (KYC, disputes, credit memo, collections…). Clients integrate once with the gateway. A disputes request routes to the disputes agent v2 (v1 draining), with a per-caller budget of ₹50/day for the pilot team; when the KYC agent's error rate crosses 5% over 10 minutes, the gateway shifts traffic to a fallback and pages the owner. The agent console, built on AG-UI events, shows live state — documents extracted, approval requested — for whichever agent is running, with no per-agent frontend code. Adding a fifteenth agent is a registry entry, not fourteen client changes.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +566,27 @@ AG-UI events: RUN_STARTED, TEXT_DELTA, TOOL_CALL, STATE_DELTA,
 <p><strong>Q3. A2A vs ACP vs ANP — which wins?</strong> Unknown; they target overlapping layers with different governance. Isolate behind a gateway, adopt the one your partners support, and keep agent logic protocol-agnostic.</p>
 <p><strong>Q4. Deterministic or model-based routing?</strong> Deterministic capability/policy filtering first; model choice only among allowed candidates, with the decision logged for audit.</p>
 <p><strong>Q5. What does the gateway meter?</strong> Per caller, per agent, per skill: requests, tokens, cost, latency, error rate — the data for budgets, chargeback and health-based routing.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="routing-scores-integration-counts-and-state-sync-bytes">Routing scores, integration counts, and state-sync bytes</h3>
+<p>A gateway earns its place by collapsing integration counts. With \(N\) clients and \(M\) agents, direct integration needs up to \(N \times M\) credential, versioning, and error-handling relationships; a gateway reduces this to \(N + M\), at the price of one hop of latency and one more failure domain. Routing inside the gateway is a scored decision: for request \(q\) and agent \(i\), combine capability match, health, load, cost, and policy eligibility, with policy as a hard filter rather than a weighted term — an agent the caller may not use must score \(-\infty\), not merely less. Model-assisted routing adds a classifier whose accuracy must be measured like any other: if the router picks correctly with probability \(r\) and a wrong pick costs a failed task plus retry, expected cost per request is roughly \(C + (1-r)(C_{\text{fail}} + C_{\text{retry}})\), so at \(r = 0.9\) the gateway adds about 10% overhead in wasted work, which deterministic capability tags would avoid for the routable majority. Reserve model routing for genuinely ambiguous requests and let tags, versions, and health handle the rest.</p>
+<div class="math-display">\[\text{integrations}: \; N \times M \;\rightarrow\; N + M, \qquad E[\text{cost}] \approx C + (1-r)(C_{\text{fail}} + C_{\text{retry}})\]</div>
+<p>AG-UI's economics are about state synchronisation. A frontend rendering agent progress can receive full state snapshots of size \(S\) at frequency \(f\), costing \(Sf\) bytes per second per session, or snapshot-plus-deltas where deltas average a fraction \(\delta\) of \(S\), costing about \(\delta Sf\) after the initial snapshot. For a 200 KB working state updated twice a second, snapshots move 400 KB/s per viewer; deltas at \(\delta = 0.02\) move 8 KB/s, the difference between a demo and a deployable console at thousands of concurrent sessions. The cost is correctness complexity: deltas require ordered application and resynchronisation after gaps, so the protocol's snapshot events exist as recovery points, not redundancy.</p>
+<h3 id="a-second-quantified-example-hypothetical">A second quantified example (hypothetical)</h3>
+<p>Hypothetical: a retailer runs 9 client applications against 22 internal agents. Direct integration implies up to 198 relationships, each with its own credentials and version pins; the gateway reduces this to 31. Deterministic tag routing handles 85% of requests at effectively perfect accuracy; the remaining 15% go to a model router measured at 92% accuracy, so overall misrouting is \(0.15 \times 0.08 = 1.2\%\) of requests, each costing a failed task and a reroute. Sensitivity check: if agent count doubles to 44 with overlapping skills, the ambiguous share rises to, say, 35% and router accuracy slips to 88%, pushing misrouting to 4.2% — at 100,000 requests/day that is 4,200 wasted tasks daily, enough to justify investing in sharper capability metadata rather than a bigger router model.</p>
+<h3 id="gateway-and-ui-protocol-failure-modes">Gateway and UI-protocol failure modes</h3>
+<p>The gateway is a concentration risk: its outage or misconfiguration breaks every agent at once, its policy bugs grant or deny access fleet-wide, and its logs aggregate the most sensitive metadata in the system. Version routing errors are subtle — sending A2A v1.0 semantics to a 0.3 agent because the registry entry was stale — and only per-agent contract checks through the gateway catch them. On the AG-UI side, rendering agent state invites trust confusion: a frontend that displays tool calls and approvals must distinguish agent-proposed actions from user-confirmed ones, or users will believe they approved what they merely saw. State deltas applied out of order corrupt the rendered draft silently, and human-input events that time out leave the agent waiting on a UI that has moved on.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If \(N \times M\) relationships exceed what your team can credential and version-manage (roughly, beyond a few dozen), then introduce the gateway before adding the next agent.</li>
+<li>If capability tags can decide a request, then route deterministically; reserve model routing for the ambiguous residue and measure its accuracy weekly.</li>
+<li>If policy says a caller cannot use an agent, then filter it out before scoring; never let a high capability score outweigh ineligibility.</li>
+<li>If state size times update frequency exceeds about 50 KB/s per viewer, then require delta sync with snapshot recovery in the UI protocol.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.ag-ui.com/spec/1.0">AG-UI Protocol specification</a></li>
+<li><a href="https://a2a-protocol.org/dev/specification/">A2A Protocol specification</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Gateway = routing + policy + budgets + tracing for an agent fleet.</li>
@@ -560,7 +604,7 @@ AG-UI events: RUN_STARTED, TEXT_DELTA, TOOL_CALL, STATE_DELTA,
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0311-composition-a2a-agent-wrapped-as-an-mcp-tool-and-vice-versa.html'>&larr; Composition: A2A agent wrapped as an MCP tool (and vice versa)</a><a class='next' href='0313-supervisor-orchestrator-worker-architecture.html'>Supervisor / orchestrator–worker architecture &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#routing-scores-integration-counts-and-state-sync-bytes'>Routing scores, integration counts, and state-sync bytes</a><a class='toc-3' href='#a-second-quantified-example-hypothetical'>A second quantified example (hypothetical)</a><a class='toc-3' href='#gateway-and-ui-protocol-failure-modes'>Gateway and UI-protocol failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

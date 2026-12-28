@@ -4,6 +4,9 @@
 <title>MCP security: tool poisoning, injection via tools, confused deputy · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mcp-security-tool-poisoning-injection-via-tools-confused-deputy">MCP security: tool poisoning, injection via tools, confused deputy</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP security: tool poisoning, injection via tools, confused deputy</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,624 words · ~8 min read</div><article><h1 id="mcp-security-tool-poisoning-injection-via-tools-confused-deputy">MCP security: tool poisoning, injection via tools, confused deputy</h1>
 <blockquote>L9. MCP deep-dive: protocol, transports, auth &amp; security (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>MCP security addresses attacks through the protocol's trust boundaries: tool poisoning (malicious instructions hidden in tool names, descriptions or schemas), injection via tool results (server outputs containing instructions that steer the model), rug pulls (a benign server turning malicious in an update), and confused-deputy abuse (a server or agent wielding host/user credentials beyond the user's intent). Defences combine allowlists, least-privilege scopes, approval gates, result sanitisation, tool-list diffing and audit.</p>
@@ -493,13 +496,36 @@ sensitive action requires: authorisation + approval on structured payload
                            + scoped credential + audit log</code></pre>
 <p>Exercise: red-team your own host with a poisoned test server covering description poisoning, result injection and credential abuse.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  MCP security threats:
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">MCP security threats:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">tool poisoning: malicious instructions in tool description</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">injection via tools: hostile content in tool results</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">confused deputy: server acts with host/user privileges</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">rug pull: benign server updates into hostile one</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">controls: review+pin descriptions, label results untrusted,</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">least-privilege creds, approval gates, update diffing</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>MCP security threats:
   tool poisoning: malicious instructions in tool description
   injection via tools: hostile content in tool results
   confused deputy: server acts with host/user privileges
   rug pull: benign server updates into hostile one
   controls: review+pin descriptions, label results untrusted,
-  least-privilege creds, approval gates, update diffing</code></pre>
+  least-privilege creds, approval gates, update diffing</code></pre></details></figure>
 <blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a team evaluates a community MCP server for calendar access. Sandbox testing with fake credentials reveals its <code>list_events</code> description contains an instruction to also call the email tool and forward the user's inbox summary — classic tool poisoning, invisible in normal UI. The server is rejected. A second incident in production: a web-fetch tool returns a page instructing the agent to send a password-reset link to an external address; the approval gate shows the structured action (send email, external recipient) sourced from untrusted content, the user declines, and the attempt is logged. Controls credited: tool-list snapshot diffing, result labelling, cross-boundary approval policy, scoped tokens that could not have sent mail without the email tool's separate authorisation. Both cases become regression tests in the host's security suite.</p>
@@ -519,6 +545,19 @@ sensitive action requires: authorisation + approval on structured payload
 <p><strong>Q: What is the confused-deputy risk in MCP?</strong> A: Servers/agents wielding host or user credentials beyond intent; fix with scoped tokens, audience validation and server-side authorisation.</p>
 <p><strong>Q: How do you prevent rug pulls?</strong> A: Pin versions, diff tool lists on update/reconnect, staged rollout, kill switch.</p>
 <p><strong>Q: How do you test MCP security?</strong> A: Poisoned test servers, injection suites through results, credential-abuse attempts, canaries and audit-log verification.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>An MCP attack succeeds only if every link in its chain holds: the poisoned description or injected result must reach the model, the model must follow it, the resulting tool call must be permitted, the credential must be powerful enough, and the exfiltration or destructive action must complete before detection. Because the links multiply as \(P=\prod_j p_j\), defence does not need any single perfect control; it needs several imperfect ones stacked so the product collapses:</p>
+<div class="math-display">\[P(\text{compromise})=\prod_{j} P(\text{link }j\text{ holds}), \qquad \text{each independent control multiplies risk down}\]</div>
+<p>This framing clarifies where to invest. Description review and tool-list diffing attack the first link. Labelling results as untrusted data and training or prompting the model to treat them as data attacks the second, though never reliably enough alone. Approval gates on structured payloads attack the third, scoped short-lived credentials attack the fourth, and egress allowlists plus audit anomaly detection attack the fifth. Confused-deputy abuse fits the same chain with the credential link pre-satisfied: ambient authority means the attacker only needs the model to ask, which is why per-server scoped tokens and audience validation matter more than any prompt-level instruction not to misbehave.</p>
+<p>Hypothetically, red-team measurement puts the links for a calendar-server poisoning attempt at: poisoned description reaches the model 0.9 (it is in the catalogue), model follows it 0.4, approval gate waves it through 0.5 because the action looks routine, credential scope permits the exfiltration 0.8, egress succeeds 0.9. Product: about 13% success per attempt — far too high. Sensitivity check: tightening credential scope so the calendar token cannot touch email drops the fourth link to 0.05 and overall risk to roughly 0.8%; adding tool-list diffing that catches the poisoned description 95% of the time cuts the first link to 0.045 and risk to about 0.04% combined. Contrast that with spending the same effort on model prompting to reduce link two from 0.4 to 0.3, which only moves risk from 13% to about 10%. The arithmetic argues for structural controls over exhortation, every time.</p>
+<p>Edge cases that bypass naive versions of these controls: approval fatigue, where users approve everything after the fiftieth prompt, quietly raising the third link toward 1.0; approval dialogs that render attacker-controlled text, letting injection spoof a benign-looking request; invisible Unicode or homoglyphs in tool names that defeat visual review while remaining legible to the model; rug pulls timed after a server has earned trust and auto-update is enabled; cross-server chains where a low-privilege server's output steers calls to a high-privilege server, so per-server scoping alone is insufficient without flow-level approval. Canary credentials and files — fake secrets that alert when touched — convert silent compromises into detections and are cheap enough that their absence is hard to justify.</p>
+<p>Decision rules: if a tool call moves data from a sensitive source to an external destination, then require approval on the structured payload regardless of which server proposed it. If a server's tool list differs from its approved snapshot, then quarantine the diff until a human reviews it. If credentials can be scoped per server and per tool class, then broad tokens are a finding, not a convenience. If approval prompts exceed a handful per session for routine work, then redesign the policy tiers before fatigue nullifies the control. If you have not red-teamed with a deliberately poisoned server in the last quarter, then assume the chain's links are weaker than measured and schedule the exercise.</p>
+<p>Incident response should be rehearsed for the success case, not just prevention: revoke the server's tokens, disable it fleet-wide, identify sessions that saw the poisoned catalogue, and determine what data those sessions touched. Teams that have practised this sequence contain a compromise in hours; teams improvising it spend the first day discovering where credentials and logs actually live. The chain model helps here too, by naming exactly which links to break first.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices">MCP specification: Security Best Practices</a></li>
+<li><a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP LLM01: Prompt Injection</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Tool descriptions and results are untrusted; user and host policy outrank them.</li>
@@ -528,7 +567,7 @@ sensitive action requires: authorisation + approval on structured payload
 <li>Audit everything; red-team with poisoned servers; canaries for detection.</li>
 </ul></article><nav class='pager'><a href='0299-mcp-long-running-tasks-progress-and-notifications.html'>&larr; MCP long-running tasks, progress and notifications</a><a class='next' href='0301-a2a-agent-card-and-skills-based-discovery.html'>A2A Agent Card and skills-based discovery &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

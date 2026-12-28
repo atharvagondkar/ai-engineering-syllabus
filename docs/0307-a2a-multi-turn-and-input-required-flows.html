@@ -4,6 +4,9 @@
 <title>A2A multi-turn and input-required flows · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="a2a-multi-turn-and-input-required-flows">A2A multi-turn and input-required flows</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>A2A multi-turn and input-required flows</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,071 words · ~5 min read</div><article><h1 id="a2a-multi-turn-and-input-required-flows">A2A multi-turn and input-required flows</h1>
 <h2 id="definition">Definition</h2>
 <p>In A2A, a task is not required to finish in one exchange. When the remote agent needs clarification or missing information, it moves the task to <code>TASK_STATE_INPUT_REQUIRED</code> and returns a question; the client later sends a follow-up message carrying the same taskId, and the agent resumes where it paused. Multi-turn flow is therefore task-scoped statefulness over a stateless transport: each HTTP request is independent, but the task object — its history, artifacts and state — persists server-side until a terminal state.</p>
 <h2 id="intuition">Intuition</h2>
@@ -487,15 +490,80 @@
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>The client sends an initial message; the server creates a task with a taskId and contextId. If information is missing, the server sets state to input-required and includes the question as a message or artifact. The client (or its user) answers with a follow-up <code>SendMessage</code> referencing the same taskId; in A2A v1.0 requests also carry the <code>A2A-Version</code> header so both sides agree on semantics. The server appends the answer to task history and continues execution, possibly pausing again.</p>
 <p>Design decisions that matter: one question per pause or a batch? A single focused question ("which account?") gets answered; a form of nine fields gets abandoned. Each pause needs a TTL — a task waiting 30 days for an answer should expire into a defined terminal state, releasing locks and reservations. Resumption must be authorised: only the original caller (or its tenant) may answer, otherwise anyone who learns a taskId can steer someone else's task. Idempotency keys on follow-ups prevent a retried answer from being applied twice.</p>
-<pre><code>states: submitted -&gt; working -&gt; input-required -&gt; working -&gt; completed
+<figure class="diagram"><svg viewBox="0 0 860 498" role="img" aria-label="How it works / Formal theory" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="122" height="50" rx="10"/>
+<text class="dg-text" x="75" y="35" text-anchor="middle">states:</text>
+<text class="dg-text" x="75" y="52" text-anchor="middle">submitted</text>
+<line class="dg-arrow" x1="140" y1="39" x2="188" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="192" y="19" width="122" height="40" rx="10"/>
+<text class="dg-text" x="252" y="44" text-anchor="middle">working</text>
+<line class="dg-arrow" x1="317" y1="39" x2="365" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="369" y="19" width="122" height="40" rx="10"/>
+<text class="dg-text" x="430" y="44" text-anchor="middle">input-required</text>
+<line class="dg-arrow" x1="495" y1="39" x2="543" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="547" y="19" width="122" height="40" rx="10"/>
+<text class="dg-text" x="608" y="44" text-anchor="middle">working</text>
+<line class="dg-arrow" x1="672" y1="39" x2="720" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="724" y="19" width="122" height="40" rx="10"/>
+<text class="dg-text" x="785" y="44" text-anchor="middle">completed</text>
+<line class="dg-arrow" x1="430" y1="68" x2="430" y2="102" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="108" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="132" text-anchor="middle">\</text>
+<line class="dg-arrow" x1="258" y1="128" x2="306" y2="128" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="108" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="132" text-anchor="middle">auth-required</text>
+<line class="dg-arrow" x1="554" y1="128" x2="602" y2="128" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="108" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="132" text-anchor="middle">working</text>
+<line class="dg-arrow" x1="430" y1="152" x2="430" y2="186" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="192" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="216" text-anchor="middle">\</text>
+<line class="dg-arrow" x1="406" y1="212" x2="454" y2="212" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="192" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="216" text-anchor="middle">failed | canceled | rejected</text>
+<line class="dg-arrow" x1="430" y1="236" x2="430" y2="270" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="276" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="300" text-anchor="middle">resume(taskId, answer) valid iff state == input-required</text>
+<line class="dg-arrow" x1="430" y1="320" x2="430" y2="354" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="360" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="384" text-anchor="middle">AND caller == task.owner AND now &lt; task.expires_at</text>
+<line class="dg-arrow" x1="430" y1="404" x2="430" y2="438" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="444" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="468" text-anchor="middle">AND idempotency_key not seen before</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>states: submitted -&gt; working -&gt; input-required -&gt; working -&gt; completed
                               \-&gt; auth-required -&gt; working
                               \-&gt; failed | canceled | rejected
 resume(taskId, answer) valid iff state == input-required
    AND caller == task.owner AND now &lt; task.expires_at
-   AND idempotency_key not seen before</code></pre>
+   AND idempotency_key not seen before</code></pre></details></figure>
 <p>Clarification UX is part of the protocol design: surface the question verbatim with its options, show what has already been done, and let the user cancel instead of answering. A paused task that looks like a hung spinner trains users to abandon and restart, duplicating work.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">A2A multi-turn and input-required flows</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Pause, do not fail: TASK_STATE_INPUT_REQUIRED + follow-up on</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">same taskId</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Persist task state server-side</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Every pause: specific question, owner-only resume, idempotency</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">key, TTL</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Cap clarification rounds; expire into a defined terminal state</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | A2A multi-turn and input-required flows                            |
 +--------------------------------------------------------------------+
                                   |
@@ -519,7 +587,7 @@ resume(taskId, answer) valid iff state == input-required
                                   v
 +--------------------------------------------------------------------+
 | 4. Cap clarification rounds; expire into a defined terminal state  |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a user asks an expenses agent to "file last week's travel claim." The agent finds three trips and pauses: "Which trip — Pune (Mon), Bengaluru (Wed), or both?" The client renders the question with buttons. The user answers two hours later from their phone; the follow-up carries the same taskId, the agent resumes with its earlier receipt extraction intact, and files the claim. Total model calls: the extraction was not repeated, saving a hypothetical 40% of tokens versus restarting. If no answer arrives in 72 hours, the task expires, the draft claim is discarded, and the user gets a clear "expired, ask again" state rather than a silent zombie task.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +613,27 @@ resume(taskId, answer) valid iff state == input-required
 <p><strong>Q3. How do you stop clarification loops?</strong> Round budget, progress check (did the answer change anything?), and a fallback: proceed with a stated assumption, return partial results, or hand to a human.</p>
 <p><strong>Q4. What if the answer contradicts earlier input?</strong> Treat the latest answer as authoritative for that field, record both in history, and re-validate downstream steps that depended on the old value.</p>
 <p><strong>Q5. How do you test multi-turn flows?</strong> Scripted pause → delay → resume, resume by wrong caller (must fail), duplicate follow-up (idempotent), and expiry after TTL.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="clarification-as-value-of-information">Clarification as value of information</h3>
+<p>Pausing to ask is justified when the expected cost of acting on a guess exceeds the cost of the round trip. If the agent's belief over interpretations has top probability \(p\), acting now errs with probability \(1-p\) at cost \(L\); asking costs one turn — user attention, latency, abandonment risk \(a\) — and resolves the ambiguity with probability \(r\). Ask when</p>
+<div class="math-display">\[(1-p)L \;&gt;\; \text{turn cost} + a \cdot V,\]</div>
+<p>where \(V\) is the value of completing the task at all. This framing explains why the same ambiguity deserves a question for a payment ("which account?") and a silent default for a summary ("brief or detailed?"): \(L\) differs by orders of magnitude while turn cost is similar. It also disciplines question design. A question whose answers barely change the action has low information value however uncertain the agent feels; a question that splits the interpretation space into action-distinct branches is valuable even at moderate uncertainty. Batching questions trades turn count against answer quality: each additional field in a single pause raises abandonment and partial-answer rates, so expected rounds is not simply minimised by asking everything at once. If each pause independently risks abandonment \(a = 0.08\), a flow needing three sequential pauses completes with probability \((1-a)^3 \approx 78\%\), while one batched pause with abandonment \(0.15\) completes 85% of the time but may collect noisier answers — the optimum depends on which effect your users exhibit, and it is measurable.</p>
+<h3 id="a-second-quantified-example-hypothetical">A second quantified example (hypothetical)</h3>
+<p>Hypothetical: a travel-booking agent pauses on 30% of 5,000 daily tasks to ask about dates, airports, or fare class; median answer time is 40 minutes, but 10% of answers take over a day. Parked inventory averages \(5{,}000 \times 0.30 \times (0.9 \times 0.7\text{h} + 0.1 \times 30\text{h}) / 24 \approx 227\) tasks at any moment — trivial storage, but the day-plus tail holds fare quotes that expire after 6 hours, so those resumes must re-price and sometimes re-ask. Sensitivity check: if a redesign asks one batched question instead of up to three sequential ones, pauses per task fall from 0.42 to 0.30 and abandonment per pause rises from 6% to 9%; completion rises from roughly \((0.94)^{0.42}\)-adjusted levels to a net gain of about 2 percentage points, but wrong-answer rates on the third field climb from 3% to 11%, shifting cost into rework. If instead the agent guesses when \(p &gt; 0.85\) and states its assumption, pauses drop by a third with error cost concentrated in cheap-to-fix fields — the better lever when \(L\) is small.</p>
+<h3 id="failure-modes-in-paused-conversations">Failure modes in paused conversations</h3>
+<p>Clarification loops are the visible failure: the agent asks, the answer does not reduce uncertainty (the user replies "the usual one"), and it asks again, burning the round budget. Progress checks — did this answer change any field the plan depends on? — detect loops that round counts alone miss. Stale-context resumes are subtler: the world changed during the pause (prices, availability, the user's own earlier instruction superseded in another channel), and resuming the frozen plan produces a correct execution of an obsolete intent; revalidation of volatile fields on resume is the fix. Duplicate follow-ups from retried clients can apply an answer twice — booking two seats for one confirmation — unless idempotency keys make resume exactly-once.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If \((1-p)L\) is below the measured cost of a turn, then act on the best interpretation and state the assumption in the artifact.</li>
+<li>If a pause is needed, then ask the single question whose answers lead to different actions; defer questions whose answers do not change the next step.</li>
+<li>If two consecutive answers change no plan-relevant field, then stop asking: proceed with a stated assumption, return partial results, or hand to a human.</li>
+<li>If the pause can outlive the validity of quotes, locks, or permissions it holds, then revalidate those on resume and set TTL no longer than their validity.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://a2a-protocol.org/dev/specification/">A2A Protocol specification</a></li>
+<li><a href="https://github.com/a2aproject/A2A">A2A project repository</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Pause, do not fail: <code>TASK_STATE_INPUT_REQUIRED</code> + follow-up on same taskId.</li>
@@ -560,7 +649,7 @@ resume(taskId, answer) valid iff state == input-required
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0306-opaque-agent-delegation-design.html'>&larr; Opaque-agent delegation design</a><a class='next' href='0308-building-an-a2a-client-and-server-end-to-end.html'>Building an A2A client and server end-to-end &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#clarification-as-value-of-information'>Clarification as value of information</a><a class='toc-3' href='#a-second-quantified-example-hypothetical'>A second quantified example (hypothetical)</a><a class='toc-3' href='#failure-modes-in-paused-conversations'>Failure modes in paused conversations</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

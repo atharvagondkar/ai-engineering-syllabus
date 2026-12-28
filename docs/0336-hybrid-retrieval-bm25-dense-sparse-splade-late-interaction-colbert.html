@@ -4,6 +4,9 @@
 <title>Hybrid retrieval: BM25 + dense + sparse (SPLADE) + late interaction (ColBERT) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="hybrid-retrieval-bm25-dense-sparse-splade-late-interaction-colbert">Hybrid retrieval: BM25 + dense + sparse (SPLADE) + late interaction (ColBERT)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Hybrid retrieval: BM25 + dense + sparse (SPLADE) + late interaction (ColBERT)</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,601 words · ~8 min read</div><article><h1 id="hybrid-retrieval-bm25-dense-sparse-splade-late-interaction-colbert">Hybrid retrieval: BM25 + dense + sparse (SPLADE) + late interaction (ColBERT)</h1>
 <h2 id="definition">Definition</h2>
 <p>Hybrid retrieval combines complementary matching signals: BM25 lexical matching (exact term statistics), dense vector similarity (semantic meaning in a single embedding), learned sparse retrieval such as SPLADE (neural term expansion producing sparse, interpretable vectors), and late-interaction models such as ColBERT (per-token embeddings scored by maximum similarity). Results are fused — commonly by reciprocal rank fusion (RRF) or weighted score combination — because each signal fails where another succeeds.</p>
 <h2 id="intuition">Intuition</h2>
@@ -493,7 +496,30 @@ RRF fusion: score(d) = Σ_signals 1 / (60 + rank_signal(d))
 evaluate: recall@k / nDCG per signal and fused; ablate each signal</code></pre>
 <p>Fusion choice matters: RRF is robust without score calibration; weighted sums need normalised scores and tuning per corpus. Typical production shape: BM25 + dense fused, reranker on top; SPLADE or ColBERT added when evals show residual failures they specifically fix.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Hybrid retrieval: BM25 + dense + sparse (SPLADE) + late</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">interaction (ColBERT)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">1. BM25 exact, dense semantic, SPLADE expanded-sparse, ColBERT</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">token-level</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">2. Fuse with RRF: sum 1/(60+rank)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Codes/names need lexical; paraphrase needs dense</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. ColBERT precision costs index size</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Hybrid retrieval: BM25 + dense + sparse (SPLADE) + late            |
 | interaction (ColBERT)                                              |
 +--------------------------------------------------------------------+
@@ -519,7 +545,7 @@ evaluate: recall@k / nDCG per signal and fused; ablate each signal</code></pre>
 | 4. ColBERT precision costs index size                              |
 +--------------------------------------------------------------------+
                                   |
-  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: support-document search with product codes and paraphrased questions. BM25 alone: recall@10 71% (nails codes, misses paraphrases). Dense alone: 76% (reverse pattern). BM25+dense with RRF: 86%. Adding SPLADE: 88%, mainly synonym-heavy queries. ColBERT reranking of top-100: nDCG@10 +4 points over cross-encoder baseline at higher index cost — adopted only for the premium support tier. Ablation table, not intuition, decided each addition; latency budget held by running BM25 and dense in parallel and fusing ranks. All numbers hypothetical illustrations of the measurement pattern.</p>
 <p>Multilingual corpora stress every signal differently: BM25 tokenisation and stemming vary by language, dense models vary in per-language quality, and learned sparse models may not cover your languages at all. Evaluate hybrid mixes per language segment rather than globally, or a strong English average will hide a broken Hindi or Tamil experience.</p>
@@ -546,6 +572,25 @@ evaluate: recall@k / nDCG per signal and fused; ablate each signal</code></pre>
 <p><strong>Q3. Where does SPLADE fit?</strong> Learned sparse expansion bridging lexical and semantic, retaining inverted-index efficiency; adopt when synonym failures persist after BM25+dense.</p>
 <p><strong>Q4. ColBERT cost concern?</strong> Per-token vectors multiply index size; use compression, or apply late interaction as reranking over a candidate set rather than full-corpus search.</p>
 <p><strong>Q5. How do you tune the mix?</strong> Per-signal recall/nDCG, fusion ablation, latency accounting — on your corpus and query distribution, not public benchmarks.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>BM25's term-frequency saturation is the reason lexical search resists keyword stuffing. For a term occurring \(tf\) times in a document, the frequency component \(tf(k_1+1)/(tf + k_1(1-b+b|d|/\overline{|d|}))\) rises steeply for the first few occurrences and then flattens toward the asymptote \(k_1+1\): going from one occurrence to two matters far more than going from ten to twenty. Length normalisation through \(b\) prevents long documents from winning merely by containing everything. Reciprocal rank fusion then combines signals without calibrating their incompatible score scales. A document ranked \(r_i\) by signal \(i\) receives:</p>
+<div class="math-display">\[\text{RRF}(d) = \sum_i \frac{1}{k + r_i(d)}, \qquad k \approx 60.\]</div>
+<p>The constant \(k\) controls how much top ranks dominate: small \(k\) makes rank 1 vastly outweigh rank 10, large \(k\) flattens differences so that appearing moderately in several lists beats topping one. With \(k=60\), ranks 1 and 10 contribute \(1/61 \approx 0.0164\) and \(1/70 \approx 0.0143\), a ratio of only \(1.15\); consensus across signals therefore beats a single signal's enthusiasm, which is exactly the robustness hybrid retrieval wants when one signal is confidently wrong about an exact code or a paraphrase.</p>
+<p>Second, hypothetical example: searching pharmacovigilance reports, a query naming a specific drug code plus a symptom description ranks the correct report 1st by BM25 (code match) but 40th by dense retrieval, while a semantically similar report about a different drug ranks 3rd dense and 25th by BM25. RRF with \(k=60\) scores the correct report \(1/61 + 1/100 = 0.0264\) against the decoy's \(1/63 + 1/85 = 0.0276\) — the decoy wins, because consensus rewards being decent everywhere. Sensitivity check: lowering \(k\) to \(10\) gives the correct report \(1/11 + 1/50 = 0.111\) and the decoy \(1/13 + 1/35 = 0.106\), flipping the order by trusting top ranks more. Neither constant is universally right; corpora where exact identifiers are decisive want smaller \(k\) or a lexical boost, while paraphrase-heavy corpora want the consensus behaviour of larger \(k\), and the choice belongs on the labelled eval set rather than in a default copied from a blog post.</p>
+<p>Edge cases: documents absent from a signal's returned list receive no contribution from it, so truncating each signal at top-50 silently caps fusion quality for documents one signal ranks 51st. Score-based fusion breaks when BM25 statistics shift after a corpus update, rescaling one signal against the others without any code change. Learned sparse models can expand a query term into vocabulary the corpus uses differently, importing false friends. ColBERT-style late interaction multiplies index size by average tokens per chunk, and its MaxSim score favours documents containing one excellent match per query token, which boilerplate-heavy documents can game. Multilingual text breaks tokenisation assumptions inside BM25 while dense models degrade more gracefully, skewing fusion by language.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If queries contain codes, identifiers, or rare names in more than about 10% of traffic, then lexical retrieval is non-negotiable and dense-only designs are rejected outright.</li>
+<li>If fused recall@10 does not beat the best single signal by at least three points on labelled queries, then simplify to that signal plus a reranker.</li>
+<li>If exact-match precision matters more than paraphrase recall, then tune RRF \(k\) downward from 60 and validate; if consensus errors dominate, tune upward.</li>
+<li>If ColBERT index size would exceed roughly five times the dense index for under two points of nDCG gain, then restrict late interaction to reranking candidates.</li>
+<li>If per-language recall differs by more than five points, then tune fusion weights per language segment instead of globally.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2107.05720">SPLADE: Sparse Lexical and Expansion Model for First Stage Ranking</a></li>
+<li><a href="https://arxiv.org/abs/2004.12832">ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>BM25 exact, dense semantic, SPLADE expanded-sparse, ColBERT token-level.</li>
@@ -556,7 +601,7 @@ evaluate: recall@k / nDCG per signal and fused; ablate each signal</code></pre>
 </ul>
 <p>Query-type routing can beat uniform fusion: code-like queries weighted toward BM25, natural questions toward dense, with the router itself evaluated. Uniform weights are the safe default; adaptive weights are an optimisation that must prove itself on the same labelled set. Freshness of each index also differs; a hybrid result is only as current as its stalest signal.</p></article><nav class='pager'><a href='0335-naive-vs-advanced-vs-modular-rag.html'>&larr; Naive vs advanced vs modular RAG</a><a class='next' href='0337-rerankers-cross-encoders-and-llm-reranking.html'>Rerankers: cross-encoders and LLM reranking &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

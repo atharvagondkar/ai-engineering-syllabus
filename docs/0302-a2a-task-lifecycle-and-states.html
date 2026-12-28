@@ -4,6 +4,9 @@
 <title>A2A task lifecycle and states · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="a2a-task-lifecycle-and-states">A2A task lifecycle and states</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>A2A task lifecycle and states</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,614 words · ~8 min read</div><article><h1 id="a2a-task-lifecycle-and-states">A2A task lifecycle and states</h1>
 <blockquote>L10. A2A deep-dive &amp; MCP↔A2A composition (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A2A work is organised as tasks with a defined lifecycle: submitted, working, then terminal states completed, failed, canceled or rejected, with input-required and auth-required as interrupted states that can resume. In v1.0 these are <code>TASK_STATE_*</code> enums (SUBMITTED, WORKING, INPUT_REQUIRED, AUTH_REQUIRED, COMPLETED, FAILED, CANCELED, REJECTED), tasks carry createdAt/lastModified timestamps, contextId groups related tasks into a conversation, and ListTasks returns only tasks visible to the caller.</p>
@@ -487,18 +490,82 @@
 <p>A task is a work order with a status board everyone agrees on. The interrupted states are the interesting design: instead of failing when information or credentials are missing, the agent pauses the order, states what it needs, and resumes when supplied — possibly hours later, possibly after restarts. Terminal states are final: a completed or canceled order is not reopened; new work means a new task, linked by context.</p>
 <h2 id="how-it-works">How it works</h2>
 <p>State machine discipline: valid transitions are enumerated and enforced server-side; clients must handle every state, including ones they did not expect. Submitted means accepted and queued; working means actively processing; input-required carries a message specifying what is needed (the multi-turn mechanism); auth-required signals credentials/consent must be provided, typically via a separate secure flow, after which the task resumes. Completed returns artifacts; failed returns error detail distinguishing retryable from terminal causes; canceled confirms cooperative stop; rejected means the agent declined the task outright (unsupported skill, policy, capacity) — distinct from failure during execution. Persistence: task state, history and artifacts stored durably so polling, streaming resubscription and push notifications all read consistent truth across restarts and replicas. contextId groups tasks in one conversation so agents can maintain continuity while each task remains independently trackable; referenceTaskIds link dependent work. ListTasks with caller-scoped visibility lets clients recover their tasks after disconnects without leaking others' work — authorisation on every task access, unguessable IDs. Idempotency: client-supplied message/task identifiers prevent duplicate tasks on retry. Timeouts and TTLs: tasks stuck in working or input-required expire under policy, transitioning to failed/canceled with notification rather than lingering forever.</p>
-<pre><code>SUBMITTED -&gt; WORKING -&gt; COMPLETED | FAILED | CANCELED
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="How it works" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">SUBMITTED</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">WORKING</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">COMPLETED | FAILED | CANCELED</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">INPUT_REQUIRED</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">WORKING (on reply)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">AUTH_REQUIRED</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">WORKING (on credentials)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">SUBMITTED</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">REJECTED (declined) terminal states never restart</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>SUBMITTED -&gt; WORKING -&gt; COMPLETED | FAILED | CANCELED
                     -&gt; INPUT_REQUIRED -&gt; WORKING (on reply)
                     -&gt; AUTH_REQUIRED  -&gt; WORKING (on credentials)
-SUBMITTED -&gt; REJECTED (declined)        terminal states never restart</code></pre>
+SUBMITTED -&gt; REJECTED (declined)        terminal states never restart</code></pre></details></figure>
 <p>Exercise: implement the lifecycle with persistence across restarts and tests for every transition, including illegal ones.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  A2A task lifecycle (v1.0 TASK_STATE_*):
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">A2A task lifecycle (v1.0 TASK_STATE_*):</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="122" text-anchor="middle">SUBMITTED</text>
+<line class="dg-arrow" x1="258" y1="118" x2="306" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">WORKING</text>
+<line class="dg-arrow" x1="554" y1="118" x2="602" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="122" text-anchor="middle">COMPLETED | FAILED | CANCELED</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">&gt; INPUT_REQUIRED</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">WORKING (on reply)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">&gt; AUTH_REQUIRED</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">WORKING (on consent)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">SUBMITTED</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">REJECTED (declined outright)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">terminal states never restart; contextId groups related tasks</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>A2A task lifecycle (v1.0 TASK_STATE_*):
   SUBMITTED --&gt; WORKING --&gt; COMPLETED | FAILED | CANCELED
                     |  +--&gt; INPUT_REQUIRED --&gt; WORKING (on reply)
                     |  +--&gt; AUTH_REQUIRED  --&gt; WORKING (on consent)
   SUBMITTED --&gt; REJECTED (declined outright)
-  terminal states never restart; contextId groups related tasks</code></pre>
+  terminal states never restart; contextId groups related tasks</code></pre></details></figure>
 <blockquote>Primary source: Agent2Agent (A2A) Protocol specification v1.0.0 — https://a2a-protocol.org/v1.0.0/specification — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a mortgage-processing agent receives a task to assess an application. It moves submitted → working while pulling documents, then input-required asking for a missing payslip; the client (a broker portal) prompts the applicant, uploads the document, and sends a follow-up message referencing the task, which resumes working. A credit-check step triggers auth-required for applicant consent via a secure link; consent granted, task resumes and completes with an assessment artifact. A duplicate submission from a retried request returns the existing task via idempotency key instead of double-processing. When the applicant withdraws, the client cancels; the agent stops, purges intermediate extracts per retention policy, and marks canceled. Every transition is timestamped and auditable — regulators can reconstruct the application's journey from task history alone.</p>
@@ -520,6 +587,28 @@ SUBMITTED -&gt; REJECTED (declined)        terminal states never restart</code><
 <p><strong>Q: How do clients recover after disconnects?</strong> A: Persisted task state, ListTasks with caller-scoped visibility, polling/streaming resubscription or push notifications.</p>
 <p><strong>Q: Rejected vs failed?</strong> A: Rejected means declined before execution (skill/policy/capacity); failed means execution began and errored.</p>
 <p><strong>Q: How do you prevent duplicate tasks?</strong> A: Client idempotency identifiers, server-side deduplication returning the existing task.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="the-lifecycle-as-an-absorbing-markov-chain">The lifecycle as an absorbing Markov chain</h3>
+<p>Model a task as a Markov chain over the non-terminal states {submitted, working, input-required, auth-required} with absorbing states {completed, failed, canceled, rejected}. Let \(Q\) be the transition submatrix among transient states; the fundamental matrix \(N = (I - Q)^{-1}\) gives expected visit counts, so expected steps to absorption from state \(i\) is the row sum \(\sum_j N_{ij}\), and absorption probabilities come from \(B = NR\) where \(R\) holds transitions into terminal states. This is not formalism for its own sake: it converts observed transition frequencies into forecasts. If each working period ends in input-required with probability \(p = 0.25\) and otherwise completes or fails, the number of pauses is geometric with mean \(p/(1-p) = 0.33\) pauses per task, and \(P(\text{at least 3 pauses}) = p^3 \approx 1.6\%\). Capacity planning for the humans answering those pauses should use the tail, not the mean, because a 1.6% triple-pause rate across 10,000 daily tasks is 160 stuck conversations needing attention.</p>
+<p>Wall-clock time decomposes differently from step count. With mean working time \(w\), mean human response latency \(h\), and pause probability \(p\) per cycle,</p>
+<div class="math-display">\[E[T] = \frac{w + p h}{1 - p},\]</div>
+<p>so when \(h\) is measured in hours and \(w\) in seconds, total latency is dominated by the \(ph/(1-p)\) term and optimising model speed is nearly pointless until pause rate or response latency falls.</p>
+<h3 id="a-second-quantified-example-hypothetical">A second quantified example (hypothetical)</h3>
+<p>Hypothetical: an insurance claims agent handles 4,000 tasks/day. Telemetry shows 62% complete without pausing, 28% pause once for documents, 8% pause twice, and 2% pause three or more times; mean working time is 45 seconds per cycle and median claimant response is 5 hours. Expected pauses per task are about \(0.28 + 0.16 + 0.06 = 0.50\), so roughly 2,000 pause events/day need claimant action, and mean end-to-end time is dominated by \(0.5 \times 5\text{h} \approx 2.5\) hours of waiting against under two minutes of compute. Sensitivity check: if better upfront document checklists cut the first-pause probability from 38% to 20% while conditional repeat-pause behaviour stays fixed, expected pauses fall to about 0.26 per task and mean waiting roughly halves to 1.3 hours — a larger win than any plausible inference speedup, which could save at most 90 seconds.</p>
+<h3 id="edge-cases-in-state-handling">Edge cases in state handling</h3>
+<p>Cancel racing completion is the classic race: a client cancels while the agent is writing the final artifact, and both sides must converge on one terminal state — the server's persisted transition order is the arbiter, and clients should treat the fetched task, not their cancel request, as truth. Rejected versus failed matters for retry logic: rejection (unsupported skill, policy, capacity) will usually recur on identical resubmission, whereas a transient failure may succeed, so collapsing them into one error state causes either futile retries or abandoned recoverable work. Tasks also leak: without TTLs on interrupted states, abandoned input-required tasks accumulate history and artifacts indefinitely, and ListTasks becomes an unbounded audit liability. Finally, a task that reports working forever after a worker crash is worse than a failed one, because clients wait instead of retrying; heartbeat-based reaping into failed is part of lifecycle correctness.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If \(p h\) exceeds \(10w\) in your telemetry, then invest in pause reduction and response UX before model latency; the arithmetic leaves no other lever.</li>
+<li>If a task sits in input-required or auth-required beyond its TTL (hours for interactive, days for batch), then expire it to a defined terminal state and release any reservations it holds.</li>
+<li>If the terminal state is rejected, then do not auto-retry without changing the request; if failed with a retryable cause, then retry with backoff and the same idempotency key.</li>
+<li>If cancel and completion race, then return the persisted terminal state and make artifact visibility follow that state, not the client's expectation.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://a2a-protocol.org/dev/specification/">A2A Protocol specification</a></li>
+<li><a href="https://github.com/a2aproject/A2A">A2A project repository</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>States: SUBMITTED, WORKING, INPUT_REQUIRED, AUTH_REQUIRED, COMPLETED, FAILED, CANCELED, REJECTED.</li>
@@ -529,7 +618,7 @@ SUBMITTED -&gt; REJECTED (declined)        terminal states never restart</code><
 <li>Expire stuck tasks by policy; classify errors by retryability.</li>
 </ul></article><nav class='pager'><a href='0301-a2a-agent-card-and-skills-based-discovery.html'>&larr; A2A Agent Card and skills-based discovery</a><a class='next' href='0303-a2a-messages-parts-and-artifacts.html'>A2A messages, parts and artifacts &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#the-lifecycle-as-an-absorbing-markov-chain'>The lifecycle as an absorbing Markov chain</a><a class='toc-3' href='#a-second-quantified-example-hypothetical'>A second quantified example (hypothetical)</a><a class='toc-3' href='#edge-cases-in-state-handling'>Edge cases in state handling</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Coordination, consensus and voting · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="coordination-consensus-and-voting">Coordination, consensus and voting</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Coordination, consensus and voting</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,441 words · ~7 min read</div><article><h1 id="coordination-consensus-and-voting">Coordination, consensus and voting</h1>
 <h2 id="definition">Definition</h2>
 <p>Voting-based coordination runs several agents (or several samples of one agent) on the same question and aggregates their outputs — majority vote, weighted vote, quorum threshold or judge selection — to produce a more reliable answer than any single run. Consensus mechanisms add rounds where agents see each other's answers and may revise. The statistical catch is correlation: agents sharing a base model, prompt or retrieved evidence fail together, so a unanimous vote can be unanimously wrong.</p>
 <h2 id="intuition">Intuition</h2>
@@ -493,7 +496,24 @@ with correlated errors: effective n &lt;&lt; actual n; measure agreement
 cost = n x single_run; compare vs one stronger model at same spend</code></pre>
 <p>Self-consistency (sampling one model k times, majority answer) is voting with maximal correlation but zero coordination overhead; multi-agent voting can decorrelate via different models/tools/prompts at higher engineering cost. Consensus rounds (agents revise after seeing peers) can fix slips or herd everyone onto the most confident wrong answer — evidence requirements in revisions decide which.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Coordination, consensus and voting</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Voting gains error independence</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. p=0.7, n=3 independent -&gt; 0.784</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Quorum + escalate for high stakes</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Benchmark n voters vs one stronger model at equal spend</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Coordination, consensus and voting                                 |
 +--------------------------------------------------------------------+
                                   |
@@ -515,7 +535,7 @@ cost = n x single_run; compare vs one stronger model at same spend</code></pre>
                                   v
 +--------------------------------------------------------------------+
 | 4. Benchmark n voters vs one stronger model at equal spend         |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: classifying support tickets into 12 categories. Single mid-tier model: 86% accuracy. Majority vote of 3 samples at temperature 0.7: 88.5%. Three different models voting: 90%, because their confusion patterns differ (one confuses billing/refunds, another technical/account). A quorum rule — auto-route only if at least 2 of 3 agree, else human triage — auto-routes 93% of tickets at 94% accuracy on that subset, sending the hardest 7% to humans. Cost per ticket roughly triples, so voting applies only to categories where misrouting is expensive (payments, legal), while low-stakes categories stay single-model. Numbers hypothetical; the measurement pattern is the point.</p>
 <p>Latency deserves explicit treatment: parallel voters cost the slowest voter's latency, not the sum, which makes voting attractive for interactive use if voters run concurrently and timeouts are enforced per voter. A voter that times out should abstain rather than block the quorum, and the aggregation rule must state how abstentions count. Record every vote, weight and abstention in the trace; when a voted decision is later disputed, reconstructing who said what is the difference between an audit and an argument.</p>
@@ -543,6 +563,20 @@ cost = n x single_run; compare vs one stronger model at same spend</code></pre>
 <p><strong>Q3. How do you handle disagreement?</strong> Predefined: quorum threshold with escalation to human or judge, abstention as a valid outcome for high-stakes decisions.</p>
 <p><strong>Q4. How do you decorrelate voters?</strong> Different model families, prompts, evidence subsets, tools or temperatures — then verify decorrelation empirically.</p>
 <p><strong>Q5. Consensus rounds or one-shot vote?</strong> One-shot preserves independence; rounds help only when revisions must cite evidence, otherwise herding dominates.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Condorcet's jury theorem is the optimistic core of voting: if each of \(n\) independent voters is correct with probability \(p&gt;1/2\), majority accuracy rises toward one as \(n\) grows. The same formula is a warning when \(p&lt;1/2\) or errors correlate, because the majority then converges on the wrong answer with impressive confidence. Weighted voting generalises this by giving voter \(i\) weight proportional to log-odds of competence, which is optimal only when competences are known and errors independent. In agent systems neither holds exactly, so the practical work is estimating per-class competence and correlation from labelled samples, then choosing quorum rules that trade coverage against precision.</p>
+<div class="math-display">\[P(\text{majority correct})=\sum_{k&gt;\frac{n}{2}}\binom{n}{k}p^k(1-p)^{n-k},\qquad w_i=\log\frac{p_i}{1-p_i}\]</div>
+<p>For \(p=0.7\), majority accuracy is 0.784 at \(n=3\), 0.837 at \(n=5\), and about 0.901 at \(n=9\) — real but diminishing, while cost grows linearly. If correlation makes the effective \(n\) closer to two, those gains largely vanish. Consensus protocols add a second question beyond accuracy: whether agreement is required before acting, which converts disagreement into escalation rather than a forced answer.</p>
+<p><strong>Second hypothetical (distinct from the ticket-classification example above).</strong> A content-moderation assistant votes on whether posts violate policy, with three model voters at 82%, 78%, and 74% accuracy on a labelled set. Naive majority, if independent, would be roughly 87–88% accurate. In this hypothetical their errors correlate strongly on sarcasm and reclaimed slurs, so measured majority accuracy is only 84.5%. A quorum rule — auto-action only on unanimous votes, human review otherwise — covers 68% of posts at 96% precision on actions, sending 32% to reviewers. Sensitivity: adding two more similar voters raises majority accuracy only to about 85.5% but raises cost 67%, whereas replacing one voter with a specialised classifier trained on the correlated error classes lifts majority accuracy to 88% at the same voter count. Diversity targeted at shared failure modes beats headcount.</p>
+<p>Edge cases: voters share a retrieved document that is wrong, so consensus certifies a common-source error; the ballot options omit the correct answer, making voting a choice among errors; tie-breaking silently defaults to the first agent; strategic or sycophantic agents vote with the emerging majority in sequential protocols; and consensus is demanded on a question that is actually a value judgement, laundering a policy choice into apparent objectivity. Quorum systems also fail when abstention is not allowed and uncertain voters guess, diluting the signal that uncertainty itself carried.</p>
+<p>Decision rules: if estimated \(p\le0.55\) for a voter class, then exclude or down-weight that voter rather than adding more like it. If wrong-answer agreement exceeds 50%, then treat the panel as effectively one voter and invest in diversity. If action is irreversible, then require unanimity or a supermajority plus human review on disagreement. If majority margin is one vote on high-stakes items, then escalate instead of acting. If adding voters improves held-out accuracy by under 1 point per 50% cost increase, then stop expanding the panel.</p>
+<p>Protocol choice shapes what consensus means. Simultaneous independent ballots preserve diversity; sequential discussion lets agents share evidence but invites herding, so a hybrid — independent first vote, evidence exchange, then final vote — often captures both. Record dissent explicitly rather than storing only the outcome, because a 3–2 decision and a 5–0 decision should not trigger the same downstream confidence. Calibration matters as well: if unanimous panels are right 96% of the time and bare majorities 78%, routing thresholds should use those measured numbers. Consensus is a measurement instrument, and like any instrument it needs calibration data before its readings drive automation.</p>
+<p>Where voters are models, pin versions during evaluation; a silent model upgrade changes competence and correlation, invalidating thresholds calibrated on the previous panel.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2303.17760">CAMEL: Communicative Agents for "Mind" Exploration of Large Language Model Society</a></li>
+<li><a href="https://arxiv.org/abs/2308.08155">AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Voting gains ∝ error independence; correlation kills the maths.</li>
@@ -552,7 +586,7 @@ cost = n x single_run; compare vs one stronger model at same spend</code></pre>
 <li>Discrete answers vote; open-ended answers need judge/rubric.</li>
 </ul></article><nav class='pager'><a href='0319-shared-memory-and-state-across-agents.html'>&larr; Shared memory and state across agents</a><a class='next' href='0321-multi-agent-failure-modes-loops-cascades-cost-blow-ups.html'>Multi-agent failure modes: loops, cascades, cost blow-ups &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

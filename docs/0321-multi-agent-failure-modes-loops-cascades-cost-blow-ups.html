@@ -4,6 +4,9 @@
 <title>Multi-agent failure modes: loops, cascades, cost blow-ups · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="multi-agent-failure-modes-loops-cascades-cost-blow-ups">Multi-agent failure modes: loops, cascades, cost blow-ups</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Multi-agent failure modes: loops, cascades, cost blow-ups</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,588 words · ~8 min read</div><article><h1 id="multi-agent-failure-modes-loops-cascades-cost-blow-ups">Multi-agent failure modes: loops, cascades, cost blow-ups</h1>
 <h2 id="definition">Definition</h2>
 <p>Multi-agent systems fail in ways single agents cannot: delegation loops where agents hand work in circles, error cascades where one agent's mistake becomes every downstream agent's premise, duplicated work where several agents unknowingly do the same subtask, and cost blow-ups where fan-out multiplies spend beyond any budget. These are system-level failures — each agent may behave locally reasonably while the ensemble burns money, time or correctness.</p>
 <h2 id="intuition">Intuition</h2>
@@ -493,7 +496,24 @@ loop guard: delegation chain must be acyclic; max depth e.g. 4
 graceful degradation: partial results + labelled gaps, never silent hang</code></pre>
 <p>The design principle is bounded everything: steps, depth, fan-out, spend, wall-clock, retries. Unbounded parameters in a multi-agent system are not flexibility; they are unpriced options the system will eventually exercise against you.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Multi-agent failure modes: loops, cascades, cost blow-ups</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Bound everything: depth, fan-out, steps, spend, time, retries</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Global budget harness-enforced</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Acyclic delegation chains; subtask registry against duplication</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Confidence decays across hops</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Multi-agent failure modes: loops, cascades, cost blow-ups          |
 +--------------------------------------------------------------------+
                                   |
@@ -517,7 +537,7 @@ graceful degradation: partial results + labelled gaps, never silent hang</code><
 | 4. Confidence decays across hops                                   |
 +--------------------------------------------------------------------+
                                   |
-  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a research system where a supervisor spawns workers that may spawn sub-workers. A worker hitting an ambiguous source spawns three sub-workers; each, finding the same ambiguity, spawns three more. Depth was uncapped: 1→3→9→27 agents, spend reaching a hypothetical ₹6,800 before an operator killed the run, producing no synthesis. Fixes applied together: max depth 2, global budget ₹500 with harness hard-stop, subtask registry preventing duplicate claims, and a rule that ambiguity returns as a question to the parent instead of spawning. Re-run: 7 agents, ₹310, completed report with the ambiguity flagged. A chaos test then injects a worker that always errors: the circuit breaker opens after 5 failures, the supervisor synthesises from remaining workers and labels the gap.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +564,19 @@ graceful degradation: partial results + labelled gaps, never silent hang</code><
 <p><strong>Q3. How do cascades start and how are they stopped?</strong> One agent's wrong output becomes others' premise. Boundary verification, provenance and decaying confidence stop a guess hardening into fact.</p>
 <p><strong>Q4. What does graceful degradation look like?</strong> Circuit breaker opens, supervisor synthesises from completed work, gaps labelled, user informed — within budget, without hanging.</p>
 <p><strong>Q5. How do you test these failures?</strong> Chaos injection: a worker that loops, one that always errors, one that is slow, one that returns confident nonsense; assert budget, latency and partial-result behaviour.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Multi-agent failures compound because each agent is both a worker and a potential source of new work. If an agent spawns on average \(\mu\) further agents or retries, total work follows a branching process: finite and modest when \(\mu&lt;1\), explosive when \(\mu\ge1\). Error cascades have the same shape — if one bad output induces downstream agents to produce further bad outputs with reproduction number above one, correction at the end cannot keep up. Cost blow-ups are usually branching failures wearing a billing costume, which is why caps must bind on total descendants, total tokens, and wall-clock, not only on depth or per-agent steps.</p>
+<div class="math-display">\[E[N]=\frac{1}{1-\mu}\ \ (\mu&lt;1),\qquad C_{\text{total}}\approx c\cdot E[N],\qquad P(\text{no cascade})\approx\prod_i (1-\epsilon_i)\]</div>
+<p>At \(\mu=0.8\), expected total agents per root is 5; at \(\mu=0.95\) it is 20; at \(\mu=1.05\) the process does not self-terminate and only an external budget stops it. Small changes in retry or spawn propensity near one therefore have outsized cost effects, and monitoring should estimate \(\mu\) live rather than count agents after the fact.</p>
+<p><strong>Second hypothetical (distinct from the research-spawning example above).</strong> A code-review system lets reviewer agents request additional specialist reviews. Initially each review spawns a follow-up with probability 0.35 and retries on tool failure with probability 0.2, giving \(\mu\approx0.55\) and about 2.2 agent-runs per pull request at a hypothetical ₹140 each, or ₹308. A prompt change makes reviewers more "thorough": follow-up probability rises to 0.7 and retry to 0.25, so \(\mu\approx0.95\) and expected runs jump to 20, or ₹2,800 per pull request, with latency dominated by chains of marginal reviews. Sensitivity: capping total descendants at six truncates the tail and brings expected cost to roughly ₹750 in this hypothetical, while a deduplication check that halves follow-ups on already-reviewed files restores \(\mu\) near 0.6 without a hard cap. The prompt change looked like a quality improvement in isolation and was a branching-process change in system terms.</p>
+<p>Edge cases: two agents politely wait for each other, deadlocking without consuming budget, so cost alarms stay silent; a retry storm synchronises after an outage and overwhelms a recovering tool; partial failures leave side effects (tickets created, messages sent) that a rerun duplicates; a summariser compresses away the one warning that would have stopped the cascade; and cost caps kill a run mid-transaction, leaving state worse than either completing or not starting. Observability itself can fail when logs record each agent locally but no trace joins parent to descendants.</p>
+<p>Decision rules: if live-estimated \(\mu\) exceeds 0.85, then freeze spawning and require coordinator approval for new agents. If total descendants, tokens, or wall-clock hit their caps, then stop with a partial-results report rather than silently truncating. If retries exceed two for the same tool error, then back off exponentially and mark the source unavailable. If an agent's output triggers side effects, then require idempotency keys before any retry is permitted. If cost per resolved task rises 30% week over week without quality gain, then audit spawn and retry propensities before touching model choice.</p>
+<p>Blast-radius controls should be designed before the first incident. Give every run a global budget envelope covering tokens, tool calls, spawned agents, and side-effecting actions, enforced outside the agents themselves so a confused agent cannot negotiate with its own limit. Circuit breakers per tool and per downstream service stop retry storms from converting a partial outage into a total one. Kill switches need rehearsal: an operator should be able to halt spawning while letting in-flight work reach a safe checkpoint, and to quarantine a misbehaving agent version without stopping the whole system. If these controls have never been exercised in a game day, assume they will not work during a real cascade.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2308.08155">AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation</a></li>
+<li><a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Bound everything: depth, fan-out, steps, spend, time, retries.</li>
@@ -553,7 +586,7 @@ graceful degradation: partial results + labelled gaps, never silent hang</code><
 <li>Circuit breakers + partial results = graceful degradation.</li>
 </ul></article><nav class='pager'><a href='0320-coordination-consensus-and-voting.html'>&larr; Coordination, consensus and voting</a><a class='next' href='0322-durable-execution-for-agents-checkpoint-resume-idempotency.html'>Durable execution for agents: checkpoint, resume, idempotency &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

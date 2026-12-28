@@ -4,6 +4,9 @@
 <title>Naive vs advanced vs modular RAG · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="naive-vs-advanced-vs-modular-rag">Naive vs advanced vs modular RAG</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Naive vs advanced vs modular RAG</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,596 words · ~8 min read</div><article><h1 id="naive-vs-advanced-vs-modular-rag">Naive vs advanced vs modular RAG</h1>
 <h2 id="definition">Definition</h2>
 <p>Naive RAG is the baseline retrieve-then-generate pipeline: chunk documents, embed, retrieve top-k by similarity, stuff into the prompt, generate. Advanced RAG adds optimisation before and after retrieval — query rewriting, hybrid search, reranking, context compression, citation enforcement. Modular RAG decomposes the pipeline into interchangeable components (routers, retrievers, fusion, generators) that can be composed, swapped and evaluated independently, including non-linear flows where retrieval iterates or routes by query type.</p>
 <h2 id="intuition">Intuition</h2>
@@ -487,14 +490,96 @@
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>Naive pipeline failure modes define the advanced agenda: queries phrased differently from documents (fix: rewriting/HyDE), exact terms missed by dense vectors (fix: hybrid BM25+dense), relevant chunk ranked 15th (fix: reranking), context bloated with near-duplicates (fix: compression/dedup), answers uncited or unfaithful (fix: citation enforcement, groundedness checks). Each addition must earn its latency and cost on evals: recall@k and context precision for retrieval, faithfulness and answer relevance for generation.</p>
 <p>Modular design adds routing (small talk → no retrieval; factual → hybrid search; analytical → SQL tool), fusion of multiple retrievers, iterative retrieval (generate, identify gaps, retrieve again), and per-component evals so a regression localises to a module. The cost is engineering surface: more components, more failure modes, more tuning.</p>
-<pre><code>naive:    embed(query) -&gt; top-k chunks -&gt; prompt -&gt; answer
+<figure class="diagram"><svg viewBox="0 0 860 508" role="img" aria-label="How it works / Formal theory" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="166" height="40" rx="10"/>
+<text class="dg-text" x="97" y="38" text-anchor="middle">naive: embed(query)</text>
+<line class="dg-arrow" x1="184" y1="34" x2="232" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="236" y="14" width="166" height="40" rx="10"/>
+<text class="dg-text" x="319" y="38" text-anchor="middle">top-k chunks</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="166" height="40" rx="10"/>
+<text class="dg-text" x="541" y="38" text-anchor="middle">prompt</text>
+<line class="dg-arrow" x1="628" y1="34" x2="676" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="680" y="14" width="166" height="40" rx="10"/>
+<text class="dg-text" x="763" y="38" text-anchor="middle">answer</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="92" height="50" rx="10"/>
+<text class="dg-text" x="60" y="119" text-anchor="middle">advanced:</text>
+<text class="dg-text" x="60" y="136" text-anchor="middle">rewrite</text>
+<line class="dg-arrow" x1="110" y1="123" x2="158" y2="123" marker-end="url(#ah)"/>
+<rect class="dg-node" x="162" y="98" width="92" height="50" rx="10"/>
+<text class="dg-text" x="208" y="119" text-anchor="middle">hybrid</text>
+<text class="dg-text" x="208" y="136" text-anchor="middle">retrieve</text>
+<line class="dg-arrow" x1="258" y1="123" x2="306" y2="123" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="103" width="92" height="40" rx="10"/>
+<text class="dg-text" x="356" y="128" text-anchor="middle">rerank</text>
+<line class="dg-arrow" x1="406" y1="123" x2="454" y2="123" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="103" width="92" height="40" rx="10"/>
+<text class="dg-text" x="504" y="128" text-anchor="middle">compress</text>
+<line class="dg-arrow" x1="554" y1="123" x2="602" y2="123" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="103" width="92" height="40" rx="10"/>
+<text class="dg-text" x="652" y="128" text-anchor="middle">cite</text>
+<line class="dg-arrow" x1="702" y1="123" x2="750" y2="123" marker-end="url(#ah)"/>
+<rect class="dg-node" x="754" y="103" width="92" height="40" rx="10"/>
+<text class="dg-text" x="800" y="128" text-anchor="middle">answer</text>
+<line class="dg-arrow" x1="430" y1="152" x2="430" y2="186" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="192" width="122" height="50" rx="10"/>
+<text class="dg-text" x="75" y="213" text-anchor="middle">modular:</text>
+<text class="dg-text" x="75" y="230" text-anchor="middle">route(query)</text>
+<line class="dg-arrow" x1="140" y1="217" x2="188" y2="217" marker-end="url(#ah)"/>
+<rect class="dg-node" x="192" y="197" width="122" height="40" rx="10"/>
+<text class="dg-text" x="252" y="222" text-anchor="middle">{retriever_i}</text>
+<line class="dg-arrow" x1="317" y1="217" x2="365" y2="217" marker-end="url(#ah)"/>
+<rect class="dg-node" x="369" y="197" width="122" height="40" rx="10"/>
+<text class="dg-text" x="430" y="222" text-anchor="middle">fuse</text>
+<line class="dg-arrow" x1="495" y1="217" x2="543" y2="217" marker-end="url(#ah)"/>
+<rect class="dg-node" x="547" y="197" width="122" height="40" rx="10"/>
+<text class="dg-text" x="608" y="222" text-anchor="middle">rerank</text>
+<line class="dg-arrow" x1="672" y1="217" x2="720" y2="217" marker-end="url(#ah)"/>
+<rect class="dg-node" x="724" y="197" width="122" height="40" rx="10"/>
+<text class="dg-text" x="785" y="222" text-anchor="middle">generate</text>
+<line class="dg-arrow" x1="430" y1="246" x2="430" y2="280" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="286" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="310" text-anchor="middle">verify</text>
+<line class="dg-arrow" x1="406" y1="306" x2="454" y2="306" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="286" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="310" text-anchor="middle">maybe retrieve again</text>
+<line class="dg-arrow" x1="430" y1="330" x2="430" y2="364" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="370" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="394" text-anchor="middle">evaluate per stage: recall@k, context precision | faithfulness, relevance</text>
+<line class="dg-arrow" x1="430" y1="414" x2="430" y2="448" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="454" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="478" text-anchor="middle">rule: every added stage must show eval gain &gt; its latency/cost</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>naive:    embed(query) -&gt; top-k chunks -&gt; prompt -&gt; answer
 advanced: rewrite -&gt; hybrid retrieve -&gt; rerank -&gt; compress -&gt; cite -&gt; answer
 modular:  route(query) -&gt; {retriever_i} -&gt; fuse -&gt; rerank -&gt; generate
                         -&gt; verify -&gt; maybe retrieve again
 evaluate per stage: recall@k, context precision | faithfulness, relevance
-rule: every added stage must show eval gain &gt; its latency/cost</code></pre>
+rule: every added stage must show eval gain &gt; its latency/cost</code></pre></details></figure>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Naive vs advanced vs modular RAG</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Naive = retrieve top-k, generate</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Advanced = rewrite, hybrid, rerank, compress, cite</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Modular = routers, fusion, iteration, per-module evals</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Separate retrieval metrics (recall@k) from generation</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">(faithfulness)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Naive vs advanced vs modular RAG                                   |
 +--------------------------------------------------------------------+
                                   |
@@ -517,7 +602,7 @@ rule: every added stage must show eval gain &gt; its latency/cost</code></pre>
 +--------------------------------------------------------------------+
 | 4. Separate retrieval metrics (recall@k) from generation           |
 | (faithfulness)                                                     |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: internal policy Q&amp;A over 40k documents. Naive RAG: recall@5 62%, faithfulness 81%, latency 900ms. Advanced (hybrid search + reranker + query rewriting): recall@5 84%, faithfulness 92%, latency 1.6s, cost +38%. Modular additions (router sending 20% of queries — greetings, account-specific — away from document search; iterative retrieval for multi-part questions): overall task success +5 points, latency for routed-away queries near zero. The team keeps advanced as default, modular routing only, and rejects iterative retrieval for standard queries after evals show +1 point at double latency — reserving it for a "deep research" mode. Numbers hypothetical; staged measurement is the method.</p>
 <p>Migration path matters as much as destination: advanced and modular components should slot behind stable interfaces — retriever, reranker, generator — so each can be A/B tested against the incumbent on live traffic slices. Big-bang pipeline rewrites forfeit attribution; staged swaps preserve it and let you roll back the one component that regressed.</p>
@@ -543,6 +628,25 @@ rule: every added stage must show eval gain &gt; its latency/cost</code></pre>
 <p><strong>Q3. How do you know a stage earns its place?</strong> Ablation on a labelled query set: quality gain versus latency/cost added. Remove stages that cannot justify themselves.</p>
 <p><strong>Q4. When does modular routing pay?</strong> Mixed query types — chit-chat, factual, analytical, transactional — where one pipeline serves all badly.</p>
 <p><strong>Q5. Naive RAG ever enough?</strong> Small, clean corpora with well-matched queries and low stakes; measure before assuming either way.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Pipeline generations are best understood through a recall ceiling. Let \(R_k\) be the probability that at least one chunk sufficient to answer appears in the retrieved top-\(k\), and let \(F\) be the probability the generator answers faithfully given sufficient context. End-to-end grounded success cannot exceed the product, and in practice sits below it because sufficient chunks can still be buried, contradicted, or truncated:</p>
+<div class="math-display">\[P(\text{grounded answer}) \;\le\; R_k \times F.\]</div>
+<p>The inequality disciplines investment: when \(R_5 = 0.62\), no prompt engineering that lifts \(F\) from \(0.9\) to \(0.95\) can push success past about \(59\%\), while hybrid retrieval lifting \(R_5\) to \(0.84\) raises the ceiling to roughly \(76\%\) at the same \(F\). Advanced RAG stages attack \(R_k\) and the effective \(F\) (cleaner context, citations); modular routing attacks a different term entirely, the fraction of queries that should enter retrieval at all. If a share \(s\) of traffic is chit-chat, account lookup, or computation, forcing it through document search caps its success at whatever retrieval does to questions documents cannot answer, so routing gains scale with \(s\) and are invisible on a purely factual eval set. Latency composes additively across serial stages while quality gains compose multiplicatively with diminishing returns, which is why each stage needs a marginal-utility-per-millisecond justification.</p>
+<p>Second, hypothetical example: a maintenance assistant over equipment manuals starts naive with \(R_5=0.58\) and \(F=0.88\), ceiling near \(51\%\), observed grounded success \(47\%\). Adding hybrid search and a reranker lifts \(R_5\) to \(0.83\) and, through cleaner context, \(F\) to \(0.92\); ceiling becomes \(76\%\) and observed success \(71\%\), at latency rising from 0.8 s to 1.5 s. Sensitivity check: doubling \(k\) from 5 to 10 in the naive system raises \(R_{10}\) only to \(0.66\) while the extra near-duplicate chunks drag \(F\) down to \(0.84\) through distraction, giving a ceiling of \(55\%\) — barely better, at higher token cost. The sensitivity contrast is the lesson: widening \(k\) buys recall at the price of precision, whereas reranking buys precision at fixed \(k\), and the product \(R_k F\) reveals which purchase a given corpus actually needs before either is built.</p>
+<p>Edge cases: questions whose answer requires synthesising two chunks neither of which is individually sufficient break the single-chunk recall definition, so multi-hop evals need set-recall, not chunk-recall. Near-duplicate documents inflate \(R_k\) while crowding out the one updated version, making freshness metadata part of retrieval quality. Access-controlled corpora create a silent ceiling: if ACL filtering removes the sufficient chunk for legitimate users, measured recall on an unrestricted eval set overstates production recall. Parametric knowledge lets the generator answer correctly despite retrieval failure, flattering end-to-end scores and masking a broken retriever until the corpus changes. Finally, abstention behaviour matters: a system that says it does not know when \(R_k\) fails may be worth more than one with higher raw success and confident fabrication in the gap.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If \(R_k\) at the production \(k\) is below roughly 0.8 on labelled queries, then invest in retrieval stages before any generator or prompt work.</li>
+<li>If \(R_k\) exceeds 0.9 but grounded success lags the \(R_k F\) ceiling by more than ten points, then attack context assembly, ordering, and citation enforcement instead.</li>
+<li>If more than about 15% of traffic is non-documental, then modular routing earns its complexity; below that, advanced linear RAG is usually enough.</li>
+<li>If a proposed stage adds over 200 ms p95 latency, then require at least a two-point grounded-success gain on the labelled set to keep it.</li>
+<li>If doubling \(k\) improves \(R_k\) by under three points, then stop widening and fund reranking or chunking fixes.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></li>
+<li><a href="https://arxiv.org/abs/2312.10997">Retrieval-Augmented Generation for Large Language Models: A Survey</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Naive = retrieve top-k, generate; the baseline to beat measurably.</li>
@@ -553,7 +657,7 @@ rule: every added stage must show eval gain &gt; its latency/cost</code></pre>
 </ul>
 <p>Corpus quality bounds all three generations: stale, duplicated or access-mislabelled documents defeat any pipeline sophistication. Budget for ingestion hygiene — deduplication, freshness, metadata and ACL correctness — as a first-class component, evaluated like retrieval itself. Document the chosen generation per use case; different products in one company legitimately sit at different generations.</p></article><nav class='pager'><a href='0334-harness-evals-and-trace-driven-improvement.html'>&larr; Harness evals and trace-driven improvement</a><a class='next' href='0336-hybrid-retrieval-bm25-dense-sparse-splade-late-interaction-colbert.html'>Hybrid retrieval: BM25 + dense + sparse (SPLADE) + late interaction (ColBERT) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

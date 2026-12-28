@@ -4,6 +4,9 @@
 <title>Tool runtime: execution, timeouts, retries, result shaping · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="tool-runtime-execution-timeouts-retries-result-shaping">Tool runtime: execution, timeouts, retries, result shaping</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Tool runtime: execution, timeouts, retries, result shaping</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,611 words · ~8 min read</div><article><h1 id="tool-runtime-execution-timeouts-retries-result-shaping">Tool runtime: execution, timeouts, retries, result shaping</h1>
 <h2 id="definition">Definition</h2>
 <p>The tool runtime is the harness layer that executes model-requested tool calls: validating arguments, running calls in parallel or sequence, enforcing per-tool timeouts, applying retry policy, shaping results before they enter context, and returning structured errors the model can recover from. It is where abstract tool schemas meet operational reality — slow APIs, partial failures, megabyte payloads and calls that must never run twice.</p>
 <h2 id="intuition">Intuition</h2>
@@ -495,7 +498,27 @@ parallel: independent calls concurrently, cap concurrency (e.g. 8)
 every call logged: tool, args hash, latency, outcome, tokens of shaped result</code></pre>
 <p>Structured errors are a model-facing API: "date must be ISO format, got 12/03/2026" enables self-correction; "Error 400" enables guessing.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Tool runtime: execution, timeouts, retries, result shaping</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Validate args pre-execution; errors structured with hints</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Per-tool timeouts; retries transient+idempotent only,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">backoff+jitter</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Parallel independent calls with concurrency caps</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Shape results: cap, extract, summarise, reference full artifact</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Tool runtime: execution, timeouts, retries, result shaping         |
 +--------------------------------------------------------------------+
                                   |
@@ -518,7 +541,7 @@ every call logged: tool, args hash, latency, outcome, tokens of shaped result</c
                                   v
 +--------------------------------------------------------------------+
 | 4. Shape results: cap, extract, summarise, reference full artifact |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an agent with search, database and email tools. Before runtime discipline: database queries returning 5,000 rows pasted into context (context blow-up, cost spike), a hanging search API stalling runs for 10 minutes, retries duplicating sent emails. After: search timeout 5s with one retry; database results capped at 20 rows plus aggregate counts and a stored artifact reference; email tool idempotency-keyed so retries cannot double-send; invalid arguments rejected pre-execution with corrective hints. Hypothetical outcomes: median run latency 48s→19s, context per step down 55%, duplicate emails zero across a month, and model self-correction on argument errors succeeding 80% of the time without human help.</p>
 <p>Tool versioning belongs to the runtime too: when a tool's schema or behaviour changes, in-flight runs and stored traces must remain interpretable, so calls record tool version alongside arguments and outcome. Deprecating a tool means draining it — new runs get the replacement, parked runs finish against the version they started with, or fail with a clear migration error rather than mysterious argument rejections.</p>
@@ -545,6 +568,25 @@ every call logged: tool, args hash, latency, outcome, tokens of shaped result</c
 <p><strong>Q3. How do you shape large results?</strong> Cap items with counts, extract fields, summarise with artifact reference for drill-down. Measure shaped-result tokens in traces.</p>
 <p><strong>Q4. What makes a good tool error?</strong> Structured: code, human/model-readable message, retryable flag, and a corrective hint. Errors are part of the tool's API design.</p>
 <p><strong>Q5. How do you prevent duplicate side effects?</strong> Idempotency keys per logical operation, deduplication store, and no blind retries on side-effecting tools.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Retries should be priced, not sprinkled. Suppose one attempt at an idempotent tool takes a roughly fixed \(a\) seconds when it answers, fails transiently with probability \(p\) independently each time, and the runtime allows at most \(m\) attempts with backoff waits \(b_1,\dots,b_{m-1}\) between them. The probability of eventual success is \(1-p^m\), because failure requires every attempt to fail, and the expected number of attempts is \((1-p^m)/(1-p)\). Expected wall-clock time therefore combines attempt time weighted by how often each attempt is reached with backoff paid only after a failure:</p>
+<div class="math-display">\[E[T] = a\frac{1-p^m}{1-p} + \sum_{j=1}^{m-1} p^j b_j, \qquad P(\text{success}) = 1-p^m.\]</div>
+<p>The second term is the part teams forget: backoff is cheap exactly when failures are rare, and dominates precisely during an outage, when \(p\) approaches one and every caller simultaneously waits, retries, and re-hammers the recovering dependency. Full jitter, drawing each wait uniformly from \([0, b_j]\) rather than sleeping exactly \(b_j\), halves the mean wait and, more importantly, decorrelates the retry instants of thousands of clients that failed together. Timeouts interact with the same arithmetic: a timeout set below the tool's genuine p99 converts slow successes into manufactured failures, raising the effective \(p\) and triggering retries that add load, which slows the tool further — a self-reinforcing loop that looks, in dashboards, like a dependency outage the runtime itself caused.</p>
+<p>Second, hypothetical example: a warehouse-inventory lookup answers in \(a=0.4\) s, fails transiently with \(p=0.2\), and gets \(m=3\) attempts with backoffs of \(0.2\) s and \(0.4\) s. Success probability is \(1-0.008=99.2\%\); expected attempts are \(1.24\); expected time is \(0.4(1.24)+0.2(0.2)+0.04(0.4)=0.552\) s, barely above the single-attempt latency, so three attempts are nearly free insurance. Sensitivity check: raise \(p\) to \(0.5\), as during a partial outage, and success falls to \(87.5\%\) while expected time climbs to \(0.4(1.75)+0.5(0.2)+0.25(0.4)=0.9\) s — and that average hides the \(12.5\%\) of calls burning the full \(1.8\) s before failing. At that failure rate a circuit breaker that fails fast after, say, 20 failures in 10 seconds protects both latency and the dependency better than a fourth attempt, which would buy only \(6.25\) extra points of success at full backoff cost.</p>
+<p>Edge cases cluster around ambiguity about whether the first attempt happened. A timeout after the server committed but before the response arrived is indistinguishable from a timeout before execution, so retry safety is a property of the operation's idempotency key, not of the error code. Partial results are another trap: a paginated API returning page one and then erroring must not be shaped as a complete list, because the model will reason over a silently truncated universe. Clock skew breaks signed requests and expiry checks in ways that masquerade as transient auth failures, and retrying them just repeats the skew. Result shaping has its own failure: truncating to the first \(N\) rows biases toward whatever ordering the API defaulted to, so counts, ordering keys, and aggregate statistics should accompany any cap.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If a tool lacks an idempotency key or a naturally idempotent verb, then set retries to zero regardless of how transient its errors look.</li>
+<li>If measured transient failure \(p&lt;0.05\), then allow up to 3 attempts; if \(p&gt;0.3\) sustained over 5 minutes, then open a circuit breaker instead of adding attempts.</li>
+<li>If a tool's p99 latency exceeds half the remaining step budget, then shorten the timeout and return a structured partial-failure error rather than letting one call consume the run.</li>
+<li>If a shaped result would exceed roughly 2,000 tokens, then cap items, attach totals and an artifact reference, and state the ordering used.</li>
+<li>If the same argument-validation error repeats twice, then stop the loop and surface the schema mismatch instead of paying for a third identical rejection.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/">AWS Architecture Blog, Exponential Backoff and Jitter</a></li>
+<li><a href="https://arxiv.org/abs/2302.04761">Toolformer: Language Models Can Teach Themselves to Use Tools</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Validate args pre-execution; errors structured with hints.</li>
@@ -554,7 +596,7 @@ every call logged: tool, args hash, latency, outcome, tokens of shaped result</c
 <li>Log every call: latency, outcome, shaped tokens.</li>
 </ul></article><nav class='pager'><a href='0326-context-compaction-and-summarisation-strategies.html'>&larr; Context compaction and summarisation strategies</a><a class='next' href='0328-sandboxing-permissions-and-approval-gates.html'>Sandboxing, permissions and approval gates &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

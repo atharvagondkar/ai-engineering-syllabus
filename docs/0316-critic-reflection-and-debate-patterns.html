@@ -4,6 +4,9 @@
 <title>Critic, reflection and debate patterns · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="critic-reflection-and-debate-patterns">Critic, reflection and debate patterns</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Critic, reflection and debate patterns</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,612 words · ~8 min read</div><article><h1 id="critic-reflection-and-debate-patterns">Critic, reflection and debate patterns</h1>
 <h2 id="definition">Definition</h2>
 <p>Critic and reflection patterns add a review loop around generation: a model produces a draft, a critic (the same model in a fresh role, or another agent) attacks it against criteria, and the author revises. Debate extends this to multiple agents arguing opposing positions over rounds, with a judge selecting or synthesising the answer. All three trade extra compute for quality — and all three can also amplify shared errors, since critics and debaters often share the same base model and its misconceptions.</p>
 <h2 id="intuition">Intuition</h2>
@@ -493,7 +496,27 @@ correlated-error risk: same base model =&gt; debaters share misconceptions,
 majority can be confidently wrong together</code></pre>
 <p>Where it reliably helps: tasks with verifiable criteria (code with tests, maths with checkable steps, extraction against schema), and adversarial review (security critique, policy violation hunting) where the critic's job is finding faults, not confirming quality.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Critic, reflection and debate patterns</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Critic needs criteria/tools/evidence asymmetry, else it</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">applauds itself</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Cap reflection at 1-3 rounds</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Debate cost NxR + judge; report accuracy per dollar</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Same-model debaters share misconceptions</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Critic, reflection and debate patterns                             |
 +--------------------------------------------------------------------+
                                   |
@@ -518,7 +541,7 @@ majority can be confidently wrong together</code></pre>
 | 4. Same-model debaters share misconceptions                        |
 +--------------------------------------------------------------------+
                                   |
-  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: debate on 20 hard reasoning questions, 3 agents × 2 rounds + judge, versus one strong model answering once. Single model: 13/20 correct, cost ₹18, 20 seconds. Debate: 15/20, cost ₹140, 95 seconds — accuracy +10 points at 7.8× cost. Self-consistency with 5 samples and majority vote: 14/20 at ₹90. On a different hypothetical set where all agents share a training-data misconception, debate goes 11/20 — worse than single — because two agents confidently reinforce the wrong premise and out-argue the correct one. Decision: deploy debate only for high-value, verifiable questions; use reflection with test-based criteria for code; skip both for routine queries.</p>
 <p>A disciplined evaluation protocol: fix a labelled set of at least 50–100 representative tasks, run single-model, reflection, debate and self-consistency variants at matched budgets, and plot accuracy against cost rather than reporting a single winner. Include tasks where the base model is known to hold a misconception, because that slice reveals correlated-error amplification that averages hide. Re-run the comparison whenever the base model changes; a pattern that paid off against a weaker model often becomes pure overhead once the single model improves.</p>
@@ -545,6 +568,20 @@ majority can be confidently wrong together</code></pre>
 <p><strong>Q3. How do you stop over-editing?</strong> Round cap, keep best draft by criteria score, and require the critic to cite a specific defect before a revision is accepted.</p>
 <p><strong>Q4. What breaks debate?</strong> Correlated misconceptions across same-model debaters and a biased judge. Mitigate with diverse models, evidence requirements and criteria-based judging.</p>
 <p><strong>Q5. Where would you deploy a critic in production?</strong> Fault-finding gates: security review of generated code, policy checks on drafts, citation verification — places where finding one defect pays for many calls.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Debate helps when agents bring partially independent evidence and harms when they mainly exchange confidence. Model each agent's log-odds for the correct answer as signal plus noise. If \(n\) agents have pairwise error correlation \(\rho\), the effective number of independent voices is far below \(n\); averaging correlated opinions sharpens certainty without adding information. A judge who sees fluent consensus then mistakes agreement for evidence. Reflection has the same structure over time: a critic can correct slips it can detect, but repeated self-critique on a misconception produces increasingly polished wrong answers. The gain therefore depends on new information per round — retrieved evidence, tool results, a different decomposition — not on rounds as such.</p>
+<div class="math-display">\[n_{\text{eff}}=\frac{n}{1+(n-1)\rho},\qquad \operatorname{Var}(\bar{x})=\frac{\sigma^2}{n}\bigl[1+(n-1)\rho\bigr]\]</div>
+<p>With \(n=5\) and \(\rho=0.6\), \(n_{\text{eff}}\approx1.47\): five similar agents are barely one-and-a-half independent reasoners. Reducing correlation by diversifying sources, prompts, or models usually beats adding a sixth debater. Cost scales roughly linearly in agents and rounds, while accuracy gains saturate with \(n_{\text{eff}}\), which is why debate is a targeted tool for high-value ambiguity rather than a default.</p>
+<p><strong>Second hypothetical (distinct from the reasoning-question example above).</strong> A medical-triage drafting aid (clinician-reviewed) uses three critics: one checks red-flag symptoms, one checks medication interactions, one checks missing history. On 500 hypothetical vignettes, a single drafter misses a red flag in 9% and the specialised red-flag critic catches 70% of those misses, cutting misses to 2.7%, while adding false alarms on 4% of safe cases. Three generic debaters instead catch only 35% of misses because all anchor on the draft's framing, leaving 5.85%. Sensitivity: if the red-flag critic is shown the drafter's reassuring conclusion first and its catch rate falls to 45%, misses rise to about 5.0%, erasing most of the specialisation advantage. Blinding critics to the conclusion, and giving each a distinct checklist and data slice, is the measurable design choice.</p>
+<p>Edge cases include sycophantic convergence, where agents flip to the majority without new evidence; a confident wrong agent dominating through verbosity; critics inventing objections to appear useful, degrading correct answers; debate over a question with a checkable answer that nobody checks with a tool; and reflection loops that "fix" a correct calculation into an error. Judge bias toward the last speaker or the longest answer is another failure, as is leaking the expected answer into the critic prompt during evaluation, which inflates measured gains.</p>
+<p>Decision rules: if pairwise agreement on wrong answers exceeds 50%, then treat agents as one voice and diversify inputs before adding rounds. If a round adds no new evidence, tool output, or decomposition, then stop; cap debate at two rounds by default. If critic false-objection rate on known-correct answers exceeds 8%, then require critics to cite a checkable defect before any revision. If the answer is mechanically verifiable, then run the verifier instead of debating. If accuracy gain per doubling of cost is under 2 percentage points on a held-out set, then route only the hardest decile to debate.</p>
+<p>Evaluation design can easily flatter debate. Compare against equal-cost baselines — self-consistency, a larger single model, or retrieval — rather than against one cheap sample, and score the cases where debate changed the answer separately from those where it merely confirmed it. Track flip direction: correct-to-wrong flips are the signature of social pressure or critic overreach, while wrong-to-correct flips measure genuine correction. If flips are roughly symmetric, the panel is adding variance, not wisdom, whatever the headline accuracy says. Stratify by difficulty too, since debate that helps the hardest decile while harming easy questions should be routed selectively, not applied universally.</p>
+<p>In practice, route easy questions to a single model, reserve panels for genuinely ambiguous high-value cases, and re-measure the routing boundary whenever models change.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2303.11366">Reflexion: Language Agents with Verbal Reinforcement Learning</a></li>
+<li><a href="https://arxiv.org/abs/2308.08155">AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Critic needs criteria/tools/evidence asymmetry, else it applauds itself.</li>
@@ -554,7 +591,7 @@ majority can be confidently wrong together</code></pre>
 <li>Best use: verifiable tasks and adversarial fault-finding.</li>
 </ul></article><nav class='pager'><a href='0315-planner-executor-verifier-separation.html'>&larr; Planner–executor–verifier separation</a><a class='next' href='0317-blackboard-and-shared-state-coordination.html'>Blackboard and shared-state coordination &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

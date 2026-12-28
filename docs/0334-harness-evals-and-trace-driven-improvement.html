@@ -4,6 +4,9 @@
 <title>Harness evals and trace-driven improvement · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="harness-evals-and-trace-driven-improvement">Harness evals and trace-driven improvement</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Harness evals and trace-driven improvement</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,646 words · ~8 min read</div><article><h1 id="harness-evals-and-trace-driven-improvement">Harness evals and trace-driven improvement</h1>
 <h2 id="definition">Definition</h2>
 <p>Harness evaluation measures the scaffolding around the model — loop design, context assembly, tool runtime, guardrails, recovery — separately from raw model capability. Trace-driven improvement is the discipline of mining production traces for failure patterns, converting them into regression tests, fixing the harness, and proving the fix on the suite. Together they answer: is the system failing because the model is weak, or because our harness wastes, misleads or fails to protect a capable model?</p>
 <h2 id="intuition">Intuition</h2>
@@ -495,7 +498,30 @@ improvement loop: mine traces -&gt; cluster failures -&gt; regression tests
                   -&gt; harness fix -&gt; suite gate in CI -&gt; monitor cluster rate</code></pre>
 <p>Regression suites run in CI on harness changes, prompt changes and model upgrades — the three ways agent behaviour silently shifts.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Harness evals and trace-driven improvement</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Scorecard: success, steps, recovery, false-green, cost, stop</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">reasons</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Isolate harness vs model effects with controlled swaps</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Mine traces, cluster, fix largest, regression-test from real</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">traces</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Sample successes too - false-greens hide there</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Harness evals and trace-driven improvement                         |
 +--------------------------------------------------------------------+
                                   |
@@ -521,7 +547,7 @@ improvement loop: mine traces -&gt; cluster failures -&gt; regression tests
 | 4. Sample successes too - false-greens hide there                  |
 +--------------------------------------------------------------------+
                                   |
-  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an agent's success rate stalls at 78%; the team assumes model limits. Trace mining of 400 failures shows: 31% tool-result truncation hiding needed fields, 22% retry loops on a flaky API, 18% context overflow from history bloat, 12% guardrail false positives, 17% genuine model reasoning errors. Fixes: result shaping with field extraction, retry caps with backoff, history summarisation, guardrail threshold tuning. Success rises to 89% on the same model; cost per task falls 24%. Each fix ships with regression cases built from the original traces, so the clusters cannot silently return. The model upgrade, when it comes, is evaluated against this hardened harness and shows a clean, attributable +3 points.</p>
 <p>Cost attribution per harness component completes the picture: tokens spent on context assembly, retries, verification and guardrail classifiers, separated from productive generation. Teams routinely discover double-digit percentages of spend in retry loops and oversized contexts — waste invisible in a single cost-per-task number but obvious once traces attribute spend to the component that caused it.</p>
@@ -548,6 +574,25 @@ improvement loop: mine traces -&gt; cluster failures -&gt; regression tests
 <p><strong>Q3. How do traces become improvements?</strong> Sample, cluster by pattern, fix the largest cluster, convert its traces to regression tests, gate in CI, monitor cluster rate in production.</p>
 <p><strong>Q4. Which harness metrics matter most?</strong> Success rate, steps/task, recovery rate, false-green rate, cost/task and stop-reason histogram.</p>
 <p><strong>Q5. How often do you refresh eval cases?</strong> Continuously from production traces; a suite frozen at launch measures a distribution that no longer exists.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Harness evals are statistics before they are dashboards. An observed success rate \(\hat{p}\) over \(n\) independent tasks carries standard error \(\sqrt{\hat{p}(1-\hat{p})/n}\), so a suite of 200 tasks scoring 82% has a standard error near 2.7 points and a 95% interval roughly \(\pm 5.3\) points — wide enough to swallow most claimed improvements. Comparing two harness variants on the same tasks is far more powerful than comparing independent runs, because task difficulty cancels: the paired difference depends only on tasks where the variants disagree. If variant B fixes \(b\) tasks that A failed and breaks \(c\) tasks that A passed, the estimated gain is \((b-c)/n\) with uncertainty driven by \(b+c\), the discordant count, not by \(n\) alone:</p>
+<div class="math-display">\[\hat{p}_B - \hat{p}_A = \frac{b-c}{n}, \qquad SE \approx \frac{\sqrt{b+c}}{n}.\]</div>
+<p>This is the quantitative case for regression suites built from real traces: fixed tasks, paired comparisons, and discordant-pair analysis detect two-point harness effects that independent sampling would need thousands of tasks to resolve. False-green rate needs its own sampling design, since it hides inside reported successes; verifying a random sample of \(m\) successes and finding \(g\) false gives rate estimate \(g/m\) with the same binomial uncertainty, and zero false greens in 100 samples still permits a true rate near 3%.</p>
+<p>Second, hypothetical example: a support agent's harness change is evaluated on 240 trace-derived tasks. The old harness passes 197, the new passes 211; discordant pairs are \(b=21\) fixed and \(c=7\) broken, so the gain is \(14/240 \approx 5.8\) points with \(SE \approx \sqrt{28}/240 \approx 2.2\) points — a real improvement, roughly 2.6 standard errors from zero. Sensitivity check: had the same headline rates come from two independent 240-task samples, the standard error of the difference would be about 3.6 points and the claim would be marginal; had the suite held only 80 tasks with proportionally fewer discordant pairs, \(SE\) would exceed 3.8 points and the team could not distinguish the fix from noise. The sensitivity runs the other way too: because discordant pairs drive precision, adding easy tasks both variants pass inflates \(n\) without sharpening the comparison, while adding hard, failure-adjacent tasks sharpens it quickly.</p>
+<p>Edge cases: eval tasks harvested from traces leak into prompts or skills during fixing, inflating scores without improving production behaviour; hold out a rotating slice never used for development. Non-determinism means a single run per task confounds harness effect with sampling luck, so borderline tasks deserve repeated trials and pass-rate-per-task scoring. Verifiers themselves err — an LLM judge with 90% agreement caps measurable quality and can favour verbose false-greens — so judge accuracy belongs on the scorecard beside agent accuracy. Cost and latency regressions hide behind success gains unless the gate checks all three. Finally, suites frozen at launch drift from production distribution as users adapt to the agent, so trace refresh is maintenance, not expansion.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If a claimed improvement is under two paired standard errors, then report it as inconclusive and enlarge the discordant-rich portion of the suite rather than shipping on the headline.</li>
+<li>If false-green rate in sampled successes exceeds roughly 2%, then prioritise verification fixes over capability work, because reported metrics are untrustworthy.</li>
+<li>If a failure cluster exceeds about 10% of sampled failures, then it becomes the next harness fix and its traces become regression cases before the fix ships.</li>
+<li>If eval tasks overlap material used to write prompts or skills, then quarantine them into a development set and judge releases on the held-out slice.</li>
+<li>If a change improves success but raises cost per task by more than 20% or p95 latency by more than 30%, then require explicit sign-off rather than automatic promotion.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2310.06770">SWE-bench: Can Language Models Resolve Real-World GitHub Issues?</a></li>
+<li><a href="https://arxiv.org/abs/2308.03688">AgentBench: Evaluating LLMs as Agents</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Scorecard: success, steps, recovery, false-green, cost, stop reasons.</li>
@@ -558,7 +603,7 @@ improvement loop: mine traces -&gt; cluster failures -&gt; regression tests
 </ul>
 <p>Trace infrastructure is the prerequisite investment: structured spans per step with context composition, tool calls, budgets and stop reasons, retained long enough to mine and redacted well enough to share. Teams without traces debug by anecdote; teams with traces debug by cluster size.</p></article><nav class='pager'><a href='0333-browser-computer-use-harness-engineering.html'>&larr; Browser/computer-use harness engineering</a><a class='next' href='0335-naive-vs-advanced-vs-modular-rag.html'>Naive vs advanced vs modular RAG &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

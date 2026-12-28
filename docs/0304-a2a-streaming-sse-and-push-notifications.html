@@ -4,6 +4,9 @@
 <title>A2A streaming (SSE) and push notifications · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="a2a-streaming-sse-and-push-notifications">A2A streaming (SSE) and push notifications</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>A2A streaming (SSE) and push notifications</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,628 words · ~8 min read</div><article><h1 id="a2a-streaming-sse-and-push-notifications">A2A streaming (SSE) and push notifications</h1>
 <blockquote>L10. A2A deep-dive &amp; MCP↔A2A composition (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A2A delivers task updates two ways. Streaming keeps a connection open and pushes incremental events — status changes, message and artifact updates — over Server-Sent Events while the client is connected. Push notifications send webhooks to a client-registered URL when task state changes, suiting long-running or disconnected workflows. In v1.0, operations include SendStreamingMessage and SubscribeToTask, StreamResponse payloads carry updates without a kind discriminator or final flag (stream closure signals terminal state), and push-notification config operations manage webhook registrations.</p>
@@ -492,13 +495,42 @@ push:   register config { url, auth } -&gt; POST updates (retry+backoff, signed)
 both:   idempotent apply by taskId/artifactId; reconcile by fetching task state</code></pre>
 <p>Exercise: implement both channels and kill the client mid-task to test recovery via resubscribe and push.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  A2A updates, three ways:
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">A2A updates, three ways:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">streaming: SendStreamingMessage / SubscribeToTask</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">SSE</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">StreamResponse events; stream close = terminal</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">(no final flag in v1.0; fetch task to confirm)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">polling: GetTask on an interval (simple, firewall-friendly)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="458" text-anchor="middle">push: CreateTaskPushNotificationConfig</text>
+<line class="dg-arrow" x1="406" y1="454" x2="454" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="458" text-anchor="middle">webhook POSTs</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">(sign + replay-protect; at-least-once delivery)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>A2A updates, three ways:
   streaming: SendStreamingMessage / SubscribeToTask --&gt; SSE
              StreamResponse events; stream close = terminal
              (no final flag in v1.0; fetch task to confirm)
   polling:   GetTask on an interval (simple, firewall-friendly)
   push:      CreateTaskPushNotificationConfig --&gt; webhook POSTs
-             (sign + replay-protect; at-least-once delivery)</code></pre>
+             (sign + replay-protect; at-least-once delivery)</code></pre></details></figure>
 <blockquote>Primary source: Agent2Agent (A2A) Protocol specification v1.0.0 — https://a2a-protocol.org/v1.0.0/specification — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a document-review agent processes contracts in 2–20 minutes. Interactive users watch streaming: status events show extraction, clause analysis, risk scoring stages, and artifact chunks append findings as they complete, so value appears in seconds. Overnight batch submissions register push webhooks; the workflow system receives completion callbacks, verifies signatures, fetches the final task and artifacts, and routes contracts for signature — no polling fleet required. Failure drill: a client laptop sleeps mid-stream; on wake it resubscribes, fetches current task state, and reconciles artifact chunks by ID without duplicates. A webhook endpoint outage causes server retries with backoff for two hours, then dead-letters with an alert; tasks themselves remain safely stored and fetchable. Hypothetical, but the division of labour is the standard pattern.</p>
@@ -518,6 +550,27 @@ both:   idempotent apply by taskId/artifactId; reconcile by fetching task state<
 <p><strong>Q: How do you secure webhooks?</strong> A: HTTPS, signatures/tokens, replay protection, SSRF validation of URLs, and fetching state rather than trusting payloads.</p>
 <p><strong>Q: What signals terminal state in v1.0 streaming?</strong> A: Stream closure, confirmed by fetching the final task; no final flag on events.</p>
 <p><strong>Q: Delivery guarantees?</strong> A: At-least-once push, ordered streaming with reconciliation; exactly-once via idempotent consumers.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="polling-streaming-and-push-have-different-cost-curves">Polling, streaming, and push have different cost curves</h3>
+<p>Let a task run for duration \(D\) and produce \(k\) meaningful updates. Polling every \(\Delta\) seconds costs \(D/\Delta\) requests per task and detects completion with mean delay \(\Delta/2\); halving detection delay doubles request volume, an unforgiving trade. Streaming over SSE costs one connection held for \(D\) plus \(k\) events, with near-zero detection delay, but the held connection consumes a file descriptor, load-balancer state, and proxy buffers for the whole duration — cheap for minutes, expensive for days, and impossible once the client process exits. Push notifications cost \(k\) webhook POSTs (often just one, at terminal state) and survive client downtime, but each delivery needs retry logic, signature verification, and idempotent handling because the server cannot distinguish "webhook down" from "webhook slow".</p>
+<p>The crossover is derivable. If a request costs \(r\) units and holding a connection costs \(h\) units per second, polling costs \(rD/\Delta\) while streaming costs \(hD + kr\). For fixed acceptable delay \(\Delta/2 \le L\), polling cost is at least \(rD/(2L)\), growing linearly in \(D\); streaming also grows linearly but with slope \(h\), typically far smaller than \(r/(2L)\) when \(L\) is seconds. Push wins when \(D\) is large and \(k\) is small, because its cost is essentially independent of \(D\):</p>
+<div class="math-display">\[C_{\text{poll}} \approx \frac{rD}{2L}, \qquad C_{\text{stream}} \approx hD + kr, \qquad C_{\text{push}} \approx kr + \text{retry overhead}.\]</div>
+<h3 id="a-second-quantified-example-hypothetical">A second quantified example (hypothetical)</h3>
+<p>Hypothetical: a fleet-telemetry agent runs 20,000 concurrent analysis tasks averaging 12 minutes, each emitting about 8 status updates. Polling every 5 seconds generates \(20{,}000/5 = 4{,}000\) requests/second, of which over 99% return an unchanged state; at 2 KB per response that is 8 MB/s of pure "not yet". Streaming holds 20,000 SSE connections and moves only \(20{,}000 \times 8\) events over 12 minutes, about 222 events/second. Sensitivity check: if mean duration falls to 20 seconds (a faster model), polling at 5-second intervals costs only 4 requests per task and detection delay averages 2.5 seconds — acceptable for batch consumers, and the operational simplicity of polling may beat maintaining SSE through proxies. If duration instead stretches to 6 hours, streaming holds connections through deploys and laptop sleeps, and push plus a final fetch becomes the only sane default.</p>
+<h3 id="where-each-channel-fails">Where each channel fails</h3>
+<p>SSE through buffering proxies is the silent killer: events are generated promptly but flushed in batches, so the client sees a frozen UI then a burst, and heartbeat comments are the usual fix because they force flushes and detect dead peers. Stream closure semantics matter in v1.0 — closure signals terminal or interrupted state, so a client that treats any close as success will celebrate tasks that actually paused for input; the safe pattern is close-then-fetch to confirm state. Push webhooks fail in the opposite direction: the server retries with backoff, the client's endpoint recovers and receives a burst of stale notifications out of order, and only task timestamps or state monotonicity prevent an old "working" event overwriting "completed". Finally, duplicate delivery is guaranteed eventually in all three channels; consumers keyed by task ID and artifact ID with idempotent application survive it, consumers appending blindly do not.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If expected \(D\) is under about 30 seconds and no human watches, then poll with backoff or block; streaming infrastructure is not earning its keep.</li>
+<li>If a human watches and updates arrive more often than every few seconds, then stream, with heartbeats at 15–30 seconds to defeat proxy buffering.</li>
+<li>If \(D\) can exceed the client's process lifetime, or the client is serverless/mobile, then register push for terminal and interrupted states and treat the webhook as a hint to fetch, not as truth.</li>
+<li>If a stream closes or a webhook arrives, then fetch the task and reconcile by ID and timestamp before rendering or acting.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://a2a-protocol.org/dev/specification/">A2A Protocol specification</a></li>
+<li><a href="https://github.com/a2aproject/A2A">A2A project repository</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Streaming SSE for interactive updates; push webhooks for disconnected/long tasks.</li>
@@ -527,7 +580,7 @@ both:   idempotent apply by taskId/artifactId; reconcile by fetching task state<
 <li>Polling remains reconciliation truth when channels drop events.</li>
 </ul></article><nav class='pager'><a href='0303-a2a-messages-parts-and-artifacts.html'>&larr; A2A messages, parts and artifacts</a><a class='next' href='0305-a2a-auth-transport-identity-in-task-auth-required-authorization.html'>A2A auth: transport identity, in-task auth-required, authorization &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#polling-streaming-and-push-have-different-cost-curves'>Polling, streaming, and push have different cost curves</a><a class='toc-3' href='#a-second-quantified-example-hypothetical'>A second quantified example (hypothetical)</a><a class='toc-3' href='#where-each-channel-fails'>Where each channel fails</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
