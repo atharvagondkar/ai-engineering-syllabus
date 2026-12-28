@@ -561,8 +561,8 @@ GPU memory = weights (8B FP16 ≈ 16 GB) + KV cache + activations</code></pre>
 <p><strong>Operations note.</strong> Treat the serving stack as a product with an error budget: define latency and availability objectives, alert on queue depth and KV-cache utilisation before users feel them, and rehearse replica loss. Rolling deployments must warm new replicas fully before draining old ones, and rollback must restore the previous model-adapter-engine combination as a unit. Log per-request token counts, adapter identity, queue wait, and generation time separately, so capacity problems are diagnosable from data rather than guesswork. The teams that regret self-hosting usually regret missing operations, not the model; budget for that work explicitly when comparing against an API invoice.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Kwon et al., Efficient Memory Management for Large Language Model Serving with PagedAttention: https://arxiv.org/abs/2309.06180</li>
-<li>Yu et al., Orca: A Distributed Serving System for Transformer-Based Generative Models: https://arxiv.org/abs/2206.01386</li>
+<li>Kwon et al., Efficient Memory Management for Large Language Model Serving with PagedAttention: <a href="https://arxiv.org/abs/2309.06180">https://arxiv.org/abs/2309.06180</a></li>
+<li>Yu et al., Orca: A Distributed Serving System for Transformer-Based Generative Models: <a href="https://arxiv.org/abs/2206.01386">https://arxiv.org/abs/2206.01386</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
