@@ -4,6 +4,9 @@
 <title>Energy and compute constraints · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="energy-and-compute-constraints">Energy and compute constraints</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Energy and compute constraints</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,665 words · ~8 min read</div><article><h1 id="energy-and-compute-constraints">Energy and compute constraints</h1>
 <blockquote>C12. Frontier and advanced awareness [P2/L1]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Energy and compute constraints are the physical limits shaping AI: GPU/accelerator supply, data-centre power and cooling, grid interconnection queues, memory bandwidth, and the cost and carbon intensity of electricity. They determine where models can be trained and served, what inference costs, how fast capacity grows, and why efficiency engineering is a first-order product concern rather than an afterthought.</p>
@@ -499,11 +502,37 @@
 <pre><code>tokens_per_second ≈ memory_bandwidth / (active_params x bytes_per_param)
 energy_per_request = power_draw x latency / batch_efficiency</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  demand: tokens/day x energy/token = power draw x utilisation
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">demand: tokens/day x energy/token = power draw x utilisation</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="122" text-anchor="middle">constraints stack: GPU supply</text>
+<line class="dg-arrow" x1="258" y1="118" x2="306" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">datacentre power</text>
+<line class="dg-arrow" x1="554" y1="118" x2="602" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="122" text-anchor="middle">grid connect</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">cooling/water</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">carbon budget</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">engineering levers: smaller models, quantisation, batching,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">caching, routing, scheduling to cleaner/cheaper energy windows</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>demand: tokens/day x energy/token = power draw x utilisation
   constraints stack: GPU supply -&gt; datacentre power -&gt; grid connect
                      -&gt; cooling/water -&gt; carbon budget
   engineering levers: smaller models, quantisation, batching,
-  caching, routing, scheduling to cleaner/cheaper energy windows</code></pre>
+  caching, routing, scheduling to cleaner/cheaper energy windows</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a product serves 100 million LLM requests/month averaging 800 output tokens. A frontier model costs $10 per million output tokens → $800k/month. Routing 75% of requests to a small model at $0.80 per million, with quality gates, cuts spend to roughly $260k/month. In energy terms, if the frontier serving stack draws an allocated 0.9 kWh per million output tokens (hypothetical), monthly inference energy falls from ~72 MWh to ~25 MWh. The same routing decision is simultaneously a margin decision, a capacity decision (fewer scarce GPUs) and a carbon decision — which is why efficiency work gets executive attention. A further lever: shifting nightly batch summarisation to a region/hour with lower-carbon power cuts emissions without changing models at all.</p>
 <p>Grid realities also shape product geography. Data-centre power is allocated years ahead in many regions, so capacity launches follow substations and cooling water as much as customer demand; inference may run far from users, trading latency against available megawatts. Enterprises increasingly ask vendors for per-workload energy and carbon reporting, making metering part of the product surface. For individual engineers, the actionable habits are mundane but compounding: choose the smallest model that passes evals, cache aggressively, batch offline work, set token budgets, and delete idle GPU resources. Efficiency is also resilience — a system that needs half the compute survives capacity crunches and price rises that kill wasteful competitors.</p>
@@ -534,6 +563,27 @@ energy_per_request = power_draw x latency / batch_efficiency</code></pre>
 <li><strong>What is PUE?</strong> Power usage effectiveness: total facility power divided by IT power; lower is better, modern AI facilities target ~1.1–1.3.</li>
 <li><strong>How do constraints affect product decisions?</strong> Model choice, regional deployment, rate limits, batch vs real-time design, and pricing all reflect power/compute scarcity.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="from-flops-to-watts-the-chain-of-conversions">From FLOPs to watts: the chain of conversions</h3>
+<p>Training compute for a transformer is approximated by \(C \approx 6ND\) FLOPs, where \(N\) is parameters and \(D\) is training tokens; the factor 6 covers forward and backward passes. Turning FLOPs into energy requires hardware efficiency: if accelerators sustain \(F\) FLOPs per second at power draw \(P\) watts with utilisation \(u\), then energy is \(E = C \cdot P / (F \cdot u)\), further multiplied by facility overhead through PUE. Each term is a lever with a different owner — model architecture sets \(C\), silicon sets \(F/P\), scheduling sets \(u\), and facility design sets PUE. Inference obeys different physics. Autoregressive decoding at small batch is memory-bandwidth-bound: each generated token streams the active weights once, so tokens per second per sequence is capped near bandwidth divided by bytes of active weights. Batching amortises that stream across sequences, shifting the bottleneck toward arithmetic and improving energy per token, at the price of latency. Prefill, by contrast, processes many prompt tokens in parallel and is compute-bound, which is why long prompts and long generations stress different resources and should be metered separately. Carbon adds a final multiplier, grid intensity in grams per kWh, which varies by region and hour by an order of magnitude; identical computation can therefore carry very different emissions.</p>
+<div class="math-display">\[\text{emissions} = \underbrace{\frac{C \cdot P}{F \cdot u}}_{\text{IT energy}} \times \text{PUE} \times \text{grid intensity}\]</div>
+<h3 id="a-serving-calculation-with-a-sensitivity-check">A serving calculation with a sensitivity check</h3>
+<p>Take a hypothetical assistant answering 40 million requests monthly, averaging 350 output tokens each — 14 billion output tokens. Suppose the serving stack delivers a million output tokens per 0.55 kWh at current batching, so monthly inference energy is about \(14{,}000 \times 0.55 = 7.7\) MWh of IT energy, or roughly 9.2 MWh at PUE 1.2. At a grid intensity of 420 g/kWh, emissions are about 3.9 tonnes monthly. Sensitivity: if average output length grows to 600 tokens because a new reasoning mode is enabled by default, tokens rise to 24 billion and energy scales to about 15.8 MWh facility-wide, a 71% increase with no change in user count — product defaults are energy policy. Conversely, routing 60% of requests to a model with one-fifth the energy per token cuts total energy by roughly 48%, dwarfing what a plausible PUE improvement from 1.2 to 1.1 would save (about 8%). The ranking of levers matters: model choice and output length first, batching second, facility overhead third.</p>
+<h3 id="edge-cases-and-accounting-traps">Edge cases and accounting traps</h3>
+<p>Utilisation illusions are common: a cluster provisioned for peak load idles at night, so energy per token computed at peak efficiency understates the monthly figure severalfold. Embodied carbon — manufacturing accelerators and buildings — is excluded from operational accounting yet material for short-lived hardware. Renewable certificates purchased annually do not mean a given hour's computation ran on clean power; hourly matching is the stricter standard. Water for cooling can bind harder than electricity in arid regions. Rebound completes the picture: cheaper tokens invite longer contexts, more agents, and always-on features, so total energy can rise while efficiency per token improves — a governance choice, not a surprise.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If output tokens per request grow by more than roughly 25% after a feature launch, then re-forecast energy and cost before celebrating engagement gains.</li>
+<li>If a smaller model passes quality gates on at least about 60% of traffic, then routing beats facility-level optimisation as the first efficiency lever.</li>
+<li>If batch jobs tolerate delay, then schedule them into low-carbon hours or regions and verify with hourly grid data, not annual certificates.</li>
+<li>If utilisation averages below roughly 40%, then consolidate capacity or use batch APIs before buying more efficient hardware.</li>
+<li>If enterprise customers ask for emissions, then report methodology — PUE, grid intensity source, and whether embodied carbon is included — alongside the number.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Patterson et al., Carbon Emissions and Large Neural Network Training: https://arxiv.org/abs/2104.10350</li>
+<li>Hoffmann et al., Training Compute-Optimal Large Language Models: https://arxiv.org/abs/2203.15556</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Power, cooling, accelerators and memory bandwidth are hard constraints.</li>
@@ -543,7 +593,7 @@ energy_per_request = power_draw x latency / batch_efficiency</code></pre>
 <li>Measure cost, latency, quality and energy per task together.</li>
 </ul></article><nav class='pager'><a href='0218-synthetic-data-scaling.html'>&larr; Synthetic-data scaling</a><a class='next' href='0220-capability-evaluation-and-ai-safety-research-awareness.html'>Capability evaluation and AI safety research awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#from-flops-to-watts-the-chain-of-conversions'>From FLOPs to watts: the chain of conversions</a><a class='toc-3' href='#a-serving-calculation-with-a-sensitivity-check'>A serving calculation with a sensitivity check</a><a class='toc-3' href='#edge-cases-and-accounting-traps'>Edge cases and accounting traps</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

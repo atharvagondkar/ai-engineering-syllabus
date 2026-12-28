@@ -4,6 +4,9 @@
 <title>Text-to-SQL and semantic layers · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="text-to-sql-and-semantic-layers">Text-to-SQL and semantic layers</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Text-to-SQL and semantic layers</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,716 words · ~9 min read</div><article><h1 id="text-to-sql-and-semantic-layers">Text-to-SQL and semantic layers</h1>
 <blockquote>L4. RAG &amp; retrieval engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Text-to-SQL translates natural-language questions into executable SQL over structured data. A semantic layer (dbt Semantic Layer/MetricFlow, Cube, LookML-style models) sits between questions and tables, defining metrics, dimensions, joins, and business logic once, so the model composes governed measures instead of inventing joins and definitions per query. Together they answer aggregation and exact-filter questions that document retrieval cannot: "revenue by region last quarter, excluding refunds" is a computation, not a lookup.</p>
@@ -494,12 +497,44 @@
 <p>Semantic layer mechanics: metrics defined as expressions over models with dimensions and entities; the layer compiles metric+dimension requests into correct joins (fan-out-safe aggregation is the hard part it solves — joining orders to line items must not double-count order totals). The model then selects metrics/dimensions/filters rather than writing raw joins, shrinking the error surface. Where no semantic layer exists, curated schema documentation, example queries (few-shot from real analyst SQL), and value dictionaries (distinct values for status columns) partially substitute.</p>
 <p>Guardrails: read-only roles, statement timeouts, row caps, cost limits (bytes scanned on warehouse), PII column masking, and row-level security inherited from the asker's identity. Ambiguity handling: "top customers" by revenue or orders? Clarify or state the assumption in the answer. Result verification: cross-check totals against known aggregates, flag empty or single-row results for broad questions, and never let the model narrate numbers not in the result set.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  text-to-SQL:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">text-to-SQL:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">question</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[LLM + schema/semantic layer: metrics, joins,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="206" text-anchor="middle">definitions]</text>
+<line class="dg-arrow" x1="258" y1="202" x2="306" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">SQL</text>
+<line class="dg-arrow" x1="554" y1="202" x2="602" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="206" text-anchor="middle">[validate: read-only,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">allowlisted tables, LIMIT, cost cap]</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">run</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">answer + SQL shown for audit</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">semantic layer stops every query reinventing "revenue"</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>text-to-SQL:
   question --&gt; [LLM + schema/semantic layer: metrics, joins,
                 definitions] --&gt; SQL --&gt; [validate: read-only,
                 allowlisted tables, LIMIT, cost cap] --&gt; run
         --&gt; answer + SQL shown for audit
-  semantic layer stops every query reinventing "revenue"</code></pre>
+  semantic layer stops every query reinventing "revenue"</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: finance copilot over a warehouse with 340 tables. Raw text-to-SQL baseline: execution accuracy (correct result vs golden SQL) 58%; errors dominated by wrong joins (fan-out double-counting), wrong revenue definition (gross vs net), and fiscal-calendar mistakes. Interventions: semantic layer defining 40 governed metrics including net_revenue with refund exclusion and fiscal calendar dimension; schema linking restricted to certified models; few-shot examples from analyst query history; validation with parse checks and row caps. Accuracy rises to 84%; remaining errors mostly ambiguous questions, handled by clarifying prompts when metric choice is uncertain. Every answer shows generated SQL and metric definitions used; analysts audit a sample weekly, feeding failures into metric definitions and examples. Query cost guardrail: estimated bytes scanned above threshold requires confirmation.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -526,6 +561,19 @@
 <p><strong>Q3. Execution accuracy vs exact-match accuracy?</strong> Execution accuracy compares result sets against golden queries — the metric that matters. Exact string match penalises equivalent SQL.</p>
 <p><strong>Q4. Ambiguous question handling?</strong> Clarify when metric/dimension choice materially changes the answer; otherwise state assumptions explicitly in the response.</p>
 <p><strong>Q5. Text-to-SQL or RAG for a question?</strong> Aggregations, filters, exact values → SQL. Narrative, policy, document evidence → RAG. Route by question class, sometimes both with citations plus computed figures.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Fan-out is the canonical silent error, and its arithmetic shows why semantic layers exist. Suppose orders join to line items one-to-many, averaging 3.2 items per order. Summing an order-level column such as order total after the join counts each order once per line item, inflating revenue by a factor near the average fan-out — not a rounding error but a 3.2-fold overstatement that still looks like a plausible number. Correct approaches aggregate at the right grain before joining, or use distinct-count and sum-over-distinct constructs with care, but a model writing raw SQL must rediscover the grain of every table on every query. A semantic layer encodes grain once: measures declare their aggregation and entity, dimensions declare their join paths, and the compiler generates fan-out-safe SQL by pre-aggregating each measure at its native grain before combining. The model's job shrinks from inventing joins to selecting governed metrics, dimensions, and filters — a classification-like task with a far smaller error surface. Schema linking then operates over metric and dimension descriptions, which are written in business vocabulary, rather than over cryptic column names.</p>
+<p>If the join fans each order out to an average of \(f\) rows, naive summation reports</p>
+<div class="math-display">\[\text{reported revenue} \approx f \times \text{true revenue}\]</div>
+<p>with \(f\) varying by segment, so even ratios between segments are distorted, not just totals.</p>
+<p>Quantify with a hypothetical retail analytics copilot over 210 warehouse tables. Baseline raw text-to-SQL scores 57% execution accuracy on 400 golden questions; error analysis attributes 38% of failures to join and fan-out mistakes, 27% to metric-definition choices, 18% to date and fiscal-calendar logic, and the rest to schema linking and syntax. Introducing a semantic layer covering the 35 most-used metrics, which serve about 80% of question volume, lifts accuracy on covered questions to 86%, while uncovered questions routed to raw SQL with schema documentation reach 63%. Blended accuracy is \(0.8 \times 86 + 0.2 \times 63 = 81.4\%\). Sensitivity check: expand coverage from 35 to 90 metrics so 93% of volume is governed, but assume the long-tail metrics are less carefully modelled and score 78% on their slice. Blended accuracy becomes \(0.8 \times 86 + 0.13 \times 78 + 0.07 \times 63 \approx 83.4\%\) — still a gain, but each additional metric buys less, and modelling effort per point rises steeply. The stopping rule is economic: model metrics in descending volume order until marginal accuracy per modelling week falls below what better clarification or few-shot examples would buy.</p>
+<p>Edge cases survive good architecture. Ambiguous questions — "top customers", "recent churn" — have no correct SQL until a definition is chosen; clarifying or stating the assumption beats silent selection. Time zones and fiscal calendars shift boundaries so that correct-looking SQL answers a neighbouring question. Slowly changing dimensions require as-of joins; joining to the current dimension row rewrites history. Null semantics surprise: averages ignore nulls, counts of columns skip them, and not-in subqueries with nulls return empty results. Generated SQL can be valid, safe, and catastrophically expensive, scanning terabytes for a question a dashboard answers from a summary table; cost estimation and bytes-scanned caps belong before execution. Row-level security must come from the asker's identity in the warehouse, not from filters the model is asked to include. Finally, narration can outrun the result set, inventing causes for a trend the query merely displayed.</p>
+<p>Rules with thresholds: if a metric is asked about weekly or feeds decisions, then it belongs in the semantic layer with an owner and tests, not in prompt examples. If estimated bytes scanned exceed a set budget, then require confirmation or redirect to aggregated models before executing. If two plausible metric definitions differ materially, then clarify; if they differ trivially, then state the assumption and answer. If execution accuracy on the golden set is below roughly 80% for covered metrics, then audit definitions and join paths before changing models. If a question needs narrative evidence plus numbers, then route to both retrieval and SQL and keep citations separate from computed figures. If generated SQL touches tables outside the allowlist or lacks a limit on exploratory queries, then block it in validation regardless of how reasonable it looks.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>dbt Semantic Layer documentation: https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl</li>
+<li>Spider: A Large-Scale Human-Labeled Dataset for Complex and Cross-Domain Semantic Parsing and Text-to-SQL: https://arxiv.org/abs/1809.08887</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Semantic layer governs metrics/joins; model selects, layer compiles fan-out-safe SQL.</li>
@@ -535,7 +583,7 @@
 <li>Ambiguity: clarify or state assumptions; never narrate beyond the result set.</li>
 </ul></article><nav class='pager'><a href='0254-agentic-rag-and-graphrag.html'>&larr; Agentic RAG and GraphRAG</a><a class='next' href='0256-rag-evaluation.html'>RAG evaluation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

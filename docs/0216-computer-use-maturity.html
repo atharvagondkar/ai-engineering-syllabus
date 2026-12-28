@@ -4,6 +4,9 @@
 <title>Computer-use maturity · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="computer-use-maturity">Computer-use maturity</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Computer-use maturity</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,673 words · ~8 min read</div><article><h1 id="computer-use-maturity">Computer-use maturity</h1>
 <blockquote>C12. Frontier and advanced awareness [P2/L1]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Computer use is an agent operating a graphical interface — seeing screenshots, moving a mouse, clicking, typing, scrolling — to complete tasks in software that has no API. Maturity assessment means judging, with evidence, which tasks current computer-use agents can do reliably, at what speed and cost, with what failure modes, and where APIs, structured tools or humans remain the right answer.</p>
@@ -500,12 +503,32 @@
 cost_task ≈ steps * (screenshot_tokens + reasoning_tokens) * price</code></pre>
 <p>Deployment patterns that work today: narrow repetitive back-office workflows in controlled environments (fixed app versions, test data, supervised), data entry/migration between legacy systems, QA/testing automation, and research browsing with human review. Patterns that do not: unsupervised financial transactions, long multi-app workflows, adversarial public websites with anti-bot defences.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  maturity ladder for computer-use agents:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">maturity ladder for computer-use agents:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">L1 read-only: screenshot + summarise, human acts</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">L2 supervised: agent clicks, human approves consequential steps</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">L3 bounded autonomy: allowlisted sites/tasks, spend/action caps</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">L4 broad autonomy: general web tasks (rarely justified yet)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">each level up needs: evals, audit, kill switch, session isolation</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>maturity ladder for computer-use agents:
   L1 read-only: screenshot + summarise, human acts
   L2 supervised: agent clicks, human approves consequential steps
   L3 bounded autonomy: allowlisted sites/tasks, spend/action caps
   L4 broad autonomy: general web tasks (rarely justified yet)
-  each level up needs: evals, audit, kill switch, session isolation</code></pre>
+  each level up needs: evals, audit, kill switch, session isolation</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an operations team automates updating addresses in a legacy CRM with no API. The workflow is 12 steps: search customer, open record, edit fields, save, verify. In a pilot on 500 records with screenshot replay and human spot-checks, the agent completes 91% unaided; failures cluster on a modal that appears for flagged accounts (unhandled branch) and coordinate misses on a small save button. Adding accessibility-tree grounding where available and an explicit modal-handling rule lifts success to 96.5%; remaining cases route to humans with the agent's screenshots attached. Cost per record is $0.42 and 95 seconds vs 4 human minutes; at 20,000 records/month the saving justifies supervision tooling. Crucially, the save action requires the agent to verify the new address on screen before confirming, and a daily reconciliation report compares CRM changes against source requests — the control that makes 96.5% acceptable.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -533,6 +556,28 @@ cost_task ≈ steps * (screenshot_tokens + reasoning_tokens) * price</code></pre
 <li><strong>Pixels vs accessibility tree?</strong> Structured UI data grounds actions far more reliably; use pixels as fallback or complement.</li>
 <li><strong>How do you evaluate maturity for a workflow?</strong> Pilot on real tasks measuring success rate by step count, cost/time per completion, failure classes and human-rescue rate.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="reliability-arithmetic-and-the-value-of-verification">Reliability arithmetic and the value of verification</h3>
+<p>Model a GUI task as \(n\) steps, each succeeding with probability \(p\) independently. End-to-end success is \(p^n\), which punishes length brutally: the derivative with respect to \(p\) is \(np^{n-1}\), so at \(n = 40\), improving per-step reliability from 0.97 to 0.98 lifts task success from about 29.6% to 44.6% — a single point of per-step quality is worth fifteen points of outcome. Independence is optimistic, because failures correlate: an unrecognised dialog or a layout change poisons every subsequent step. Verification changes the exponent's base. If after each action the agent checks the screen against an expected postcondition and retries once on mismatch, a step fails only if both attempts fail, giving effective per-step success \(1 - (1-p)^2\) when attempts are independent. At \(p = 0.97\) that is 0.9991, and a 40-step task succeeds about 96.5% of the time in the idealised model. Real retries are not independent — the same grounding error often repeats — so the practical lever is diverse recovery: re-ground with the accessibility tree after a pixel-based miss, scroll to reveal the element, or escalate with a screenshot. Checkpointing converts multiplicative decay into additive segments: splitting a 40-step task into four verified 10-step stages, each restartable, means failure costs one stage rather than the whole run.</p>
+<p>Cost follows a similar sum. Each step consumes a screenshot (often 1,000–2,000 image tokens), reasoning tokens, and latency of a model call:</p>
+<div class="math-display">\[C_{task} = n \cdot (C_{screenshot} + C_{reasoning}) + C_{recovery} \cdot E[\text{failures}]\]</div>
+<h3 id="a-second-scenario-invoice-entry-in-a-legacy-portal">A second scenario: invoice entry in a legacy portal</h3>
+<p>Suppose a hypothetical finance team must enter 3,000 supplier invoices monthly into a portal with no API, each entry taking 18 GUI steps. A pilot measures per-step reliability of 0.985, implying unaided success of \(0.985^{18} \approx 76.2\%\). With postcondition checks and one diverse retry, effective per-step success rises to about 0.997, giving roughly 94.7% completion, with the remaining 5.3% routed to humans carrying screenshots of where the agent stopped. Sensitivity: if a portal redesign drops per-step reliability to 0.96, unaided success collapses to \(0.96^{18} \approx 48.0\%\), and even with retries completion falls near 87% while recovery traffic doubles — a monitoring alert on per-step reliability, not just task success, gives days of warning. At $0.35 of model cost per attempt and 3,000 invoices, monthly spend is about $1,050 plus human handling of roughly 160 exceptions, versus roughly 300 human hours fully manual; the case holds only while exception handling stays staffed and reconciliation catches silent mis-entries.</p>
+<h3 id="failure-modes-beyond-misclicks">Failure modes beyond misclicks</h3>
+<p>Silent wrongness is worse than visible failure: the agent submits a form with a transposed digit, every screen looks plausible, and only downstream reconciliation detects it. Session expiry mid-task, multi-factor prompts, and CAPTCHAs create hard stops that must escalate rather than invite credential workarounds. Page content can inject instructions — a banner telling the agent to email data elsewhere — so screen text is untrusted input. Coordinate grounding degrades with display scaling, browser zoom, and animation timing; clicks issued before rendering settles land on stale layouts. Finally, terms of service and anti-bot defences may prohibit automated access to third-party sites, making legality a design constraint, not an afterthought.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If \(p^n\) at measured per-step reliability is below roughly 85%, then add verification, checkpointing, or decomposition before scaling volume.</li>
+<li>If a step is irreversible (submit, pay, delete), then require a read-back check of the exact values and, above a value threshold, human approval.</li>
+<li>If structured access (API, DOM, accessibility tree) exists for part of the flow, then use it for that part and reserve vision for the remainder.</li>
+<li>If exception rate exceeds staffing capacity for two consecutive weeks, then pause expansion; an unreviewed queue converts automation into liability.</li>
+<li>If the target site prohibits automation or presents CAPTCHAs, then stop and seek an authorised channel rather than engineering around defences.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Xie et al., OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks: https://arxiv.org/abs/2404.07972</li>
+<li>Zhou et al., WebArena: A Realistic Web Environment for Building Autonomous Agents: https://arxiv.org/abs/2307.13854</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Computer use = screenshot-ground-act loop; fallback where no API exists.</li>
@@ -542,7 +587,7 @@ cost_task ≈ steps * (screenshot_tokens + reasoning_tokens) * price</code></pre
 <li>Pilot on your workflows; measure success, cost and rescue rate.</li>
 </ul></article><nav class='pager'><a href='0215-a2a-and-emerging-agent-protocols.html'>&larr; A2A and emerging agent protocols</a><a class='next' href='0217-ai-for-science-code-security.html'>AI for science/code/security &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#reliability-arithmetic-and-the-value-of-verification'>Reliability arithmetic and the value of verification</a><a class='toc-3' href='#a-second-scenario-invoice-entry-in-a-legacy-portal'>A second scenario: invoice entry in a legacy portal</a><a class='toc-3' href='#failure-modes-beyond-misclicks'>Failure modes beyond misclicks</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

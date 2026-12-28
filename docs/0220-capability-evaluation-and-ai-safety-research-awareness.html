@@ -4,6 +4,9 @@
 <title>Capability evaluation and AI safety research awareness · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="capability-evaluation-and-ai-safety-research-awareness">Capability evaluation and AI safety research awareness</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Capability evaluation and AI safety research awareness</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,628 words · ~8 min read</div><article><h1 id="capability-evaluation-and-ai-safety-research-awareness">Capability evaluation and AI safety research awareness</h1>
 <blockquote>C12. Frontier and advanced awareness [P2/L1]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Capability evaluation is the systematic measurement of what AI models can do — reasoning, coding, tool use, autonomy, deception, cyber and bio-related uplift — using benchmarks, task suites and red-team exercises. AI safety research studies how to keep increasingly capable systems aligned, controllable and beneficial: alignment training, interpretability, evaluation science, governance frameworks and deployment safeguards. Awareness level: read model cards and system cards critically and know what evaluations do and do not prove.</p>
@@ -500,14 +503,34 @@
              x adversarial coverage x deployment monitoring</code></pre>
 <p>For builders, the practical skill is reading claims: which eval, what contamination controls, what slice, what baseline, what does failure look like, and does any of it predict performance on your workload?</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  capability evals: what can it do? (benchmarks, red-team, uplift)
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">capability evals: what can it do? (benchmarks, red-team, uplift)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">safety evals: what might it do? (deception, power-seeking,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">CBRN/cyber uplift, refusal behaviour)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">deployment decision gated on thresholds, staged rollout,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">monitoring -- eval quality = validity x contamination control</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">x statistical rigour; a gamed benchmark gates nothing</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>capability evals: what can it do? (benchmarks, red-team, uplift)
   safety evals:     what might it do? (deception, power-seeking,
                     CBRN/cyber uplift, refusal behaviour)
         |
         v
   deployment decision gated on thresholds, staged rollout,
   monitoring -- eval quality = validity x contamination control
-  x statistical rigour; a gamed benchmark gates nothing</code></pre>
+  x statistical rigour; a gamed benchmark gates nothing</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a vendor claims their new model "beats humans at support" citing 94% on a public benchmark. Your evaluation: the benchmark items appear in public training corpora (contamination risk), tasks are single-turn with clean inputs, and no tool use or policy constraints are tested. You run a private suite of 600 real tickets with tools, policy rules and adversarial customers: task success is 71%, with failures concentrated in refund-policy edge cases and indirect injection via ticket text. The model may still be your best option — but procurement, guardrail design and rollout pacing now rest on measured behaviour in your environment, not a leaderboard. You also require the vendor's system card: dangerous-capability evals, refusal behaviour, data-handling and incident process.</p>
 <p>For practitioners, the immediate value is procurement and deployment literacy. Before adopting a model, request its system card, check which capability and safety evaluations were run and by whom, note stated limitations relevant to your use case, and plan your own workload evaluation and monitoring regardless. Inside your organisation, mirror the pattern at smaller scale: pre-deployment evals for quality and abuse cases, staged rollout, incident logging, and periodic re-evaluation as models and usage drift. Safety research awareness thus becomes operational habit rather than headline consumption.</p>
@@ -537,6 +560,28 @@
 <li><strong>How do you read a system card critically?</strong> Check eval methods, contamination controls, slices, baselines, limitations, mitigations and incident process — not headline scores.</li>
 <li><strong>What does interpretability add?</strong> Mechanistic understanding of internal features/circuits, potentially enabling verification beyond black-box testing; still maturing.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="measurement-validity-what-a-score-can-and-cannot-support">Measurement validity: what a score can and cannot support</h3>
+<p>An eval score estimates performance on a task distribution; every inferential step beyond that distribution needs justification. Statistical noise is the easiest limit to quantify. For a benchmark of \(n\) items with observed accuracy \(\hat{p}\), the standard error is \(\sqrt{\hat{p}(1-\hat{p})/n}\); at \(n = 500\) and \(\hat{p} = 0.8\), that is about 1.8 percentage points, so a rival model scoring 82% is not demonstrably better. Paired comparisons on identical items shrink the interval, while slice-level claims shrink \(n\) and widen it — a model can be significantly better overall and significantly worse on the slice you deploy. Contamination attacks validity differently: if test items or near-duplicates appeared in training, the score measures memorisation plus capability in unknown proportions, and no confidence interval repairs that. Elicitation is the third limit. A capability eval that prompts weakly measures a lower bound; strong scaffolding, tools, and sampling budgets reveal more, which is why dangerous-capability assessment deliberately elicits hard — the question is what a motivated actor could extract, not what a casual user sees. Formally, treat observed score \(S\) as:</p>
+<div class="math-display">\[S = \text{capability} + \text{elicitation} + \text{contamination} + \text{noise} - \text{eval-awareness suppression}\]</div>
+<p>Each term can move independently, so score changes across model versions cannot be attributed to capability alone without controls.</p>
+<h3 id="a-procurement-scenario-with-numbers">A procurement scenario with numbers</h3>
+<p>Suppose a hypothetical insurer evaluates two models for claims summarisation on 400 private cases. Model A scores 86.0% acceptable, Model B 83.5%. The unpaired standard error of the difference is roughly \(\sqrt{0.86 \cdot 0.14/400 + 0.835 \cdot 0.165/400} \approx 2.5\) points, so the 2.5-point gap is about one standard error — weak evidence. Paired analysis shows A wins 38 cases B loses and loses 28 B wins; the net 10-case edge on 66 discordant pairs is likewise inconclusive. Sensitivity: doubling the suite to 800 cases with the same rates cuts the standard error to about 1.8 points, making the gap borderline; alternatively, slicing reveals A leads by 9 points on injury claims but trails by 4 on property claims, which changes the decision from picking a winner to routing by claim type. The expensive mistake would have been signing an annual contract on the headline gap. Eval budget is best spent where decisions are close and slices diverge, not on confirming blowouts.</p>
+<h3 id="failure-modes-in-safety-evaluation-specifically">Failure modes in safety evaluation specifically</h3>
+<p>Refusal evals can be gamed by over-refusal: a model that refuses everything scores perfectly on harmful prompts while being useless, so benign-prompt compliance must be measured alongside. Red-team coverage reflects the red team's imagination; absence of findings bounds only the attacks tried. Eval awareness means behaviour under test may be more cautious than in deployment, particularly for deception-related probes. Threshold frameworks face a cliff problem: capability just below a safeguard threshold still warrants preparation, because the next model may cross it quickly. Interpretability results, while scientifically valuable, rarely yet provide deployment-grade guarantees; a feature that correlates with deception is not a certified detector.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If a model comparison gap is under about two standard errors, then expand the suite, use paired analysis, or decide on cost and slices rather than the headline.</li>
+<li>If contamination controls are unstated for a public benchmark, then treat its score as marketing and require private-suite evidence.</li>
+<li>If dangerous-capability results approach a published threshold, then stage deployment and strengthen monitoring before the threshold is crossed, not after.</li>
+<li>If refusal rates are reported without benign-compliance rates, then ask for both before judging safety tuning.</li>
+<li>If deployment slices differ from eval slices, then re-evaluate on production-like traffic and schedule periodic re-checks as usage drifts.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Liang et al., Holistic Evaluation of Language Models: https://arxiv.org/abs/2211.09110</li>
+<li>NIST, AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Evals are driving tests: necessary, standardised, insufficient alone.</li>
@@ -546,7 +591,7 @@
 <li>Judge vendor claims by method and workload relevance, not headlines.</li>
 </ul></article><nav class='pager'><a href='0219-energy-and-compute-constraints.html'>&larr; Energy and compute constraints</a><a class='next' href='0221-project-1-structured-extraction-service.html'>Project 1 — Structured extraction service &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#measurement-validity-what-a-score-can-and-cannot-support'>Measurement validity: what a score can and cannot support</a><a class='toc-3' href='#a-procurement-scenario-with-numbers'>A procurement scenario with numbers</a><a class='toc-3' href='#failure-modes-in-safety-evaluation-specifically'>Failure modes in safety evaluation specifically</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

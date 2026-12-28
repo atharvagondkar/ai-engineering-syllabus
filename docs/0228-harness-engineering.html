@@ -4,6 +4,9 @@
 <title>Harness engineering · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="harness-engineering">Harness engineering</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Harness engineering</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,565 words · ~8 min read</div><article><h1 id="harness-engineering">Harness engineering</h1>
 <blockquote>L1. Agent runtime &amp; harness engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Harness engineering is designing everything around the model that turns raw capability into reliable task completion: context assembly, tool definitions and execution, memory, guardrails, evaluation, observability, retries, budgets and human handoffs. If the model is the engine and the agent loop is the drivetrain, the harness is the whole vehicle plus the road system — the discipline that emerged as teams learned identical models perform wildly differently inside different scaffolding.</p>
@@ -503,14 +506,22 @@ harness_quality = context x tools x control x verification
                 x guardrails x memory x observability
 # multiplicative: a zero anywhere caps the whole system</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  harness = everything around the model:
+<figure class="diagram"><svg viewBox="0 0 860 152" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">context assembly | tool registry | sandbox | state/store</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">policy/approvals | caps+timeouts | tracing | eval hooks</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>harness = everything around the model:
   +-------------------------------------------------------------+
   | context assembly | tool registry | sandbox | state/store  |
   | policy/approvals | caps+timeouts | tracing | eval hooks   |
   +---------------------------+-------------------------------+
                               v
                            [ model ]
-  same model, better harness = better agent; most failures live here</code></pre>
+  same model, better harness = better agent; most failures live here</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: two teams build coding agents on the same model. Team A's harness: raw file contents dumped into context, generic shell tool, no test execution, errors returned as stack traces. Task pass rate on an internal suite: 41%. Team B's harness: repo map and relevant-file retrieval for context, narrow tools (search, view, edit with diff validation), automatic test runs after edits with summarised failures, step/cost budgets, and a verification pass before declaring done. Pass rate: 73%, at lower median cost because fewer wasted steps. Neither team changed the model. When the next model release arrives, both improve — but B's harness advantage persists, because context, tools and verification compound with capability rather than being replaced by it. This is why harness engineering became a named discipline.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -539,6 +550,19 @@ harness_quality = context x tools x control x verification
 <li><strong>Where do prompts fit?</strong> One component of context engineering; often tool descriptions, error messages and state summaries matter more.</li>
 <li><strong>How do you version a harness?</strong> As code: versioned prompts/tools/config, eval-gated releases, rollback, changelog tied to measured effects.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Harness quality can be decomposed multiplicatively. For a task requiring context selection, tool use, execution and verification, approximate end-to-end success as</p>
+<div class="math-display">\[P(\text{success}) \approx P(\text{relevant context}) \times P(\text{valid action}\mid\text{context}) \times P(\text{effect verified})\]</div>
+<p>with the caveat that the terms are correlated through task difficulty. The product form explains a familiar disappointment: improving the middle term with a stronger model yields little when relevant files are missing 30% of the time or when nobody checks whether the claimed effect occurred. It also explains why verification sometimes lowers measured success initially. A checker that rejects false completions converts invisible failures into visible retries; pass rate on first attempt falls, while trustworthy completion rises. Evaluating a harness therefore needs at least two numbers, raw completion and verified completion, plus cost per verified success rather than cost per attempt.</p>
+<p>Mechanistically, each harness component controls a different conditional probability. Retrieval and repo maps govern the first term. Tool schemas, descriptions and error messages govern the second, because the model can only choose among actions as presented. Sandboxes, timeouts and permission policy determine whether a valid-looking action is safe to execute. Tests, validators and independent judges govern the third. Observability does not directly raise any term, yet it determines whether failures can be attributed to a term at all; without traces, teams tune prompts superstitiously. Versioning the whole bundle matters because a retrieval tweak, a renamed tool and a model upgrade shipped together make regression attribution impossible.</p>
+<p>Imagine a hypothetical claims-processing agent evaluated on 500 tasks. Relevant policy clauses reach context in 88% of cases, valid tool sequences occur in 82% of those, and verification catches or confirms completion in 90%, giving \(0.88 \times 0.82 \times 0.90 \approx 65\%\) verified success. Sensitivity check: raising valid-action rate from 82% to 92% through narrower tools lifts the product to about 73%, an eight-point gain. Raising context recall from 88% to 96% instead yields roughly 71%. Raising verification from 90% to 98% yields about 71% as well, but with a different risk profile because fewer bad outputs escape. If two improvements interact negatively, say richer context confuses tool choice and drops validity to 78%, the combined product can fall despite each change looking sensible in isolation, which is why harness changes need factorial or at least sequential ablation testing.</p>
+<p>Edge cases cluster around measurement and control. A verifier sharing the generator's prompt and blind spots produces correlated approval, not independence. Retrieval optimised for recall floods context with near-duplicates and depresses action validity. Strict schemas reject legitimate values the designers forgot, pushing the model into workarounds. Generous retries hide flaky tools while multiplying side effects. Human approval becomes theatre when reviewers see summaries instead of exact arguments. Benchmarks leak into prompts through repeated tuning, so internal pass rates climb while fresh tasks stagnate.</p>
+<p>Adopt thresholds that force attribution before escalation. If verified success trails claimed success by more than five percentage points, then invest in checkers and state inspection before buying a larger model. If invalid tool calls exceed 3% of attempts, then simplify schemas, add enums or split overloaded tools. If median context contains under 20% tokens that traces show were actually used, then tighten retrieval rather than expanding the window. If a harness change improves pass rate but raises cost per verified success by over 25%, then require a named quality or risk justification. If failures cannot be classified into context, action, execution or verification buckets for at least 90% of sampled traces, then fix instrumentation first; optimisation without attribution is guesswork dressed as iteration.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Anthropic, Building Effective Agents: https://www.anthropic.com/engineering/building-effective-agents</li>
+<li>Jimenez et al., SWE-bench: Can Language Models Resolve Real-World GitHub Issues?: https://arxiv.org/abs/2310.06770</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Harness = context + tools + control + verification + guardrails + memory + observability.</li>
@@ -548,7 +572,7 @@ harness_quality = context x tools x control x verification
 <li>Version the harness like code; gate changes on task suites.</li>
 </ul></article><nav class='pager'><a href='0227-agent-loop-anatomy.html'>&larr; Agent loop anatomy</a><a class='next' href='0229-loop-and-graph-engineering.html'>Loop and graph engineering &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

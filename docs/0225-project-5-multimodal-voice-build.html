@@ -4,6 +4,9 @@
 <title>Project 5 — Multimodal/voice build · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="project-5-multimodal-voice-build">Project 5 — Multimodal/voice build</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Project 5 — Multimodal/voice build</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,658 words · ~8 min read</div><article><h1 id="project-5-multimodal-voice-build">Project 5 — Multimodal/voice build</h1>
 <blockquote>Builder project ladder (portfolio evidence, in order)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Project 5 is building a working multimodal or voice application — for example a voice agent that answers questions and performs actions, or a document/image assistant combining vision, extraction and chat — with real-time interaction, measured latency and quality, and safety controls. It demonstrates breadth beyond text: audio pipelines, vision grounding, streaming UX and modality-specific evaluation.</p>
@@ -501,11 +504,43 @@
 target: p50 time-to-first-audio ~1s; measure p95, not just mean</code></pre>
 <p>Stretch: code-switching language support, on-device wake word/VAD, image+voice combined flow (photograph a bill, discuss it by voice).</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  Project 5: multimodal voice build
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Project 5: multimodal voice build</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="122" height="40" rx="10"/>
+<text class="dg-text" x="75" y="122" text-anchor="middle">mic</text>
+<line class="dg-arrow" x1="140" y1="118" x2="188" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="192" y="98" width="122" height="40" rx="10"/>
+<text class="dg-text" x="252" y="122" text-anchor="middle">[ASR]</text>
+<line class="dg-arrow" x1="317" y1="118" x2="365" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="369" y="98" width="122" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[LLM + tools]</text>
+<line class="dg-arrow" x1="495" y1="118" x2="543" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="547" y="98" width="122" height="40" rx="10"/>
+<text class="dg-text" x="608" y="122" text-anchor="middle">[TTS]</text>
+<line class="dg-arrow" x1="672" y1="118" x2="720" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="724" y="98" width="122" height="40" rx="10"/>
+<text class="dg-text" x="785" y="122" text-anchor="middle">speaker</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">camera/doc image input</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">[VLM]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">latency budget end-to-end; barge-in; WER + task-success evals;</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">fallback to text when audio/confidence fails</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Project 5: multimodal voice build
   mic --&gt; [ASR] --&gt; [LLM + tools] --&gt; [TTS] --&gt; speaker
     + camera/doc image input --&gt; [VLM] --^
   latency budget end-to-end; barge-in; WER + task-success evals;
-  fallback to text when audio/confidence fails</code></pre>
+  fallback to text when audio/confidence fails</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical voice build: an appointment-booking agent for a clinic, tested on 300 scripted-plus-improvised calls including background noise and two accents. First version: time-to-first-audio p50 1.9s (endpointing waits too long, TTS waits for full reply), task success 71%, failures from date mishearing ("fifteenth" vs "fiftieth") and talking over interruptions. Iterations: semantic endpointing, clause-level TTS streaming, speculative calendar lookup on partial transcripts, read-back confirmation for date/time, barge-in with history truncation. Result: p50 1.05s, p95 1.6s, task success 88%, WER on names/dates down from 14% to 7% with vocabulary boosting and confirmation. Cost $0.06/minute all-in. The write-up shows stage-wise latency before/after — the evidence that matters.</p>
 <p>A further design decision is where intelligence lives during the interaction. In a voice build, a fast small model can handle turn management — detecting intent, filling slots, issuing acknowledgements — while a larger model reasons only when the task requires it, keeping conversational latency low without sacrificing capability. In a vision build, a cheap classifier can triage image quality (blur, glare, wrong document) before an expensive VLM call, prompting a retake instead of extracting garbage. Both patterns share a principle: spend heavy compute only after cheap checks confirm the input deserves it. Instrumentation should therefore log not just final outcomes but stage-level decisions — endpointing delays, triage rejections, confirmation corrections — because those logs reveal whether failures come from perception, reasoning or interaction design. A short optimisation diary recording each change, its measured effect on latency and task success, and any regression it caused turns the project from a demo into engineering evidence, and gives interviewers concrete trade-offs to discuss.</p>
@@ -535,6 +570,28 @@ target: p50 time-to-first-audio ~1s; measure p95, not just mean</code></pre>
 <li><strong>Cascaded vs speech-to-speech — why your choice?</strong> Control/guardrails/auditability vs naturalness/latency, justified for the use case.</li>
 <li><strong>Safety/privacy controls?</strong> Disclosure, consent, PII retention limits, confirmation for consequential actions, sensitive-digit handling.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="latency-budgets-and-error-propagation-across-modalities">Latency budgets and error propagation across modalities</h3>
+<p>A voice turn is a pipeline of delays that mostly add: endpointing wait, recognition finalisation, model time-to-first-token, tool calls, speech synthesis first chunk, and network transit. Perceived responsiveness is governed by the sum, but each stage trades latency against accuracy differently. Endpointing is the clearest example: waiting longer after speech ends reduces premature cut-offs but adds dead air to every turn; semantic endpointing — predicting whether the utterance is complete from its content — shifts that trade-off rather than merely sliding along it. Errors propagate multiplicatively in effect if not in form. If recognition corrupts a critical slot (a date, an amount, a name) with probability \(e\), and the dialogue fails to detect it, task success is capped near \(1 - e\) regardless of model quality; read-back confirmation converts that cap into a much smaller residual, at the cost of one extra turn. Word error rate is therefore the wrong headline metric: errors on filler words are harmless, errors on slots are fatal, and slot error rate weighted by consequence is the quantity to optimise. The same logic governs vision builds, where field-level accuracy on amounts and identifiers matters more than generic caption quality, and grounding — showing which region produced a value — lets users and validators check the extraction. A compact budget keeps design honest:</p>
+<div class="math-display">\[T_{turn} = T_{endpoint} + T_{ASR} + T_{LLM} + T_{tools} + T_{TTS} + T_{network} \le T_{target}\]</div>
+<p>Every feature proposal should state which term it grows and what it buys.</p>
+<h3 id="a-second-scenario-photographing-utility-bills">A second scenario: photographing utility bills</h3>
+<p>Imagine a hypothetical assistant that reads photographed utility bills and answers questions about charges. On 600 real phone photos — varied angles, glare, crumpled paper — a VLM alone extracts the total amount due correctly 93.8% of the time. Adding an OCR cross-check that flags disagreement between OCR text and VLM output routes 11% of bills to a confirmation prompt showing the cropped amount region; confirmed totals reach 99.1% correctness, while unflagged bills are 99.6% correct. Sensitivity: if photo quality degrades in a new user segment and flag rate rises to 26%, confirmation friction grows but correctness holds near 98.7%, because the cross-check catches what the VLM misses; removing the cross-check to save 0.4 seconds per bill would drop correctness back toward 94% on that segment, an unacceptable trade when users pay the extracted amount. Cost is $0.018 per bill with the VLM plus negligible OCR, versus $0.006 for OCR alone at 89% correctness — the expensive component earns its place only in combination with verification.</p>
+<h3 id="edge-cases-in-real-interaction">Edge cases in real interaction</h3>
+<p>Barge-in handling must truncate conversation history to what the user actually heard, or the model believes it said things that were interrupted. Accent, dialect, and code-switching slices often lag headline WER by double digits; evaluating only on standard accents ships a product that fails the users who most need voice access. Background speakers and television audio create false turns. Sensitive digits spoken aloud leak to bystanders; keypad entry or masked confirmation is a safety feature. Images carry metadata — location, timestamps — that must be stripped before storage. Synthetic voice disclosure and recording consent are legal requirements in many jurisdictions, not courtesy. Accessibility cuts both ways: voice helps some users and excludes others, so a text path must remain first-class.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If p95 time-to-first-audio exceeds roughly 1.8 seconds, then profile stage by stage and stream earlier; do not average away the tail.</li>
+<li>If a slot is consequential (money, dates, identity), then confirm it by read-back or visual crop regardless of recognition confidence.</li>
+<li>If any accent, noise, or document-quality slice lags the headline metric by over about 8 points, then fix that slice before adding features.</li>
+<li>If two independent extraction paths disagree, then route to confirmation rather than silently choosing one.</li>
+<li>If recordings or images contain personal data, then set retention limits, strip metadata, and obtain consent before launch, not after.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Radford et al., Robust Speech Recognition via Large-Scale Weak Supervision (Whisper): https://arxiv.org/abs/2212.04356</li>
+<li>W3C, Web Speech API specification: https://www.w3.org/TR/speech-api/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Pick voice or vision; build streaming, error recovery and eval properly.</li>
@@ -544,7 +601,7 @@ target: p50 time-to-first-audio ~1s; measure p95, not just mean</code></pre>
 <li>Report cost per minute/document with optimisation log.</li>
 </ul></article><nav class='pager'><a href='0224-project-4-fine-tune-vs-prompt-rag-bake-off.html'>&larr; Project 4 — Fine-tune vs prompt/RAG bake-off</a><a class='next' href='0226-project-6-capstone-deployed-fintech-ai-product.html'>Project 6 — Capstone: deployed fintech AI product &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#latency-budgets-and-error-propagation-across-modalities'>Latency budgets and error propagation across modalities</a><a class='toc-3' href='#a-second-scenario-photographing-utility-bills'>A second scenario: photographing utility bills</a><a class='toc-3' href='#edge-cases-in-real-interaction'>Edge cases in real interaction</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

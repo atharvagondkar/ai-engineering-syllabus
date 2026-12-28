@@ -4,6 +4,9 @@
 <title>A2A and emerging agent protocols · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="a2a-and-emerging-agent-protocols">A2A and emerging agent protocols</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>A2A and emerging agent protocols</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,742 words · ~9 min read</div><article><h1 id="a2a-and-emerging-agent-protocols">A2A and emerging agent protocols</h1>
 <blockquote>C12. Frontier and advanced awareness [P2/L1]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Agent protocols standardise how AI agents discover, communicate and transact with tools and each other. Two complementary families lead: MCP (Model Context Protocol) connects an agent to tools, data and prompts (agent-to-tool), while A2A (Agent2Agent protocol) connects agents to other agents as peers (agent-to-agent) — delegating tasks, exchanging messages and artifacts, and reporting status, without exposing internal reasoning or tools. Emerging layers add identity, payments and trust between agents.</p>
@@ -496,11 +499,37 @@
 </ul>
 <p>MCP, by contrast, exposes tools/resources/prompts from a server to a host application, with the model invoking tools inside one agent's loop. A system can use both: an orchestrator agent uses MCP for its own tools and A2A to delegate sub-tasks to specialist agents. Open problems: trust and reputation between unknown agents, payment/settlement for agent services, liability when a delegated agent errs, prompt-injection propagation across agent boundaries, and versioning as protocols evolve quickly.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  MCP:  agent/host &lt;--&gt; tools &amp; data        (vertical integration)
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">MCP: agent/host &lt;</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">tools &amp; data (vertical integration)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">A2A: agent &lt;</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">&gt; agent (peer delegation)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">AG-UI: agent &lt;</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">&gt; frontend (streaming UI events)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">composition: A2A delegates to a specialist agent, which uses</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">MCP tools internally, while AG-UI streams progress to the user</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>MCP:  agent/host &lt;--&gt; tools &amp; data        (vertical integration)
   A2A:  agent &lt;-------&gt; agent               (peer delegation)
   AG-UI: agent &lt;------&gt; frontend            (streaming UI events)
   composition: A2A delegates to a specialist agent, which uses
-  MCP tools internally, while AG-UI streams progress to the user</code></pre>
+  MCP tools internally, while AG-UI streams progress to the user</code></pre></details></figure>
 <blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <blockquote></blockquote>
 <blockquote>Primary source: Agent2Agent (A2A) Protocol specification v1.0.0 — https://a2a-protocol.org/v1.0.0/specification — verify current docs before building.</blockquote>
@@ -532,6 +561,28 @@
 <li><strong>Security concerns across agent boundaries?</strong> Untrusted artifacts, injection propagation, spoofed discovery, excessive delegation; validate outputs, authenticate peers, cap depth/budgets.</li>
 <li><strong>When is a plain API enough?</strong> When the counterpart is a deterministic service, not an autonomous agent needing negotiation, clarification and async task semantics.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="delegation-as-a-distributed-systems-problem">Delegation as a distributed-systems problem</h3>
+<p>Strip away the agent framing and A2A is asynchronous RPC with negotiation. A client sends a task, the server moves it through states — submitted, working, input-required, completed, failed, canceled — and artifacts come back as typed parts. That lifecycle exists because agent work is slow, interruptible, and sometimes blocked on clarification, none of which a single request-response call models well. The engineering consequences are familiar from distributed systems. Delivery is at-least-once in practice: a client that times out cannot know whether the remote agent finished, so task creation needs idempotency keys and artifacts need stable identifiers to avoid double-charging or double-booking. Ordering is not guaranteed across tasks sharing a context identifier, so a client that sends a correction must reference the task it corrects rather than assuming arrival order. Timeouts must be layered: a short timeout for accepting a task, a long one for completing it, and a heartbeat or status stream to distinguish a working agent from a dead one. Formally, if a workflow delegates to \(m\) agents in series, each succeeding with probability \(p_i\) and adding latency \(\ell_i\), then:</p>
+<div class="math-display">\[P(\text{workflow success}) = \prod_{i=1}^{m} p_i, \qquad E[\text{latency}] = \sum_{i=1}^{m} \ell_i + \text{coordination overhead}\]</div>
+<p>Parallel delegation inverts the latency term to a maximum but multiplies cost and forces a merge step whose conflict-resolution rules are themselves a design decision. Capability discovery through agent cards adds a matching problem: the card advertises skills in natural language plus structured metadata, so routing quality depends on how precisely providers describe inputs, outputs, and constraints — a marketplace-design problem as much as a protocol one.</p>
+<h3 id="a-quantified-delegation-scenario">A quantified delegation scenario</h3>
+<p>Consider a hypothetical travel workflow delegating to three specialist agents in series — flights, hotels, ground transport — each with 96% task success and mean latency 45 seconds. End-to-end success is \(0.96^3 \approx 88.5\%\), and mean latency is about 135 seconds plus polling overhead. Sensitivity: if the hotel agent's success drops to 88% during a peak period, overall success falls to \(0.96 \times 0.88 \times 0.96 \approx 81.1\%\), a 7.4-point drop from a single delegate — the chain is only as reliable as its weakest link, and reliability budgets should be allocated accordingly. Running flight and hotel searches in parallel instead cuts mean latency toward 90 seconds but risks booking a hotel for dates the flight search later changes; the saving is real only if a reconciliation step can cancel or amend cheaply. Retrying a failed delegate once lifts its effective success from 96% to 99.84% if failures are independent, but doubles worst-case cost and is dangerous for non-idempotent actions like payment.</p>
+<h3 id="edge-cases-at-the-boundary">Edge cases at the boundary</h3>
+<p>An agent card can overclaim: advertised skills may be aspirational, versioned differently, or gated behind scopes the client lacks, so discovery must be followed by a cheap capability probe before consequential delegation. Artifacts may contain prompt injection, malformed structured data, or references to files that expire; all require validation identical to any untrusted API response. Input-required states can deadlock if the client never answers, so tasks need expiry and escalation paths. Version skew is guaranteed during protocol evolution: clients should negotiate versions, tolerate unknown fields, and avoid depending on optional behaviours. Finally, cost attribution across organisational boundaries needs per-task metering, or one runaway delegation loop becomes an invoice dispute.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If a delegated action is irreversible or charges money, then require idempotency keys, explicit confirmation, and a compensating-action plan before sending the task.</li>
+<li>If chain success \(\prod p_i\) falls below your product target, then add retries for idempotent steps, fallbacks, or human review at the weakest link rather than everywhere.</li>
+<li>If a peer is outside your trust boundary, then treat artifacts as untrusted data, cap spend and depth, and sandbox any code or files returned.</li>
+<li>If clarification round-trips exceed roughly three per task in production, then the task specification or agent-card description is underspecified; fix the contract, not the prompt.</li>
+<li>If the counterpart is deterministic software, then use a plain API; reserve agent protocols for counterparts needing negotiation and asynchronous judgement.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Agent2Agent (A2A) Protocol specification: https://a2a-protocol.org/v1.0.0/specification</li>
+<li>Model Context Protocol specification: https://modelcontextprotocol.io/specification/2026-07-28/changelog</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>MCP = agent-to-tool; A2A = agent-to-agent task delegation.</li>
@@ -541,7 +592,7 @@
 <li>Expect protocol evolution; abstract your integration layer.</li>
 </ul></article><nav class='pager'><a href='0214-self-improving-agents-and-agent-skills-packaged-task-knowledge.html'>&larr; Self-improving agents and agent skills/packaged task knowledge</a><a class='next' href='0216-computer-use-maturity.html'>Computer-use maturity &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#delegation-as-a-distributed-systems-problem'>Delegation as a distributed-systems problem</a><a class='toc-3' href='#a-quantified-delegation-scenario'>A quantified delegation scenario</a><a class='toc-3' href='#edge-cases-at-the-boundary'>Edge cases at the boundary</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

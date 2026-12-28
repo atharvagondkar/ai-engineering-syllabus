@@ -4,6 +4,9 @@
 <title>Agentic RAG and GraphRAG · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agentic-rag-and-graphrag">Agentic RAG and GraphRAG</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Agentic RAG and GraphRAG</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,729 words · ~9 min read</div><article><h1 id="agentic-rag-and-graphrag">Agentic RAG and GraphRAG</h1>
 <blockquote>L4. RAG &amp; retrieval engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Agentic RAG gives the model control over retrieval as a tool-using loop: it decides what to search, reformulates queries, follows up on partial evidence, and stops when it can answer — instead of one fixed retrieve-then-generate pass. GraphRAG builds a knowledge graph from the corpus (entities, relationships, community summaries, as in Microsoft's GraphRAG) and retrieves over graph structure, excelling at global, thematic questions ("what are the main risk themes across these reports?") that chunk retrieval answers poorly.</p>
@@ -495,13 +498,48 @@ graph:    corpus -&gt; entities/edges -&gt; communities -&gt; summaries
           global query: map(summaries) -&gt; reduce -&gt; answer</code></pre>
 <p>Decision rule: default to strong hybrid retrieval; add agentic looping when questions are multi-hop or underspecified; add graph when questions are global/thematic or relationship traversal is the query ("all subsidiaries of X that share directors with Y"). Measure on question-class slices — agentic and graph layers must beat the baseline on their target slice enough to pay latency and cost multipliers (agentic typically 3–10× tokens of single-pass).</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  agentic RAG:        GraphRAG:
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">agentic RAG: GraphRAG:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">[plan queries] docs</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[entities+relations graph]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">retrieve</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">community summaries</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">judge gaps</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">query: local (entity) or</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">retrieve again global (theme) traversal</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="458" text-anchor="middle">answer</text>
+<line class="dg-arrow" x1="406" y1="454" x2="454" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="458" text-anchor="middle">answer with provenance</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">both trade latency/cost for multi-hop completeness</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>agentic RAG:        GraphRAG:
   [plan queries]      docs --&gt; [entities+relations graph]
    -&gt; retrieve -&gt;          -&gt; community summaries
    -&gt; judge gaps -&gt;        -&gt; query: local (entity) or
    -&gt; retrieve again          global (theme) traversal
    -&gt; answer               -&gt; answer with provenance
-  both trade latency/cost for multi-hop completeness</code></pre>
+  both trade latency/cost for multi-hop completeness</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: investigative assistant over 50k news and filing documents. Baseline hybrid RAG: factoid questions 88% accuracy, multi-hop 54%, global/thematic 41%. Agentic loop with decomposition and sufficiency checks: multi-hop 54% → 76%, at 4.2× token cost and 25 s median latency — acceptable for analyst use, routed only when the classifier detects multi-hop intent. GraphRAG global search: thematic 41% → 73%, but index build cost $1,900 in extraction calls and weekly refresh complexity; local search roughly matched hybrid retrieval, so graph is used only for global queries. Router sends factoid → hybrid, multi-hop → agentic, thematic → graph-global. Blended cost stays sane because expensive paths serve the minority of queries that need them.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -528,6 +566,18 @@ graph:    corpus -&gt; entities/edges -&gt; communities -&gt; summaries
 <p><strong>Q3. How do you stop the agentic loop?</strong> Sufficiency check per sub-question with citation requirements, plus step/cost/time budgets in the harness and escalation when evidence stays thin.</p>
 <p><strong>Q4. GraphRAG costs to budget?</strong> LLM extraction over the corpus at build, refresh on updates, global-query token spend, and extraction-quality auditing. Justify against thematic-question volume.</p>
 <p><strong>Q5. How do you evaluate these layers?</strong> Golden sets sliced by question class (factoid/multi-hop/global), accuracy and citation correctness per slice, cost/latency per class; each layer must win its slice.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Multi-hop retrieval fails multiplicatively, which is why single-pass systems look competent on factoids and collapse on chained questions. If each hop's evidence is retrieved with probability \(r\) and hops are roughly independent, an \(h\)-hop question succeeds with probability near \(r^h\) — at \(r = 0.85\), three hops give about 0.61, four hops 0.52 — before generation errors. Worse, single-pass retrieval must guess all hop queries from the original question, but later hops depend on entities only revealed by earlier evidence, so their effective \(r\) is far lower. An agentic loop repairs this by conditioning each search on what has been found, restoring per-hop recall toward the factoid level, at the price of multiple model calls. GraphRAG attacks a different term: for global questions the relevant evidence is not a few chunks but the corpus's structure, so community summaries precompute syntheses that no top-\(k\) of chunks contains. Its cost model is dominated by extraction — an LLM pass over every chunk — plus refresh, while global query cost scales with the number of community summaries mapped over:</p>
+<div class="math-display">\[C_{global} \approx N_{communities} \times (\text{summary tokens} + \text{map output})\]</div>
+<p>which is why community count and summary length are budget decisions, not implementation details.</p>
+<p>Consider a hypothetical regulatory-intelligence assistant over 120,000 documents. Traffic analysis shows 70% factoid, 20% multi-hop, 10% thematic. Single-pass hybrid costs about $0.02 and 3 seconds per query, scoring 90% factoid, 55% multi-hop, 45% thematic. Routing multi-hop to an agentic loop averaging 5 searches raises that slice to 78% at $0.11 and 19 seconds; routing thematic to graph global search raises it to 74% at $0.16 per query, plus a graph build costing a hypothetical $6,500 in extraction and weekly refreshes at $900. Blended accuracy becomes \(0.7 \times 90 + 0.2 \times 78 + 0.1 \times 74 = 86.0\%\), versus \(0.7 \times 90 + 0.2 \times 55 + 0.1 \times 45 = 78.5\%\) single-pass, while blended cost is $0.7 \times 0.02 + 0.2 \times 0.11 + 0.1 \times 0.16 = $0.052$ per query — 2.6 times the baseline for 7.5 points. Sensitivity check: if thematic traffic is actually 2% rather than 10%, graph amortisation collapses — at 20,000 queries a month, 400 thematic queries must carry $900 weekly refresh, over $9 per thematic query in refresh alone — and the right answer becomes agentic retrieval with broader decomposition for thematic questions, or no graph at all. Volume per question class, measured from logs, decides whether precomputed structure pays.</p>
+<p>Edge cases punish both layers. Decomposition can invent sub-questions whose answers are then diligently cited, laundering a wrong premise into a sourced conclusion; intermediate findings need verification before later hops build on them. Sufficiency checks judged by the same model that wants to stop can declare victory on thin evidence, so require citations per sub-question and count uncovered claims mechanically where possible. Graph extraction hallucinates entities and merges distinct ones sharing a name, after which traversal confidently connects unrelated documents. Community summaries freeze a moment in time; in a fast-moving corpus they answer last month's themes with this month's confidence. Global search applied to factoid questions returns fluent generalities where a chunk lookup was exact. Citation drift appears when map-reduce synthesis merges claims and the final answer's citations point to summaries rather than source text.</p>
+<p>Decision rules: if multi-hop questions are under roughly 5% of traffic, then improve single-pass retrieval and skip the agent loop. If per-hop recall measured on a multi-hop golden set is below about 0.8, then fix the base retriever before adding iterations, because \(r^h\) punishes weak hops. If thematic volume cannot amortise extraction plus refresh within a stated cost per query, then do not build the graph. If the agentic loop exceeds its step or cost budget without sufficiency, then return a partial answer naming the missing evidence instead of searching indefinitely. If corpus churn is high, then prefer agentic retrieval over precomputed graph structure unless refresh is automated and audited. If a router sends traffic to expensive paths, then evaluate the router itself per class, because misrouting factoids to global search burns money and accuracy simultaneously.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>From Local to Global: A Graph RAG Approach to Query-Focused Summarization: https://arxiv.org/abs/2404.16130</li>
+<li>Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection: https://arxiv.org/abs/2310.11511</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Single-pass hybrid = baseline; agentic loop for multi-hop; graph for global/relational.</li>
@@ -537,7 +587,7 @@ graph:    corpus -&gt; entities/edges -&gt; communities -&gt; summaries
 <li>Extraction noise and graph staleness are the standing costs; audit both.</li>
 </ul></article><nav class='pager'><a href='0253-hybrid-retrieval.html'>&larr; Hybrid retrieval</a><a class='next' href='0255-text-to-sql-and-semantic-layers.html'>Text-to-SQL and semantic layers &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

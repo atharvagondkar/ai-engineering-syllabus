@@ -4,6 +4,9 @@
 <title>Project 6 — Capstone: deployed fintech AI product · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="project-6-capstone-deployed-fintech-ai-product">Project 6 — Capstone: deployed fintech AI product</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Project 6 — Capstone: deployed fintech AI product</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,638 words · ~8 min read</div><article><h1 id="project-6-capstone-deployed-fintech-ai-product">Project 6 — Capstone: deployed fintech AI product</h1>
 <blockquote>Builder project ladder (portfolio evidence, in order)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Project 6, the capstone, is designing, building, deploying and operating a complete AI product in a fintech setting — for example an AI support/copilot for banking, a document-verification onboarding flow, a fraud-alert triage assistant, or a personal-finance insights product — with real users or realistic simulation, production infrastructure, security/compliance controls, evaluation, cost management and a written case study. It integrates every prior project skill into one deployed system.</p>
@@ -499,13 +502,42 @@
 evidence = metrics + evals + traces + decisions, not screenshots alone</code></pre>
 <p>Scope guidance: narrow and deep beats broad and shallow. One workflow done production-grade (e.g. dispute-status assistant with account tools, approvals and audit) outranks five half-built features.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  Project 6: capstone deployed fintech AI product
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Project 6: capstone deployed fintech AI product</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="97" y="122" text-anchor="middle">user</text>
+<line class="dg-arrow" x1="184" y1="118" x2="232" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="236" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="319" y="122" text-anchor="middle">[app/API]</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="541" y="122" text-anchor="middle">[agent/RAG core]</text>
+<line class="dg-arrow" x1="628" y1="118" x2="676" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="680" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="763" y="122" text-anchor="middle">[core banking tools]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">guardrails, approval gates, audit, FinOps</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">evals in CI, canary deploys, incident playbook, cost/task tracked</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">success = user outcome improved AND risk bounded AND unit cost</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">viable -- all three, demonstrated with numbers</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Project 6: capstone deployed fintech AI product
   user --&gt; [app/API] --&gt; [agent/RAG core] --&gt; [core banking tools]
               | guardrails, approval gates, audit, FinOps
               v
   evals in CI, canary deploys, incident playbook, cost/task tracked
   success = user outcome improved AND risk bounded AND unit cost
-  viable -- all three, demonstrated with numbers</code></pre>
+  viable -- all three, demonstrated with numbers</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical capstone: "Dispute copilot" for a neobank — customers chat about card disputes; the agent authenticates, fetches transactions via scoped tools, explains dispute status from policy RAG with citations, drafts dispute submissions, and routes chargeback filing to human approval. Deployed on cloud with containerised services, Postgres, vector index with ACL filtering, tracing and cost dashboards. Results over a 4-week pilot with simulated-plus-beta traffic: 68% of dispute queries resolved without human agent, median resolution time from 2 days to 9 minutes for status queries, zero policy violations in red-team suite (40 injection/exfiltration attempts), cost $0.09 per resolved query vs $4.20 human-handled. Failure analysis: address-change requests (out of scope) initially mishandled — fixed with intent routing and explicit scope refusal. Case study documents architecture, guardrails, evals and the incident where a prompt change regressed citation accuracy and was rolled back via versioned prompts.</p>
 <p>Delivery planning is part of the capstone evidence. A credible roadmap sequences risk reduction first: authentication and audit before agent autonomy, evaluation harness before prompt iteration, human-review operations before traffic growth. Stakeholder mapping matters in fintech — compliance, risk, operations and support each hold veto-shaped concerns, and the case study should show how their requirements shaped scope. Budget the pilot honestly: model spend, infrastructure, review labour and incident time, compared against the cost of the manual process replaced. A short pre-mortem — imagining the pilot failed and listing why — usually surfaces the injection, leakage and advice-boundary risks early enough to design against them. Presenting that planning trail demonstrates senior judgement beyond the code.</p>
@@ -535,6 +567,18 @@ evidence = metrics + evals + traces + decisions, not screenshots alone</code></p
 <li><strong>Tell me about a failure in production/pilot.</strong> Detection via monitoring/evals, root cause, fix, regression test, rollback if needed.</li>
 <li><strong>What would you build next?</strong> Prioritised by user value and risk, with the evaluation that would justify it.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Treat a fintech capstone as a constrained optimisation, not a demo with compliance sprinkled on afterwards. Let \(r\) be the fraction of incoming cases fully resolved without staff, \(h\) the fully loaded human cost per case, \(c\) the model-plus-infrastructure cost per attempted case, \(e\) the escalation-handling cost for unresolved cases, and \(L\) the expected loss per attempted case from errors, complaints, remediation and regulatory exposure. Expected net value per case relative to an all-human baseline is then</p>
+<div class="math-display">\[\Delta = r h - c - (1-r)e - L, \qquad L = \sum_i p_i \ell_i\]</div>
+<p>where \(p_i\) is the probability of failure type \(i\) and \(\ell_i\) its average loss. The derivation matters because \(r\) is the number teams advertise, whereas \(\Delta\) is the number that decides whether deployment survives contact with finance and risk committees. Raising automation by loosening an approval gate increases \(r\) and \(p_i\) simultaneously; differentiating informally, the gate should move only while the marginal human saving \(h\,dr\) exceeds the marginal expected loss \(dL\) plus extra escalation cost. That single inequality explains why read-only status explanations can automate aggressively while refunds, limit changes and account closures cannot: their \(\ell_i\) values differ by orders of magnitude even when model accuracy looks similar. Architecture follows from classifying every tool by reversibility and loss ceiling before choosing prompts, models or vendors.</p>
+<p>Consider a hypothetical KYC document-checking assistant, distinct from any dispute workflow. It receives 12,000 applications monthly; manual review costs $$6.50$ each, inference and storage cost $$0.35$ per attempt, unresolved cases cost an extra $$1.10$ in rework, and the assistant clears 55% outright. Expected loss is set at $$0.18$ per attempt from false accepts requiring later remediation. Then $\Delta = 0.55(6.50)-0.35-0.45(1.10)-0.18 = $2.55$ per application, roughly $$30,600$ monthly before fixed platform costs. Sensitivity check: if clearance falls to 40% because document quality deteriorates, $\Delta\(becomes\)2.60-0.35-0.66-0.18=$1.41$, still positive but 45% lower. If instead false-accept loss rises tenfold to $$1.80$ per attempt while clearance stays at 55%, $\Delta$ shrinks to $$0.93$. The lesson is asymmetric: modest resolution gains rarely compensate for a tail-risk term nobody measured during the pilot.</p>
+<p>Several edge cases routinely invalidate otherwise tidy capstone arithmetic. Simulated traffic under-represents fraudsters who adapt once a control is visible, so \(p_i\) estimated pre-launch is a lower bound rather than a forecast. Consent and retention rules may forbid keeping the very transcripts needed to debug a complaint, forcing redacted traces and short-lived raw logs. A third-party model update can shift refusal behaviour overnight, breaking calibrated thresholds. Currency, language and document-format minorities often carry the worst error rates while contributing little to headline averages, which creates fairness and regulatory exposure hidden inside a healthy \(r\). Finally, human reviewers rubber-stamp when queues surge, so an approval gate that looks independent in design may be correlated with model error in practice.</p>
+<p>Use explicit gates before widening scope. If a tool can move money, change credentials or alter a credit decision, then require deterministic authorisation, per-transaction limits and human approval regardless of offline accuracy. If expected loss \(L\) cannot be bounded with incident data or a capped pilot, then restrict the system to advice, drafting or read-only retrieval. If \(\Delta\) turns negative when \(r\) is reduced by 15 percentage points in a stress case, then renegotiate scope or unit cost before building more features. If any protected or vulnerable segment shows an error rate above twice the overall rate, then pause expansion for that segment even when aggregate metrics pass. If rollback cannot restore the previous model, prompt and policy bundle within one release cycle, then the capstone is not yet production-grade, however polished its interface appears.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>NIST, AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework</li>
+<li>OWASP, Top 10 for Large Language Model Applications: https://owasp.org/www-project-top-10-for-large-language-model-applications/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Narrow, deep, deployed: one fintech workflow at production quality.</li>
@@ -544,7 +588,7 @@ evidence = metrics + evals + traces + decisions, not screenshots alone</code></p
 <li>Case study write-up is half the deliverable.</li>
 </ul></article><nav class='pager'><a href='0225-project-5-multimodal-voice-build.html'>&larr; Project 5 — Multimodal/voice build</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

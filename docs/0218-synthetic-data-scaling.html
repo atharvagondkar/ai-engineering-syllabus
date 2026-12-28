@@ -4,6 +4,9 @@
 <title>Synthetic-data scaling · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="synthetic-data-scaling">Synthetic-data scaling</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Synthetic-data scaling</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,694 words · ~8 min read</div><article><h1 id="synthetic-data-scaling">Synthetic-data scaling</h1>
 <blockquote>C12. Frontier and advanced awareness [P2/L1]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Synthetic-data scaling is generating training/evaluation data with models, simulators or programmatic methods to supplement scarce real data — instruction-tuning examples, reasoning traces, code with test outcomes, simulated user interactions, rare-event scenarios. It is a primary lever as high-quality human data becomes the bottleneck, provided generation is paired with filtering, verification and diversity control.</p>
@@ -497,11 +500,40 @@
 <pre><code>value(synthetic) ≈ coverage_gain x verification_strength x diversity
 risk grows with: synthetic share, teacher error rate, eval contamination</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  seed data + spec --&gt; [generator models] --&gt; candidate examples
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">seed data + spec</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[generator models]</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">candidate examples</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[filters: verify, dedup, difficulty, diversity]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="206" text-anchor="middle">[mix with real data]</text>
+<line class="dg-arrow" x1="258" y1="202" x2="306" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">train</text>
+<line class="dg-arrow" x1="554" y1="202" x2="602" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="206" text-anchor="middle">eval on REAL held-out</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">scaling synthetic data without verification = model collapse risk:</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">tails shrink, errors amplify, evals must stay anchored in reality</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>seed data + spec --&gt; [generator models] --&gt; candidate examples
         --&gt; [filters: verify, dedup, difficulty, diversity]
         --&gt; [mix with real data] --&gt; train --&gt; eval on REAL held-out
   scaling synthetic data without verification = model collapse risk:
-  tails shrink, errors amplify, evals must stay anchored in reality</code></pre>
+  tails shrink, errors amplify, evals must stay anchored in reality</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a team fine-tunes a support model but has only 4,000 labelled conversations, skewed to common issues. They generate 60,000 synthetic conversations with a teacher model, seeded by issue taxonomy and persona variation, then filter: deduplicate, drop conversations failing policy checks, verify resolution steps against the knowledge base, and cap any single issue type at 5% of the mix. Final training mix is 70% synthetic, 30% real (real examples upweighted). Held-out real-conversation accuracy rises from 76% to 85%, with rare-issue accuracy up from 52% to 74%. A second iteration generating synthetics from the fine-tuned model itself, without fresh real data or verification, drops rare-issue accuracy back to 63% — a small, concrete taste of model collapse that convinces the team to keep teacher generation plus verification.</p>
 <p>Practical pipelines also separate generation from selection. Generating ten candidate examples and keeping the best two by verifier score usually beats generating two directly, because selection pressure is where quality comes from — the same reason rejection sampling works for reasoning traces. Difficulty calibration matters too: synthetic examples that are all easy teach fluency without capability, while all-hard examples destabilise training; a curriculum mixing difficulties, with hard cases concentrated where the current model fails, yields more gain per example. Cost accounting should include teacher inference, filtering compute and human spot-checks, compared against the price of labelling real data to the same standard. Often synthetic wins on rare slices and loses on common ones, which argues for targeted generation aimed at measured weaknesses rather than blanket volume. Tracking downstream performance by slice after each synthetic batch closes the loop and prevents the common failure of generating ever more data that does not move the metric that matters.</p>
@@ -531,6 +563,29 @@ risk grows with: synthetic share, teacher error rate, eval contamination</code><
 <li><strong>Distillation vs self-instruct?</strong> Distillation learns from a stronger teacher; self-instruct bootstraps from the model itself — cheaper, higher collapse/error risk.</li>
 <li><strong>How do you prove synthetic data helped?</strong> Held-out real-world evals, especially rare slices, comparing mixes; never judge on synthetic test data.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="the-arithmetic-of-tails-mixtures-and-recursive-training">The arithmetic of tails, mixtures, and recursive training</h3>
+<p>Synthetic data helps when it increases coverage of regions where the model is weak; it harms when it narrows the distribution the model sees. A simple lens is the effective sample size after deduplication. If generated examples cluster into near-duplicates with average cluster size \(s\), then \(N\) generated rows carry roughly \(N/s\) independent pieces of information, and training compute spent beyond that mostly rehearses the same patterns. Mixture proportion matters similarly. Let \(r\) be the real-data fraction and suppose a rare behaviour occurs with probability \(\pi\) in real data but only \(\pi' &lt; \pi\) in synthetic data, because generators underproduce tails. The behaviour's frequency in training is \(r\pi + (1-r)\pi'\), which shrinks toward \(\pi'\) as synthetic share grows. Recursive training compounds this: each generation trained largely on the previous generation's output applies the same tail-trimming repeatedly, so rare-event mass decays roughly geometrically across generations. Verification interrupts the decay by re-injecting ground truth — a unit test, an answer key, a simulator — which is why verified synthetics behave qualitatively differently from unverified ones. Rejection sampling adds selection pressure: generate \(k\) candidates per prompt, keep those passing verification, and the kept set's quality rises with \(k\) while diversity falls, because easy prompts yield many passes and hard prompts yield none unless sampling is stratified by difficulty.</p>
+<p>A compact planning relation captures the trade-off:</p>
+<div class="math-display">\[\text{gain} \approx \text{coverage of weak slices} \times \text{verification strength} - \text{tail loss} \times \text{synthetic share}\]</div>
+<p>Neither term is directly observable; both must be estimated from slice-level evals on real held-out data.</p>
+<h3 id="a-second-scenario-teaching-a-classifier-rare-intents">A second scenario: teaching a classifier rare intents</h3>
+<p>Consider a hypothetical intent classifier with 42 intents, where the rarest five together make up 1.8% of 90,000 real labelled messages and score 41% recall. The team generates 30,000 synthetic messages targeted at those intents, verifies them with a rule-based checker plus a judge model, deduplicates aggressively (removing 38%), and mixes the surviving roughly 18,600 examples with all real data. Rare-intent recall on a real held-out set rises to 68%, while overall accuracy moves only from 91.2% to 91.9% — exactly the signature of targeted generation working. Sensitivity: if deduplication is skipped, near-duplicates inflate the rare intents' effective weight, recall still rises to about 65%, but precision on neighbouring common intents drops by 3 points as the decision boundary shifts; if synthetic share is doubled again without new verification, rare recall plateaus near 70% while calibration worsens, because the model grows confident on generator-flavoured phrasing that real users rarely produce. The optimum is a measured interior point, not maximum volume.</p>
+<h3 id="failure-modes-that-hide-in-aggregate-metrics">Failure modes that hide in aggregate metrics</h3>
+<p>Generator artefacts become shortcuts: synthetic examples may share formatting tics, vocabulary, or length distributions that the student learns instead of the intended skill, and performance collapses on real phrasing. Judge filtering can encode the judge's blind spots, systematically removing valid but unusual examples. Contamination runs both ways — eval items leak into generation prompts, and synthetic items leak into future eval sets built from logs. Privacy fails quietly when teachers memorise and regurgitate real personal data present in seed prompts. Cost accounting often omits the filtering and spot-checking labour that makes synthetics trustworthy, overstating the saving versus labelling.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If a slice's real-data recall lags the average by more than about 15 points, then targeted verified generation for that slice is a strong candidate.</li>
+<li>If deduplication removes over roughly a third of generated rows, then fix generation diversity before generating more volume.</li>
+<li>If synthetic share would exceed about 70% of training tokens, then require verified examples and a real-data anchor, with tail slices monitored per generation.</li>
+<li>If gains appear on synthetic tests but not on real held-out slices, then stop scaling and audit for artefacts and contamination.</li>
+<li>If no verifier exists for the domain, then cap synthetic share lower and budget human spot-checks as part of the pipeline cost.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Shumailov et al., AI models collapse when trained on recursively generated data: https://doi.org/10.1038/s41586-024-07566-y</li>
+<li>Wang et al., Self-Instruct: Aligning Language Models with Self-Generated Instructions: https://arxiv.org/abs/2212.10560</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Synthetic data scales coverage; verification and diversity create the value.</li>
@@ -540,7 +595,7 @@ risk grows with: synthetic share, teacher error rate, eval contamination</code><
 <li>Judge impact on untouched real evals, especially rare cases.</li>
 </ul></article><nav class='pager'><a href='0217-ai-for-science-code-security.html'>&larr; AI for science/code/security</a><a class='next' href='0219-energy-and-compute-constraints.html'>Energy and compute constraints &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#the-arithmetic-of-tails-mixtures-and-recursive-training'>The arithmetic of tails, mixtures, and recursive training</a><a class='toc-3' href='#a-second-scenario-teaching-a-classifier-rare-intents'>A second scenario: teaching a classifier rare intents</a><a class='toc-3' href='#failure-modes-that-hide-in-aggregate-metrics'>Failure modes that hide in aggregate metrics</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

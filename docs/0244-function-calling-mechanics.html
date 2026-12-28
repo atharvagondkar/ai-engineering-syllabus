@@ -4,6 +4,9 @@
 <title>Function calling mechanics · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="function-calling-mechanics">Function calling mechanics</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Function calling mechanics</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,689 words · ~8 min read</div><article><h1 id="function-calling-mechanics">Function calling mechanics</h1>
 <blockquote>L2. Protocols: MCP, A2A, AG-UI (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Function calling (tool use) is the mechanism by which a model, given tool definitions in the request, emits a structured call — tool name plus JSON arguments — instead of or alongside text; the application executes it and returns the result as a tool message, and the model continues. Under the hood, providers implement it through special tokens and constrained/structured generation so the emitted arguments parse as JSON matching the declared schema. The model never executes anything; it proposes, your code disposes.</p>
@@ -498,12 +501,44 @@
     steps += 1</code></pre>
 <p>Streaming complicates parsing: argument JSON arrives in fragments; UIs render partial args, but execution waits for the complete call. Token economics: tool definitions consume input tokens every request (20 tools ≈ 2,000–4,000 tokens), which is why tool-set scoping and prompt caching of the definitions block matter at scale. Fine-tuned/open models vary in tool-call reliability; grammar-constrained serving (e.g. JSON-schema-guided decoding in vLLM/SGLang) closes much of the gap.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  function calling mechanics:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">function calling mechanics:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">[tools: name+description+JSON schema]</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">model</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">model</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">{tool: "issue_refund", args: {...}} (structured)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="290" text-anchor="middle">harness validates args</text>
+<line class="dg-arrow" x1="258" y1="286" x2="306" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">executes</text>
+<line class="dg-arrow" x1="554" y1="286" x2="602" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="290" text-anchor="middle">result as tool message</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">model continues with result in context; loop until final answer</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">model never executes: it only emits a request your code honours</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>function calling mechanics:
   [tools: name+description+JSON schema] --&gt; model
   model --&gt; {tool: "issue_refund", args: {...}}  (structured)
   harness validates args --&gt; executes --&gt; result as tool message
   model continues with result in context; loop until final answer
-  model never executes: it only emits a request your code honours</code></pre>
+  model never executes: it only emits a request your code honours</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: "What's the weather in Pune and Mumbai, and book a cab if either is raining?" Turn 1: model emits two parallel <code>get_weather</code> calls (Pune, Mumbai) — independent, executed concurrently, 300 ms total instead of 600. Results: Pune clear, Mumbai rain. Turn 2: model calls <code>book_cab(city="Mumbai", ...)</code>; the app validates arguments, checks the user's booking permission and spend limit, requires confirmation because booking is a write, executes with an idempotency key, returns booking id. Turn 3: model summarises. Failure variant: model hallucinates <code>city="Bombay"</code> — schema enum of serviceable cities rejects it, error result tells the model the valid set, it retries with "Mumbai". The enum converted a silent wrong booking into a self-correcting loop.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -530,6 +565,19 @@
 <p><strong>Q3. How do parallel tool calls help and hurt?</strong> Help: independent calls share one round-trip, cutting latency. Hurt: hidden dependencies and partial failures; execute with per-call error results and let the model reconcile.</p>
 <p><strong>Q4. Structured outputs vs function calling?</strong> Structured outputs constrain the final answer's shape; function calling requests actions mid-reasoning. Extraction tasks usually want the former; agents want the latter; they compose.</p>
 <p><strong>Q5. Model keeps calling tools instead of answering. Fixes?</strong> Step/cost caps, clearer tool descriptions on when not to call, result design that signals completeness, and a forced final-answer turn (tool_choice=none) after budget exhaustion.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Constrained decoding deserves a precise mental model, because it explains both the guarantee and its limits. At each generation step the model produces a probability distribution over the vocabulary. A schema-aware decoder maintains a parser state for the JSON being emitted — inside a string, expecting a key, expecting a number, and so on — and masks out every token that would make the partial output unextendable into a schema-valid document. The surviving distribution is renormalised, so probability mass that would have gone to invalid tokens is redistributed among valid ones. Two consequences follow. First, syntactic validity becomes a property of the sampler, not a hope about the model. Second, masking can distort choices: if the model's preferred value is schema-invalid, mass flows to the nearest valid alternative, which may be semantically arbitrary — an enum forces a choice among listed cities even when the correct answer is none of them. Strict mode therefore converts parse failures into value errors, which are quieter and must be caught by validation and evals rather than by a JSON parser.</p>
+<p>For independent calls with latencies \(L_1, \dots, L_m\) and one model turn costing \(M\), the contrast is</p>
+<div class="math-display">\[T_{sequential} = mM + \sum_{i=1}^{m} L_i, \qquad T_{parallel} = M + \max_i L_i\]</div>
+<p>which is the whole economic case for batching independent calls into a single turn.</p>
+<p>Latency arithmetic shows where parallel calls pay. Suppose a support agent must check order status, shipment tracking, and refund eligibility, each tool taking about 450 ms, with model turns costing 900 ms. Sequentially that is three model turns and three tool waits: \(3 \times (900 + 450) \approx 4.05\) seconds before the final answer turn. If the three calls are independent and emitted in one turn, the cost is one model turn plus the slowest tool: \(900 + 450 = 1.35\) seconds, plus the answer turn either way. Sensitivity: let one tool degrade to 2.5 seconds at p95 while the others stay at 450 ms. Parallel latency becomes \(900 + 2{,}500 = 3.4\) seconds — still better than sequential, but now the tail tool dominates, and a per-tool timeout with a partial-results answer (status and eligibility now, tracking pending) beats waiting. The general rule is that parallel fan-out converts sum-of-latencies into max-of-latencies, which helps until variance, not mean, becomes the binding constraint.</p>
+<p>Failure modes concentrate at the harness boundary. Answering only some parallel call ids — because one tool threw and the code skipped its result — makes the next provider request invalid, so every call id needs a result, even if that result is a structured error. Tool results containing instructions from untrusted data can steer the next call; the harness, not the model, must enforce authorisation on each proposed call. Streaming argument fragments tempt UIs to execute early on partial JSON; execution waits for the complete call, always. <code>tool_choice</code> forcing has a shadow side: forcing a named tool on an input where the tool is inappropriate manufactures confident garbage, so forced calls belong in pipelines where the step is genuinely unconditional. Retries of non-idempotent tools after ambiguous timeouts double-execute; the call may have succeeded server-side while the response was lost. Finally, tool definitions are re-sent every request, so a bloated catalogue is a per-call tax that prompt caching only partly refunds.</p>
+<p>Decision rules: if calls are independent and read-only, then emit them in parallel and bound each with its own timeout. If a call's arguments depend on another's result, then sequence them across turns and say so in descriptions so the model does not batch them. If output is a final structured answer rather than an action, then prefer strict structured outputs over a dummy function. If a tool writes or spends, then validate arguments, check permissions, and require idempotency keys in the harness no matter how strict the schema is. If the catalogue exceeds roughly 20 tools, then scope subsets per task or route, because definition tokens and selection confusion both grow. If a forced call could be inappropriate for some inputs, then use auto with a strong description and measure the no-call rate instead.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenAI function calling guide: https://platform.openai.com/docs/guides/function-calling</li>
+<li>JSON Schema specification: https://json-schema.org/specification</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Model proposes calls; your code validates, authorises, executes, returns results by id.</li>
@@ -539,7 +587,7 @@
 <li>Tool definitions cost input tokens per request: scope sets, cache the block.</li>
 </ul></article><nav class='pager'><a href='0243-tool-design-aci.html'>&larr; Tool design / ACI</a><a class='next' href='0245-context-engineering.html'>Context engineering &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

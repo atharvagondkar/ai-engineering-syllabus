@@ -4,6 +4,9 @@
 <title>Tool design / ACI · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="tool-design-aci">Tool design / ACI</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Tool design / ACI</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,720 words · ~9 min read</div><article><h1 id="tool-design-aci">Tool design / ACI</h1>
 <blockquote>L2. Protocols: MCP, A2A, AG-UI (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Tool design, or agent–computer interface (ACI) design in Anthropic's term, is designing the functions an agent can call so that a language model uses them correctly: names and descriptions that make selection unambiguous, parameters that are hard to fill wrongly, results sized for a context window, and errors that teach recovery. The premise: tools are a user interface whose user is a model, and like human interfaces, they should be designed, tested, and iterated — Anthropic's SWE-bench work found ACI design mattered as much as model choice.</p>
@@ -499,12 +502,35 @@
 }</code></pre>
 <p>Measure ACI quality directly: tool selection accuracy and argument correctness on golden prompts, error-recovery rate after induced failures, and calls-per-task. Iterate descriptions like copy: change one thing, re-run the eval, keep what moves the numbers. Poking at the interface yourself — reading exactly what the model sees — catches most defects before evals do.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  tool design (agent-computer interface):
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">tool design (agent-computer interface):</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">good tool: search_tickets(query, status, limit&lt;=50)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">compact structured results + next-step hints</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">bad tool: do_stuff(action, data)</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">50k tokens of raw dump</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">principles: few orthogonal tools, forgiving inputs, strict</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">outputs, errors that teach, token budget per result</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>tool design (agent-computer interface):
   good tool:  search_tickets(query, status, limit&lt;=50)
               -&gt; compact structured results + next-step hints
   bad tool:   do_stuff(action, data) -&gt; 50k tokens of raw dump
   principles: few orthogonal tools, forgiving inputs, strict
-  outputs, errors that teach, token budget per result</code></pre>
+  outputs, errors that teach, token budget per result</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an ops agent with tools <code>run_query</code>, <code>get_data</code>, and <code>fetch_records</code> — three overlapping names, free-text parameters. Golden eval (80 prompts): selection accuracy 61%, frequent full-table scans, arguments hallucinated. Redesign into <code>search_orders(customer_id, status enum, limit≤50)</code>, <code>get_order(order_id)</code>, <code>search_customers_by_email(email)</code>, each description stating when-to-use and return limits; errors suggest the right tool. Same model, same backend: selection 93%, argument accuracy 90%, average calls per task drops from 4.1 to 2.6 because results include counts and cursors instead of provoking re-queries. The backend did not change at all — only the interface the model sees.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -534,6 +560,18 @@
 <p><strong>Q3. How do you design errors for agents?</strong> State what was wrong, the expected format/constraint, and the corrective next step or alternative tool. Recovery rate after errors is a metric worth tracking.</p>
 <p><strong>Q4. Strict schema or forgiving inputs?</strong> Strict on semantics (enums, ranges, patterns) to prevent invalid calls; forgiving on surface format (date formats, casing) with server-side normalisation where unambiguous.</p>
 <p><strong>Q5. How many tools is too many?</strong> When selection accuracy measurably degrades — often beyond ~15–25 overlapping tools in one context. Scope tool sets per task/role, or route to specialist agents with subsets.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Why does interface design move agent performance so much? Model each step as a product of conditional probabilities: the agent must pick the right tool, fill its arguments correctly, and interpret the result correctly, and it must do this at every step of a multi-step task. If per-step success is \(q\) and a task needs \(n\) steps, end-to-end success scales like</p>
+<div class="math-display">\[P(\text{task}) \approx q^{n}\]</div>
+<p>which is brutally sensitive to \(q\). ACI design attacks each factor separately. Discriminative names and when-to-use descriptions raise selection probability. Enums, patterns, and bounded integers shrink the argument space so that whole classes of invalid fills become unrepresentable rather than merely discouraged. Compact, truncation-flagged results raise interpretation probability by keeping the decisive fields inside the attention budget instead of burying them in a dump. Error messages that name the corrective action convert a failed step from a dead end into a retry with higher conditional success. None of this changes the model's reasoning ability; it changes the number of coin flips the model must win.</p>
+<p>Take a hypothetical warehouse agent resolving stock discrepancies in about 7 tool steps. With overlapping tools and free-text parameters, suppose per-step success is 0.86: task success is \(0.86^7 \approx 0.35\), so roughly two of three tasks need human rescue. Redesign the interface — merged duplicates, enum locations, capped result sets with counts — and per-step success rises to 0.95, giving \(0.95^7 \approx 0.70\). Now the sensitivity check: hold the redesigned interface fixed but let task length grow to 14 steps, as happens when a second warehouse is added to the workflow. Success falls to \(0.95^{14} \approx 0.49\), wiping out most of the redesign gain. The implication is that interface quality and task decomposition are substitutes: when workflows lengthen, either raise \(q\) further, insert verification checkpoints that reset the exponent by catching errors mid-task, or split the job so a human or a second agent confirms state at the seam. A checkpoint that detects 80% of accumulated errors effectively restarts the product, which is often cheaper than another round of description tuning.</p>
+<p>Edge cases hide in the seams between tools. Two tools can each be well designed yet jointly ambiguous — <code>get_customer</code> and <code>get_account</code> where customers and accounts overlap — and only a confusion matrix on golden prompts reveals which pairs collide. Forgiving input parsing can silently misinterpret: accepting both <code>03/04/2026</code> conventions means some dates land a month off with no error raised. Pagination defaults create a subtler failure: if the first page returns 20 of 1,240 rows and the truncation flag is present but the description never mentions it, models routinely conclude the 20 are exhaustive. Idempotency keys only help if the model actually supplies stable ones; a fresh random key per retry defeats deduplication, so derive keys from task and arguments server-side where possible. Finally, descriptions rot: when backend behaviour changes and the description does not, the model follows the description, and the resulting errors look like model failures in logs.</p>
+<p>Use thresholds to decide where to spend effort. If selection accuracy on golden prompts is below about 90%, then fix names, overlap, and tool count before touching the model or prompt. If argument errors dominate the failure breakdown, then tighten schemas with enums and patterns; if interpretation errors dominate, then shrink and structure results instead. If a task needs more than roughly 10 dependent steps, then add checkpoints or decompose, because \(q^n\) decay will dominate any single-tool improvement. If a tool is destructive or spends money, then require dry-run or confirmation plus server-derived idempotency regardless of measured accuracy. If a new tool's description cannot state when to use it instead of its nearest sibling in one sentence, then merge it or do not ship it.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering: https://arxiv.org/abs/2405.15793</li>
+<li>OpenAI function calling guide: https://platform.openai.com/docs/guides/function-calling</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>ACI: interface design where the user is a model. Names discriminate, descriptions say when.</li>
@@ -543,7 +581,7 @@
 <li>Fewer, task-shaped tools beat CRUD sprawl and generic query tools.</li>
 </ul></article><nav class='pager'><a href='0242-ag-ui-agent-to-frontend-protocol.html'>&larr; AG-UI: agent-to-frontend protocol</a><a class='next' href='0244-function-calling-mechanics.html'>Function calling mechanics &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

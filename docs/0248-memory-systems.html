@@ -4,6 +4,9 @@
 <title>Memory systems · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="memory-systems">Memory systems</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Memory systems</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,702 words · ~9 min read</div><article><h1 id="memory-systems">Memory systems</h1>
 <blockquote>L3. Context &amp; memory engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A memory system is the implemented infrastructure behind agent memory tiers: storage engines (vector, graph, key-value, relational, file/git-backed), write and read pipelines, scoping (user, session, agent, tenant), and privacy controls. Products and frameworks in this space include Mem0, Zep/Graphiti (temporal knowledge graphs), Letta (formerly MemGPT, OS-style memory management), and hand-rolled combinations of Postgres + pgvector + structured fact tables — which is what most production teams actually run.</p>
@@ -497,12 +500,35 @@ write path (async, off the turn):
 <p>Scoping is a security boundary: every record carries tenant/user/agent keys, every query filters on them, and tests verify cross-user retrieval returns nothing. Privacy controls: consent and purpose limitation (memory for support is not memory for advertising), retention TTLs, user-visible memory inspection/edit/delete surfaces, encryption at rest, and redaction of secrets/PII at write time so they never enter the store. Letta-style tiered management adds an OS analogy: main context as RAM, external stores as disk, the agent itself issuing memory operations — powerful, but agent-managed memory needs guardrails against it deleting or corrupting its own state.</p>
 <p>Latency and cost budgets: memory reads sit on every turn, so target tens of milliseconds and a hard token cap on injection (e.g. ≤1,500 tokens); extraction/consolidation run async with a cheaper model. Eval memory separately: recall accuracy on seeded facts, stale-fact rate, cross-user leakage tests, and downstream task improvement with memory on vs off.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  memory system loop:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">memory system loop:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">interaction</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[extract: fact/event + provenance + timestamp]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[store: vector + structured, per-user ACL]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[retrieve: relevance x recency x importance]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">inject into context (labelled, can be overridden)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">governance: user view/delete, expiry, poisoning defence</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>memory system loop:
   interaction --&gt; [extract: fact/event + provenance + timestamp]
         --&gt; [store: vector + structured, per-user ACL]
         --&gt; [retrieve: relevance x recency x importance]
         --&gt; inject into context (labelled, can be overridden)
-  governance: user view/delete, expiry, poisoning defence</code></pre>
+  governance: user view/delete, expiry, poisoning defence</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a B2B copilot, 40k users across 900 tenants. Design: Postgres holds semantic facts (tenant_id, user_id, key, value, source, valid_from, superseded_by) and episodes with pgvector embeddings in the same DB — one system to back up, scope, and delete from. Read path: facts by entity match plus top-5 episodes, filtered by tenant+user, injected ≤1,200 tokens, p95 added latency 60 ms. Write path: async extraction with a small model, consolidation job nightly merging duplicates. A graph store was evaluated and rejected: relationship queries were rare, and Postgres joins covered them. Deletion: user request cascades facts + episodes by user_id, verified by a query returning zero rows, completed within the 30-day regulatory window in minutes. Memory-on vs off eval: repeat-question rate down 18%, CSAT up, stale-fact complaints tracked as a metric with a 0.5% ceiling.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -529,6 +555,18 @@ write path (async, off the turn):
 <p><strong>Q3. How do you guarantee tenant isolation?</strong> Scope keys on every record, filters in every query, isolation tests in CI, and audit logs. Never prompt-level promises.</p>
 <p><strong>Q4. Where does memory sit in the latency budget?</strong> Read path synchronous but capped (tens of ms, token budget on injection); extraction and consolidation async off-turn.</p>
 <p><strong>Q5. How do you eval a memory system?</strong> Seeded-fact recall, stale-fact rate, cross-user leakage tests, deletion verification, and task-level A/B with memory on vs off.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Size a memory system from its read path outward, because reads sit inside every turn while writes can be asynchronous. Three quantities dominate: records per user, embedding size per episode, and the injection token cap. Storage is simply</p>
+<div class="math-display">\[\text{bytes} \approx U \times (F \times b_f + E \times d \times b_d)\]</div>
+<p>for \(U\) users, \(F\) facts of average size \(b_f\), and \(E\) episodes with \(d\)-dimensional embeddings at \(b_d\) bytes per dimension. Latency is dominated by the vector search and any cross-service hops, which is why co-locating facts and episode embeddings in one database — relational rows plus a vector index — removes a network round trip and, more importantly, lets one transaction enforce scoping, supersession, and deletion atomically. A separate graph store earns its operational cost only when queries genuinely traverse relationships; otherwise joins over well-modelled fact tables answer the same questions with one system to back up, secure, and delete from.</p>
+<p>Take a hypothetical health-coaching product with 250,000 users. Each user accumulates about 60 semantic facts averaging 220 bytes and 400 episodes embedded at 1,024 dimensions in fp16, so episodes cost \(400 \times 1024 \times 2 \approx 0.82\) MB per user and facts about 13 KB — embeddings outweigh facts sixtyfold. Total episode storage is roughly \(250{,}000 \times 0.82 \text{ MB} \approx 205\) GB before index overhead; with an HNSW index adding perhaps 40%, plan near 290 GB. Sensitivity check: switch embeddings to int8 quantisation and storage halves to about 145 GB with, typically, a small recall cost that reranking can absorb; switch instead to 384-dimension embeddings and storage falls to roughly 110 GB, but only if evals show the smaller model holds recall on coaching vocabulary. Meanwhile the read budget stays fixed: facts by key lookup plus top-5 episodes, injected under 1,200 tokens, p95 added latency under 80 ms. The numbers say the expensive decisions are embedding dimensionality and retention, not fact storage — so cap episode retention by decay policy before reaching for bigger infrastructure.</p>
+<p>Failure modes are operational as much as algorithmic. Extraction running synchronously on the turn path doubles latency and couples user-visible failures to a background concern. Consolidation jobs that merge duplicates without provenance can fuse two different people's facts when entity resolution guesses wrong, an error that is hard to detect and worse to explain. Vector indexes with weak metadata filtering return another tenant's episode under load if scoping is applied as post-filtering on an undersized candidate pool. Backups restore deleted memories unless deletion tombstones are replayed after restore — a compliance incident hiding in a routine operation. Managed memory products shift these burdens but add data-residency and lock-in questions: exporting facts is easy, exporting a tuned extraction and consolidation pipeline is not. Agent-managed memory, where the model itself issues memory operations, can delete or corrupt its own state without guardrails and audit logs.</p>
+<p>Thresholds for choosing and governing: if relationship-traversal queries are under roughly 5% of memory reads, then stay with relational plus vector and skip the graph store. If p95 read latency exceeds about 100 ms, then co-locate stores, shrink candidate pools, or cache hot facts before adding hardware. If episode storage growth outpaces user growth, then tighten retention and quantise embeddings before scaling the cluster. If a vendor cannot demonstrate tenant isolation tests and verified deletion, then do not put user memory there regardless of extraction quality. If memory-on versus memory-off evals show under a few points of task improvement, then cut injection budget and fix extraction rather than storing more. If users cannot inspect, edit, and delete their memories through a product surface, then the system is not ready to launch.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>MemGPT: Towards LLMs as Operating Systems: https://arxiv.org/abs/2310.08560</li>
+<li>Zep: A Temporal Knowledge Graph Architecture for Agent Memory: https://arxiv.org/abs/2501.13956</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Hybrid store: relational facts + vector episodes + git procedures; graph when relationships dominate.</li>
@@ -538,7 +576,7 @@ write path (async, off the turn):
 <li>Eval recall, staleness, leakage, and downstream task gain — memory must earn its tokens.</li>
 </ul></article><nav class='pager'><a href='0247-memory-tiers.html'>&larr; Memory tiers</a><a class='next' href='0249-prompt-engineering-in-production.html'>Prompt engineering in production &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

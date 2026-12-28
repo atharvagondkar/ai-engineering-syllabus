@@ -4,6 +4,9 @@
 <title>Building MCP servers · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="building-mcp-servers">Building MCP servers</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Building MCP servers</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,538 words · ~8 min read</div><article><h1 id="building-mcp-servers">Building MCP servers</h1>
 <blockquote>L2. Protocols: MCP, A2A, AG-UI (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Building an MCP server means exposing a system — database, SaaS API, internal service — as tools, resources, and prompts that any MCP host can use, with contracts tight enough that a model can call them correctly and safely. The craft is mostly API design for a non-human caller: schemas that prevent invalid calls, descriptions that prevent wrong-tool selection, errors that teach recovery, and authorisation that assumes the caller may be manipulated.</p>
@@ -497,7 +500,27 @@ def search_orders(customer_id: str, status: Literal["open","shipped","all"]="ope
     return {"orders": rows, "truncated": len(rows) == limit}</code></pre>
 <p>Idempotency for writes: accept an idempotency key argument (or derive from caller + arguments) so model retries do not double-create. Least privilege: the server's credentials should be scoped to what its tools need — a read-only reporting server must not hold admin database credentials because the model might be talked into using them. Timeouts on every downstream call; a hung tool hangs the agent loop. Versioning: tool names and schemas are a public API — breaking changes need new names or a compatibility window, because hosts and prompts in the wild depend on them.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  building an MCP server:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">building an MCP server:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">define tools (schema, annotations) + resources + prompts</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[server: validate args, authZ per call, structured errors]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">stdio (local) or Streamable HTTP (remote, OAuth)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">test: inspector + conformance + hostile inputs; version + pin</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">treat tool descriptions as API docs the model reads literally</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>building an MCP server:
   define tools (schema, annotations) + resources + prompts
         |
         v
@@ -505,7 +528,7 @@ def search_orders(customer_id: str, status: Literal["open","shipped","all"]="ope
         |  stdio (local) or Streamable HTTP (remote, OAuth)
         v
   test: inspector + conformance + hostile inputs; version + pin
-  treat tool descriptions as API docs the model reads literally</code></pre>
+  treat tool descriptions as API docs the model reads literally</code></pre></details></figure>
 <blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: wrapping an internal billing system. First attempt exposes <code>query_billing(sql)</code> — flexible, terrifying: model writes a full-table scan, another call deletes via injected SQL. Redesign: <code>get_invoice(invoice_id)</code>, <code>list_invoices(customer_id, status, cursor)</code>, <code>request_refund(invoice_id, amount, reason)</code> where refund requires amount ≤ invoice total, creates a pending approval rather than moving money, and is idempotent on (invoice_id, amount, reason-hash). Read tools annotated read-only so hosts auto-approve; refund annotated destructive so hosts prompt. Audit log records caller, arguments, result for every call. Eval: 60 golden prompts measuring tool selection and argument accuracy — 94% after description tightening ("Use list_invoices for 'show me…' questions; get_invoice only when an invoice id is known"), up from 78% with overlapping descriptions.</p>
@@ -536,6 +559,19 @@ def search_orders(customer_id: str, status: Literal["open","shipped","all"]="ope
 <p><strong>Q3. Tool error vs protocol error?</strong> Tool execution errors return <code>isError</code> content the model reads and can recover from; protocol errors are for malformed requests the model cannot fix. Most domain failures should be the former, with guidance.</p>
 <p><strong>Q4. How do you test an MCP server?</strong> Schema/contract tests, conformance suite, golden-prompt evals for selection and argument accuracy across at least two hosts/models, and load/timeout tests on downstream dependencies.</p>
 <p><strong>Q5. Local stdio or remote HTTP for a team tool?</strong> Remote HTTP with OAuth when shared, audited, or holding sensitive credentials; stdio when it must touch local files/processes. Never distribute a stdio server that bundles shared secrets.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Tool design is interface design for a probabilistic caller. Each additional tool competes for selection, and each ambiguous description raises the chance that a neighbouring tool is chosen. A useful mental model treats selection accuracy as falling with catalogue size and description overlap; if pairwise confusion between similar tools occurs with small probability \(\epsilon\), then expected confusions grow roughly with the number of similar pairs, on the order of</p>
+<div class="math-display">\[E[\text{confusions}] \propto \binom{n}{2}\epsilon\]</div>
+<p>for \(n\) tools in a family. The quadratic term is why CRUD sprawl hurts disproportionately: adding the fortieth table-shaped tool does not add one unit of confusion, it adds thirty-nine new pairwise boundaries the model must keep straight. Task-shaped tools shrink \(n\) and make boundaries semantic, such as searching versus fetching by known identifier, which descriptions can state crisply and evaluations can measure.</p>
+<p>Schemas are the second line of defence. Enums, ranges, required fields, format constraints and closed objects convert whole classes of model error into validation failures before execution. Error messages then become teaching signals: naming the violated constraint and the acceptable alternative lets the model repair in one step, whereas a bare failure invites identical retries. Results need equal discipline, with structured content for machines, a compact rendering for context, pagination cursors for lists, and explicit truncation flags so absence of evidence is not mistaken for evidence of absence.</p>
+<p>Imagine a hypothetical inventory server initially exposing 46 tools across tables and actions. Golden-prompt selection accuracy sits at 79%, with most errors among near-identical lookup tools. Consolidating to 13 task-shaped tools, tightening descriptions with when-to-use and when-not-to-use clauses, and adding schema constraints raises selection to 93% in this scenario. Sensitivity check: if catalogue growth later adds 20 specialised tools without removing old ones, pairwise boundaries jump from \(\binom{13}{2}=78\) to \(\binom{33}{2}=528\), nearly sevenfold, and selection would be expected to sag unless filtering by task context hides irrelevant families. If instead descriptions alone are polished while all 46 tools remain, gains plateau because the model still arbitrates among redundant options under time and context pressure.</p>
+<p>Implementation traps include tools that mirror internal endpoints rather than user intents, arguments accepting free-form filters that smuggle in query languages, and write tools whose idempotency depends on the model remembering a key. Returning database rows verbatim leaks fields nobody intended to expose. Timeouts without partial-result semantics leave the model unsure whether an action happened. Audit logs that record tool names but not caller, arguments hash and outcome cannot reconstruct incidents. Versioning tools in place silently breaks hosts whose prompts and evaluations assumed prior behaviour.</p>
+<p>Apply builder's thresholds. If two tools are confused in over 3% of golden prompts, then merge them, rename around the distinguishing condition, or state that condition first in both descriptions. If a list tool can return more than about 50 items, then paginate by default and cap page size server-side. If a write is not idempotent by construction, then add a deterministic key or an approval step before exposing it. If validation errors exceed 5% of calls, then strengthen schemas and examples rather than blaming the model. If a new tool cannot name the user task it serves in one sentence, then do not ship it; catalogue restraint is a feature.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Model Context Protocol, Tools Specification: https://modelcontextprotocol.io/specification/2025-06-18/server/tools</li>
+<li>JSON Schema Specification: https://json-schema.org/specification</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Task-shaped tools, tight schemas (enums, bounds, no extra props), honest annotations.</li>
@@ -545,7 +581,7 @@ def search_orders(customer_id: str, status: Literal["open","shipped","all"]="ope
 <li>Tool schemas are a public API: version changes, eval selection accuracy.</li>
 </ul></article><nav class='pager'><a href='0237-mcp-latest-spec-changes-2026.html'>&larr; MCP latest spec changes (2026)</a><a class='next' href='0239-mcp-security.html'>MCP security &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

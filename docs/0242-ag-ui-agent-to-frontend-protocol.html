@@ -4,6 +4,9 @@
 <title>AG-UI: agent-to-frontend protocol · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="ag-ui-agent-to-frontend-protocol">AG-UI: agent-to-frontend protocol</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>AG-UI: agent-to-frontend protocol</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,660 words · ~8 min read</div><article><h1 id="ag-ui-agent-to-frontend-protocol">AG-UI: agent-to-frontend protocol</h1>
 <blockquote>L2. Protocols: MCP, A2A, AG-UI (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>AG-UI (Agent–User Interaction Protocol), from the CopilotKit team, is an event-based protocol between an agent backend and a frontend application. Instead of the frontend polling or parsing ad-hoc stream chunks, the agent emits a typed event stream — run started/finished, text message deltas, tool call start/args/result, state snapshots and deltas, and custom events — typically over HTTP with Server-Sent Events. It also defines the return path: user messages, tool results from frontend-executed tools, shared state updates, and interrupts for human steering.</p>
@@ -496,11 +499,31 @@
   &lt;- RUN_FINISHED</code></pre>
 <p>Shared state is the distinctive piece: agent and UI both read/write a common state object (the document being edited, the itinerary being built), synchronised via snapshots and JSON Patch deltas, so the UI renders structured state rather than scraping chat text. Frontend tools invert execution: the agent calls a tool the browser implements (open a modal, read the current selection, navigate), and the result returns in the next run request. Human-in-the-loop interrupts pause the run with a pending question/approval rendered natively in the UI; the user's answer resumes it. Thread/run ids give continuity across reconnects; the frontend can re-sync from a messages/state snapshot after a dropped connection.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  AG-UI: agent &lt;--&gt; frontend event stream
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">AG-UI: agent &lt;</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">frontend event stream</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">agent emits: run started | text delta | tool call | state patch</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">step finished | run finished / error</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">frontend renders: streaming text, tool cards, shared state UI,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">human-in-the-loop prompts -- no polling, no bespoke socket code</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>AG-UI: agent &lt;--&gt; frontend event stream
   agent emits: run started | text delta | tool call | state patch
                | step finished | run finished / error
   frontend renders: streaming text, tool cards, shared state UI,
-  human-in-the-loop prompts -- no polling, no bespoke socket code</code></pre>
+  human-in-the-loop prompts -- no polling, no bespoke socket code</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an AI travel planner embedded in a booking site. Shared state holds the itinerary (flights, hotel, total price). User: "Find me a cheaper return flight." The agent streams text ("Searching returns under your budget…"), emits a tool call to <code>search_flights</code> rendered as a live card, then a <code>STATE_DELTA</code> replacing the return flight and total — the itinerary panel updates in place while chat explains the change. The agent then requests approval via interrupt before holding the fare: UI shows Approve/Reject with the exact price; approval resumes the run, rejection sends the agent back to search. A frontend tool <code>highlight_on_map</code> lets the agent point at the hotel location in the existing map component. Without the protocol, each of these — streaming, tool rendering, state sync, approval — would be bespoke WebSocket messages the next agent backend would have to reimplement.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -526,6 +549,19 @@
 <p><strong>Q3. How do human approvals work?</strong> The agent run interrupts with a pending action; the UI renders exact details; the user's decision returns with the resumed run. Consequential actions only, to avoid fatigue.</p>
 <p><strong>Q4. What are frontend tools?</strong> Tools the agent calls but the browser executes — UI actions like highlighting, navigating, reading selection. They need authorisation and argument filtering like any tool.</p>
 <p><strong>Q5. How do you handle a dropped connection mid-run?</strong> Reconnect with thread/run ids, request messages and state snapshots, apply subsequent deltas; the run's identity survives the transport.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Shared state synchronisation is where AG-UI earns or loses its keep, so it is worth deriving the cost of the two sync primitives. A <code>STATE_SNAPSHOT</code> ships the whole state object: simple, self-healing, and \(O(|S|)\) bytes every time. A <code>STATE_DELTA</code> ships JSON Patch operations, each naming a path and a new value, so its cost is proportional to what changed rather than to total state size. The catch is that deltas are only meaningful against the exact base state they were computed from; apply a patch to a diverged copy and you get silent corruption or a failed operation. Hence the protocol's pairing: snapshots establish a known base at run start and after reconnects, deltas keep that base current cheaply during the run, and any gap in the event sequence forces a fresh snapshot instead of guesswork. Text and tool-call events follow the same start/delta/end discipline, letting the frontend render partial output while knowing precisely which parts are still provisional.</p>
+<p>For \(m\) updates to state \(S\) with patches \(\Delta_i\), the two strategies cost</p>
+<div class="math-display">\[C_{snapshot} = m|S|, \qquad C_{delta} = |S| + \sum_{i=1}^{m} |\Delta_i|\]</div>
+<p>so deltas win whenever average patch size stays well below full state size.</p>
+<p>Put numbers on a hypothetical collaborative trip-planning app whose shared state — itinerary, traveller preferences, price watches — serialises to 180 KB. An agent run emits about 40 state updates. Snapshot-per-update would move \(40 \times 180 = 7{,}200\) KB per run; deltas averaging 0.9 KB move 36 KB plus one initial snapshot, roughly 216 KB total, a 33-fold reduction. At 50,000 runs a day that is the difference between about 360 GB and about 11 GB of egress. Now vary one input: let the state grow to 900 KB because the team starts embedding full hotel descriptions and review text in shared state. Snapshot cost balloons to 36 MB per run, while delta cost barely moves if edits stay small — but the initial snapshot and every reconnect resync now cost 900 KB, so a flaky mobile client reconnecting six times per run pays 5.4 MB before any delta arrives. The sensitivity lesson cuts both ways: deltas protect you from update frequency, snapshots expose you to state size, and the real fix for the second is keeping bulky, rarely edited content out of shared state entirely, referenced by identifier instead.</p>
+<p>Failure modes are mostly about ordering and authority. If the user edits state in the UI while a run is mid-flight, the agent's next delta may be computed against a stale base; version counters or run-scoped write ownership prevent the agent silently overwriting the human. Tool-call argument deltas can contain secrets or internal identifiers, and because events make rendering easy, teams leak them into the DOM — filter at emission, not at display. Interrupts that fire too often train approval fatigue, while interrupts that show summarised rather than exact amounts create consent that is not informed. A dropped SSE connection mid-tool-call leaves the UI unsure whether the tool executed; thread and run identifiers plus a messages snapshot on reconnect resolve this only if the backend persists run state rather than treating the stream as the state. Custom events are a quiet trap too: once the frontend depends on an undocumented custom event, you have rebuilt the ad-hoc protocol AG-UI was meant to replace.</p>
+<p>Practical thresholds: if shared state exceeds roughly 50 KB or updates arrive more than a few times per run, then deltas are mandatory and snapshot-only sync is a cost bug. If state contains anything the user can edit concurrently, then add explicit versioning and reject or rebase stale deltas rather than applying them blindly. If an action is irreversible or spends above a small threshold, then interrupt with exact figures; if it is reversible and cheap, then execute and offer undo instead of asking. If reconnects are common in your traffic, then budget resync cost explicitly and keep state lean enough that a snapshot is never painful. If a frontend tool can navigate, submit forms, or read sensitive page content, then gate it with the same authorisation review you would give a server-side tool.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>AG-UI protocol documentation: https://docs.ag-ui.com/introduction</li>
+<li>JSON Patch, RFC 6902: https://www.rfc-editor.org/rfc/rfc6902</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Typed event stream: lifecycle, text deltas, tool calls, state snapshot/delta, custom.</li>
@@ -535,7 +571,7 @@
 <li>MCP = tools, A2A = peers, AG-UI = frontend. Filter what events expose.</li>
 </ul></article><nav class='pager'><a href='0241-a2a-protocol.html'>&larr; A2A protocol</a><a class='next' href='0243-tool-design-aci.html'>Tool design / ACI &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

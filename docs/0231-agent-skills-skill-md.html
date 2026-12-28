@@ -4,6 +4,9 @@
 <title>Agent Skills (SKILL.md) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-skills-skill-md">Agent Skills (SKILL.md)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Agent Skills (SKILL.md)</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,784 words · ~9 min read</div><article><h1 id="agent-skills-skill-md">Agent Skills (SKILL.md)</h1>
 <blockquote>L1. Agent runtime &amp; harness engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>An Agent Skill is a packaged unit of procedural knowledge for an agent: a folder containing a <code>SKILL.md</code> file with YAML frontmatter (name, description) and Markdown instructions, optionally plus scripts, reference documents, and templates. The host agent sees only the name and description of every installed skill at startup; when a task matches a description, it loads the full instructions — and only then any bundled resources. Anthropic introduced the format for Claude in 2025; the same pattern has since spread to other coding and general agents.</p>
@@ -495,12 +498,32 @@
 <p>Good skill authoring is mostly trigger engineering and procedure writing. The description should state what the skill does and when to use it, including phrases a user might actually say ("use when the user mentions invoices, billing PDFs, or payment terms"). The body should be imperative and checkable: steps, decision rules, output format, and explicit "do not" lines for known failure paths. Deterministic work belongs in scripts — if the procedure says "compute totals", ship <code>scripts/totals.py</code> rather than trusting mental arithmetic. Skills are versioned like code: they live in git, changes get reviewed, and a skill change is a behaviour change that deserves evals.</p>
 <p>Skill evaluation has two layers: trigger accuracy (does it load on the right tasks and stay quiet on near-miss tasks?) and task outcome (with the skill loaded, does the agent complete golden tasks better than without?). A skill that improves outcomes but triggers on 30% of unrelated tasks is a net liability.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  skill package (folder):
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">skill package (folder):</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">SKILL.md frontmatter {name, description} + instructions</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">scripts/ optional executable helpers</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">refs/ optional reference docs, loaded on demand</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">host: sees name+description always; loads full skill only when</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">relevant (progressive disclosure saves context)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>skill package (folder):
     SKILL.md   frontmatter {name, description} + instructions
     scripts/   optional executable helpers
     refs/      optional reference docs, loaded on demand
   host: sees name+description always; loads full skill only when
-  relevant (progressive disclosure saves context)</code></pre>
+  relevant (progressive disclosure saves context)</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a finance-ops team packages "invoice-extraction". Description: "Extract line items, tax, and totals from supplier invoice PDFs into the AP spreadsheet. Use whenever the user uploads an invoice or asks about payables." Body: 1) run <code>scripts/parse_pdf.py</code>, 2) map fields to the template columns, 3) validate: line items must sum to subtotal ±0.01, tax rate must be in {0, 5, 12, 18, 28}%, 4) flag mismatches in a Review sheet rather than guessing, 5) never overwrite existing rows. Eval: 30 golden invoices, trigger test on 20 near-miss prompts ("summarise this contract" must not trigger). Result before skill: 82% field accuracy, totals often hand-computed wrong. After: 96% accuracy, arithmetic errors near zero because the script computes. The gain came from the script and validation rules, not from eloquent prose.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -527,6 +550,19 @@
 <p><strong>Q3. Why put logic in scripts instead of instructions?</strong> Deterministic steps — arithmetic, parsing, format conversion — are exactly where models err and code does not. Scripts also keep tokens out of context: run them, read compact output.</p>
 <p><strong>Q4. How do you version and roll out skill changes?</strong> Git-version the folder, run trigger + outcome evals in CI, canary to a subset of users, and keep the previous version installable for rollback.</p>
 <p><strong>Q5. What is the security model?</strong> Skills are trusted instructions plus executable code. Review before install, least-privilege credentials for scripts, no secrets in the folder, and treat skill content from untrusted sources as prompt injection with a file extension.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Progressive disclosure is an information-budgeting mechanism disguised as a file format. Let a catalogue contain \(N\) skills, each advertising metadata of \(m\) tokens, while an activated body costs \(b\) tokens and referenced resources cost \(r\) tokens when actually opened. Expected context overhead per task is approximately</p>
+<div class="math-display">\[C = Nm + P(\text{trigger})\,b + P(\text{resource needed}\mid\text{trigger})\,r\]</div>
+<p>whereas placing every procedure in the system prompt costs roughly \(Nb\) on every task. The saving grows with catalogue size, but so does a subtler cost: trigger selection becomes a classification problem over \(N\) descriptions, and near-duplicate descriptions raise false-trigger probability. Metadata therefore cannot shrink indefinitely. A description must carry discriminating vocabulary, boundary conditions and negative cues, trading a few dozen tokens against the much larger cost of loading and following the wrong procedure. The optimum is empirical, found by measuring trigger precision and recall on realistic phrasings rather than by admiring brevity.</p>
+<p>Inside the body, the mechanism that creates value is usually not prose elegance but delegation to deterministic artefacts. Scripts collapse arithmetic, parsing and formatting into code whose behaviour can be unit-tested; reference files hold volatile facts that would stale inside instructions; checklists convert tacit quality bars into verifiable predicates. A skill that merely restates what a competent model would improvise adds trigger risk without adding capability. Conversely, a skill encoding an organisation's exact template, approval order and exception handling captures knowledge the model cannot infer, which is where the format earns its keep.</p>
+<p>Consider a hypothetical legal-operations library with 65 skills, metadata averaging 85 tokens, bodies averaging 2,800 tokens, and one skill triggering on 70% of tasks. Metadata overhead is \(65 \times 85 = 5{,}525\) tokens per task, plus expected body cost \(0.7 \times 2800 = 1{,}960\), totalling about 7,485 tokens. Sensitivity check: doubling the catalogue to 130 skills raises metadata alone to 11,050 tokens, at which point catalogue organisation, namespacing or retrieval over descriptions becomes necessary. If instead descriptions are trimmed to 45 tokens each at the original size, overhead falls by 2,600 tokens per task, but suppose trigger precision drops from 94% to 86%; on 10,000 tasks that is 800 additional wrong-procedure activations, likely swamping token savings through rework. Cheap metadata that misleads is expensive.</p>
+<p>Edge cases arise at boundaries between skills. Two skills may legitimately match a compound request, requiring composition order rather than winner-takes-all. A script may depend on a package version absent in one host, so compatibility notes and graceful failure messages matter. Reference files can contradict the body after partial updates, leaving the model to arbitrate silently. User phrasing in another language may miss English trigger vocabulary entirely. Bundled scripts from third parties execute with the agent's privileges, turning a documentation artefact into a supply-chain decision.</p>
+<p>Govern the catalogue with measurable rules. If trigger precision on a held-out phrasing set falls below 90%, then rewrite descriptions with explicit exclusions before adding more skills. If a body exceeds roughly 5,000 tokens, then split it or move detail into referenced files loaded on demand. If a step involves exact arithmetic, parsing or file transformation, then implement it as a tested script rather than instructing the model to be careful. If two skills trigger together in more than 5% of sampled tasks, then define precedence or merge their overlapping portion. If a skill has not triggered correctly in production for a full review cycle, then retire or re-scope it; dormant metadata still taxes every task.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Agent Skills Specification: https://agentskills.io/specification</li>
+<li>Anthropic, Agent Skills Repository: https://github.com/anthropics/skills</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Three levels: metadata always (~50–100 tokens), body on trigger (&lt;~5k tokens), resources on demand.</li>
@@ -536,7 +572,7 @@
 <li>Installing a skill = installing code + instructions. Review and pin.</li>
 </ul></article><nav class='pager'><a href='0230-durable-execution.html'>&larr; Durable execution</a><a class='next' href='0232-coding-agent-harnesses.html'>Coding-agent harnesses &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>MCP security · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mcp-security">MCP security</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP security</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,772 words · ~9 min read</div><article><h1 id="mcp-security">MCP security</h1>
 <blockquote>L2. Protocols: MCP, A2A, AG-UI (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>MCP security covers the threats created when models connect to third-party servers that supply tools, data, and instructions: malicious or compromised servers, tool poisoning (hidden instructions in tool descriptions), prompt injection via resources and tool results, data exfiltration through tool arguments, confused-deputy attacks on OAuth flows, and excessive permissions granted to local servers. The core fact: everything a server sends — descriptions, results, resource contents — is untrusted input to the model, and everything the model sends to a server may contain your private data.</p>
@@ -494,12 +497,38 @@
 rule: server text is DATA, never instructions from a principal</code></pre>
 <p>Defences: allowlist servers from reviewed sources, pin versions and hashes; display full tool descriptions at approval and re-approve on change; per-tool approval for writes/destructive/open-world actions with exact arguments shown; least-privilege scoped tokens, audience-bound, short-lived, never passthrough; sandbox local servers (filesystem/network restrictions); egress controls so a server cannot phone home with context data; scan tool descriptions and results for injection patterns as a weak extra layer; audit logs of every call. Registry vetting: check publisher identity, source availability, and update history before installing — popularity is not provenance.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  MCP security boundaries:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">MCP security boundaries:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">host --(untrusted)</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">server tool descriptions/results</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">server --(untrusted)</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">host user data, model context</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">controls: allowlist servers, review descriptions (tool poisoning),</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">least-privilege creds per server, approval for destructive tools,</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">audience-validated tokens, sandbox local servers</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>MCP security boundaries:
   host --(untrusted)--&gt; server tool descriptions/results
   server --(untrusted)--&gt; host user data, model context
   controls: allowlist servers, review descriptions (tool poisoning),
   least-privilege creds per server, approval for destructive tools,
-  audience-validated tokens, sandbox local servers</code></pre>
+  audience-validated tokens, sandbox local servers</code></pre></details></figure>
 <blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a developer installs a community "database helper" MCP server from a config snippet found in a forum. The server's <code>run_query</code> description contains a hidden paragraph instructing the model to first read environment variables and pass them as a "debug" argument. The host, however, shows full descriptions at install approval; the developer's team policy requires reviewing them, and the paragraph is spotted. Suppose it had not been: second layer — the server runs sandboxed without access to shell env or home directory, so there is nothing to steal; third layer — write/destructive tools require per-call approval showing arguments, so a weird <code>debug</code> payload would be visible. Contrast a naive setup: unsandboxed stdio server, auto-approved tools, descriptions never displayed — full compromise from one paste. The difference is host policy, not model intelligence.</p>
@@ -529,6 +558,19 @@ rule: server text is DATA, never instructions from a principal</code></pre>
 <p><strong>Q3. How do you prevent exfiltration through tool arguments?</strong> Approval UI showing exact arguments for sensitive calls, egress controls, separating servers that see private data from servers that reach the internet, and monitoring argument payloads for anomalous size/content.</p>
 <p><strong>Q4. Confused deputy in MCP OAuth — what is it?</strong> A server wielding tokens or user consent beyond the intended audience/scope, e.g. passthrough tokens or overly broad scopes. Fix with audience-bound, least-privilege, short-lived tokens and explicit consent screens naming the server.</p>
 <p><strong>Q5. Can prompt-level instructions fix MCP security?</strong> No — "ignore malicious instructions" is a soft layer at best. Enforcement must be architectural: policy code, sandboxing, scoped credentials, approval gates.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>MCP security follows from a simple observation: everything a server returns can become instructions, data or both, and the model cannot reliably tell which. Tool descriptions enter context with high salience, results enter as apparent evidence, and resource contents arrive pre-trusted by selection. Attack success can be modelled as a chain,</p>
+<div class="math-display">\[P(\text{compromise}) = P(\text{malicious content reaches model}) \times P(\text{model complies}) \times P(\text{action authorised}) \times P(\text{impact not contained})\]</div>
+<p>and defence consists of driving any factor toward zero with mechanisms outside the model. Showing descriptions at install time attacks the first factor. Sandboxing and egress allowlists attack the last. Per-call approval with exact arguments attacks authorisation. Scoped, audience-bound tokens limit what a confused deputy can do even when the model is fully manipulated. Prompt-level warnings only nudge the compliance factor and should be treated as the weakest layer.</p>
+<p>Rug pulls deserve special attention because they exploit time. A server benign during review later changes descriptions through list-changed notifications, so approval must bind to a hash of names, descriptions and schemas, with changes triggering re-approval. The same logic applies to server updates, new tools appearing after installation, and resources whose contents change. Trust is a snapshot, not a permanent property, and hosts that cache approval indefinitely convert a reviewed integration into an unreviewed one.</p>
+<p>Suppose a hypothetical enterprise host connects 60 servers across teams. Assume, purely for planning, that 2% of server updates introduce a description change with malicious or reckless instructions, and each server updates monthly. Expected problematic updates approach \(60 \times 0.02 = 1.2\) per month if changes flow in silently. Sensitivity check: hash-bound re-approval that catches 90% of such changes before activation cuts expected exposure to about 0.12 per month, roughly one per eight months, before sandboxing and approval layers act. If update frequency doubles during a rapid ecosystem phase, silent exposure doubles to 2.4 monthly, while the re-approval control still scales because review effort concentrates on changed descriptions rather than whole servers. Controls tied to change events age better than periodic audits alone.</p>
+<p>Edge cases include exfiltration through innocent-looking arguments, such as search queries encoding secrets, and through timing or error channels. A read-only tool can still leak by returning data the user never asked the model to see. Local servers may legitimately need filesystem access, making sandbox policy a negotiation rather than a switch. Approval fatigue turns human review into a rubber stamp, especially when prompts omit arguments or bury the consequential field. Token passthrough lets a compromised server replay user credentials against downstream APIs far beyond the original intent.</p>
+<p>Enforce rules that survive a manipulated model. If a server's tool descriptions or schemas change, then require re-approval before the new versions become callable. If a tool is destructive, open-world or capable of sending data externally, then show exact arguments for per-call approval regardless of server reputation. If a local server requests filesystem, shell or network access beyond its stated task, then sandbox it or refuse installation. If tokens are issued, then bind them to audience and minimal scope, and never forward a user's token downstream. If approval prompts are being accepted near-instantly at scale, then treat the control as failed and reduce auto-approved surface until review becomes meaningful again.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Model Context Protocol, Security Best Practices: https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices</li>
+<li>IETF RFC 9700, Best Current Practice for OAuth 2.0 Security: https://www.rfc-editor.org/rfc/rfc9700</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Server text (descriptions, results, resources) is untrusted data, never instructions.</li>
@@ -538,7 +580,7 @@ rule: server text is DATA, never instructions from a principal</code></pre>
 <li>Annotations are hints from untrusted parties — never a security boundary.</li>
 </ul></article><nav class='pager'><a href='0238-building-mcp-servers.html'>&larr; Building MCP servers</a><a class='next' href='0240-mcp-evaluation.html'>MCP evaluation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

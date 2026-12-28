@@ -4,6 +4,9 @@
 <title>Chunking: contextual &amp; structure-aware · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="chunking-contextual-structure-aware">Chunking: contextual &amp; structure-aware</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Chunking: contextual &amp; structure-aware</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,671 words · ~8 min read</div><article><h1 id="chunking-contextual-structure-aware">Chunking: contextual &amp; structure-aware</h1>
 <blockquote>L4. RAG &amp; retrieval engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Chunking splits parsed documents into retrievable units. The design space: fixed-size splitting with overlap, structure-aware splitting along headings/sections/paragraphs, semantic splitting at topic boundaries, parent–child schemes (small chunks for search, larger parents for context), and contextual chunking — prepending a short situating description to each chunk before embedding, popularised by Anthropic's Contextual Retrieval work. Chunking decides the granularity at which evidence can be found and how much context travels with it.</p>
@@ -493,12 +496,32 @@ size guide: 256-512 tokens typical; tables/code keep intact even if larger
 overlap: 10-20% for fixed-size; structure-aware uses heading context instead</code></pre>
 <p>Evaluation is empirical: build a golden set of questions with known source passages, measure recall@k and answer accuracy per chunking strategy, and watch chunk-size distributions (a strategy producing 40% tiny fragments or giant sections is misbehaving). Chunking interacts with everything downstream — embedding model context limits, reranker input size, prompt budget for k chunks — so tune the system, not the chunker in isolation.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  chunking strategies:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">chunking strategies:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">fixed-size: [512 tok][512 tok][512 tok] simple, cuts meaning</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">structure-aware: [heading+para][table][list] respects document</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">contextual: chunk + generated context prefix before embedding</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">overlap 10-20% softens boundary loss; chunk size trades recall</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">precision vs context cost per retrieved chunk</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>chunking strategies:
   fixed-size:      [512 tok][512 tok][512 tok]  simple, cuts meaning
   structure-aware: [heading+para][table][list]   respects document
   contextual:      chunk + generated context prefix before embedding
   overlap 10-20% softens boundary loss; chunk size trades recall
-  precision vs context cost per retrieved chunk</code></pre>
+  precision vs context cost per retrieved chunk</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: HR policy corpus, 800 documents. Baseline fixed 512/overlap: recall@5 = 71% on 200 golden questions; failures show fragments like "eligible after 6 months" with no policy subject. Structure-aware split by heading with heading-path metadata: recall@5 = 79%. Adding contextual prefixes (small model, ~$0.40 per 1,000 chunks, one-time) lifts to 86%; parent–child return (child search, section to model) adds answer accuracy 81% → 88% because conditions and exceptions travel with the matched fragment. Cost: index size up ~15% from prefixes, ingestion adds an LLM call per chunk — acceptable for a corpus updated weekly, questionable for a firehose. Decision recorded with eval numbers, not taste.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -526,6 +549,18 @@ overlap: 10-20% for fixed-size; structure-aware uses heading context instead</co
 <p><strong>Q3. Parent–child chunking — why?</strong> Small chunks match precisely; large parents give the model conditions and context. Decouples retrieval granularity from reading granularity.</p>
 <p><strong>Q4. Overlap: how much and why?</strong> 10–20% for fixed-size splitting so boundary-spanning facts survive in at least one chunk. Structure-aware splitting needs less because heading context travels with chunks.</p>
 <p><strong>Q5. Chunking for tables/code vs prose?</strong> Keep tables intact with headers (or row-level chunks with header repetition); split code by function/class with signatures. Prose strategies applied to structured content destroy it.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Chunk size trades two error terms against each other, and writing them down prevents purely aesthetic choices. A chunk that is too small fails by omission: the retrieved fragment lacks subject, conditions, or units, so even a correct match produces a wrong or unanswerable prompt. A chunk that is too large fails by dilution: its embedding averages several topics, so similarity to any one query drops, and when it is retrieved it spends prompt budget on irrelevant text that can distract the model. Overlap and contextual prefixes are targeted repairs for the omission term — overlap ensures boundary-spanning facts appear whole in at least one chunk, while a generated prefix restores the document-level subject that splitting removed. Parent–child retrieval decouples the two roles entirely: small children optimise the matching term, large parents optimise the reading term. A compact way to compare strategies on a golden set is</p>
+<div class="math-display">\[\text{score} = \text{recall@}k \times \text{answer accuracy given retrieved} - \lambda \times \text{tokens per query}\]</div>
+<p>with \(\lambda\) converting prompt cost into accuracy points at your prices, so a strategy that wins recall by flooding the prompt is charged for it.</p>
+<p>Test this on a hypothetical engineering-standards corpus: 3,400 documents, about 9 million tokens. Fixed 512-token chunks with 15% overlap produce roughly 20,700 chunks. Structure-aware splitting by heading produces about 14,800 chunks averaging 610 tokens, because sections run longer than 512. Adding 70-token contextual prefixes to the structure-aware chunks raises embedded text by about 12% and costs one small-model call per chunk — at a hypothetical $0.35 per thousand chunks, about $5.20 one-time for this corpus, trivial against re-embedding. Suppose recall@5 moves 0.74 → 0.81 → 0.88 across the three strategies, while tokens sent per query at \(k = 5\) move 2,560 → 3,050 → 3,400. Sensitivity check: shrink the corpus refresh cycle from monthly to hourly, as with a live incident log. The contextual-prefix cost is no longer one-time; at 14,800 chunks re-prefixed hourly it becomes about $125 a day plus ingestion latency in the freshness path, and the calculus flips toward structure-aware chunks with heading paths, reserving prefixes for the stable standards library. Chunking strategy is therefore partly a function of update rate, not only of document shape.</p>
+<p>Edge cases are content-specific. Tables split across chunks lose header rows, turning numbers into orphans; keep tables intact or repeat headers per row-group. Code split mid-function loses signatures and imports; split on syntactic boundaries with the signature attached. Lists of conditions — eligibility criteria, exclusion clauses — must travel together, because retrieving three of five conditions is worse than retrieving none: the answer looks complete. Heading-less documents (transcripts, tickets, chat logs) make structure-aware splitting degrade to fixed-size, so detect structure quality per document and fall back deliberately. Semantic splitting thresholds tuned on one corpus produce pathological size distributions on another; always inspect the chunk-size histogram, watching for a long tail of tiny fragments or giant sections. Contextual prefixes can hallucinate the very context they add, so sample-audit them, especially where documents are near-identical versions differing in one number.</p>
+<p>Decision rules: if recall@k failures show subjectless fragments, then add heading paths or contextual prefixes before changing the embedding model. If failures show the right chunk retrieved but answers still wrong, then the reading term dominates — enlarge parents or return more surrounding context rather than shrinking chunks. If the corpus updates hourly or faster, then avoid per-chunk LLM calls in the ingestion path unless their gain is measured and large. If a content type has native structure (tables, code, clauses), then give it a dedicated splitter; one global size is a bug. If overlap exceeds about 20%, then check whether top-k is returning near-duplicates and crowding out diverse evidence. If a strategy change cannot be expressed as movement in recall, answer accuracy, and tokens per query on a golden set, then it is not yet a decision, only a preference.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Anthropic, Contextual Retrieval: https://www.anthropic.com/news/contextual-retrieval</li>
+<li>Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models: https://arxiv.org/abs/2409.04701</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Self-contained chunks: subject, conditions, heading path, metadata, ACLs.</li>
@@ -535,7 +570,7 @@ overlap: 10-20% for fixed-size; structure-aware uses heading context instead</co
 <li>Different content types, different strategies; tables/code stay intact.</li>
 </ul></article><nav class='pager'><a href='0250-document-ingestion-and-parsing.html'>&larr; Document ingestion and parsing</a><a class='next' href='0252-embeddings-selection-late-interaction.html'>Embeddings: selection &amp; late interaction &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

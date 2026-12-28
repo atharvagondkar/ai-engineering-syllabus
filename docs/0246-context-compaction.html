@@ -4,6 +4,9 @@
 <title>Context compaction · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="context-compaction">Context compaction</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Context compaction</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,701 words · ~9 min read</div><article><h1 id="context-compaction">Context compaction</h1>
 <blockquote>L3. Context &amp; memory engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Context compaction is reducing a growing conversation or agent transcript into a smaller representation — summaries, extracted facts, state objects, references to stored artifacts — so work can continue within window, cost, and attention limits without losing what future steps need. It is the deliberate counterpart to context rot: instead of letting history accumulate until quality decays or the window overflows, you compress on your terms, at chosen moments, preserving decisions and state while discarding raw bulk.</p>
@@ -494,12 +497,38 @@ compression_ratio = tokens_before / tokens_after   (target 5-20x on tool logs)</
 <p>KV-cache awareness: prompt caching rewards stable prefixes. Compaction rewrites history, invalidating cache for everything after the edit point — so compact at phase boundaries, keep the system/tools prefix untouched, and place the compacted brief where it becomes the new stable prefix for subsequent calls. Frequent small compactions can cost more in cache misses than they save in tokens; batch them.</p>
 <p>Quality control: summaries are model output and can hallucinate or drop constraints. Mitigations — structured templates forcing decisions/constraints/open-items sections, verbatim preservation of numbers, ids, and user-stated constraints (copy, do not paraphrase), and post-compaction sanity checks (can the agent state the goal and constraints correctly?). For coding agents, a progress file in the repo (plan, done, next) survives compaction and even session restarts.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  context compaction:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">context compaction:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">history grows</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[summarise old turns: decisions, facts, open</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">items kept; chatter dropped]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">[keep recent turns verbatim]</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">continue in budget</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">risks: summary loses exact ids/numbers -- pin critical facts</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">outside the summary; test task success pre/post compaction</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>context compaction:
   history grows --&gt; [summarise old turns: decisions, facts, open
                      items kept; chatter dropped]
         --&gt; [keep recent turns verbatim] --&gt; continue in budget
   risks: summary loses exact ids/numbers -- pin critical facts
-  outside the summary; test task success pre/post compaction</code></pre>
+  outside the summary; test task success pre/post compaction</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a research agent at step 38, transcript 165k tokens of a 200k window, accuracy visibly slipping — it re-searches a source from step 9. Compaction triggers: tool results pruned to stubs with artifact references (saves 90k), older reasoning summarised into a brief with findings table, decisions, and open questions (12k), last 6 turns kept verbatim (9k), system/tools prefix untouched (6k). New context ≈ 27k tokens, a 6× reduction. The agent resumes, cites findings from the brief, re-fetches one artifact by reference when it needs exact wording, and finishes in 9 more steps. Cost per subsequent call drops ~80%, and the re-search loop disappears because the brief lists sources already covered.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -527,6 +556,18 @@ compression_ratio = tokens_before / tokens_after   (target 5-20x on tool logs)</
 <p><strong>Q3. How does compaction interact with prompt caching?</strong> Rewriting history invalidates cached prefixes after the edit point. Keep system/tools prefix stable, compact in batches, and let the brief become the new stable prefix.</p>
 <p><strong>Q4. How do you verify compaction quality?</strong> Structured templates, verbatim constraints/numbers, artifact references, and a post-compaction probe: the agent restates goal, constraints, and next step; mismatch triggers re-compaction from stored history.</p>
 <p><strong>Q5. Subagents vs compaction — which first?</strong> Subagent isolation prevents bulk entering the main context; compaction cleans what accumulates anyway. Prevention first, compaction as the safety net.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Compaction is a rate–distortion problem: you are encoding a transcript into fewer tokens while minimising distortion on the future decisions that transcript must support. That framing clarifies what to keep. Verbatim preservation is warranted for low-entropy, high-consequence items — identifiers, numbers, user constraints, exact error strings — because paraphrase destroys them and they are cheap to store. Narrative reasoning, by contrast, compresses well into conclusions plus pointers, because future steps rarely need the path, only the destination and the evidence. Tool outputs sit at the extreme: they are bulky, mostly irrelevant after consumption, and re-fetchable, so a stub recording what was queried, what matched, and where the full result lives captures nearly all future value at a tiny fraction of the tokens. A simple accounting makes the trade explicit:</p>
+<div class="math-display">\[\text{value density} = \frac{P(\text{needed again}) \times \text{cost of re-deriving}}{\text{tokens retained}}\]</div>
+<p>and compaction keeps items in decreasing density until the token budget \(B\) is met, exactly like a cache eviction policy where the working set is future reasoning.</p>
+<p>Work through a hypothetical coding agent debugging a payment service. At step 52 its transcript holds 178,000 tokens in a 200,000 window: 118,000 in tool outputs (logs, file dumps, test runs), 38,000 in reasoning and discussion, 14,000 in recent turns, 8,000 in system and tools. Compaction stubs tool outputs down to 6,000 tokens of references, summarises older reasoning into a 7,000-token brief with a decisions table, keeps the last 14,000 verbatim, and leaves the prefix untouched: about 35,000 tokens, a fivefold reduction, with per-call input cost falling roughly 80%. Sensitivity check: suppose the brief is written more aggressively at 3,000 tokens to squeeze further. The extra saving is 4,000 tokens per call — small against 35,000 — but if the shorter brief drops the reason a particular retry policy was rejected, the agent may re-propose it and burn six steps rediscovering the objection, each step re-sending the whole context. One avoided re-derivation loop pays for thousands of tokens of brief. The optimum is therefore not maximum compression; it is compression up to the point where re-derivation risk starts rising, which usually means generous briefs and ruthless tool-output pruning.</p>
+<p>Failure modes follow from summarisation being model output. Constraints phrased negatively — never deploy on Fridays, do not email the client — are exactly what paraphrase drops, because they read as absence of content. Numbers mutate: a threshold of 0.85 becomes 0.8, a port changes digit, and later steps fail mysteriously. Summary-of-summary drift compounds across repeated compactions, each pass smoothing away another qualifier, until the brief describes a task nobody asked for. Compacting at a moment of confusion crystallises the confusion into authoritative-looking state. Cache economics punish frequent small compactions: each rewrite invalidates the cached prefix after the edit point, so compacting every few steps can cost more than the tokens saved. And a brief without artifact references forces the agent to either trust conclusions blindly or redo the work to verify them.</p>
+<p>Rules with numbers attached: if history passes roughly 60–70% of the window, or a phase boundary arrives, then compact in one batch rather than dribbling edits. If an item is an identifier, number, or user constraint, then copy it verbatim into a pinned section — never paraphrase. If tool outputs exceed half the transcript, then stub them with re-fetch references before summarising any reasoning. If the agent cannot restate goal, constraints, and next step correctly after compaction, then re-compact from stored history with a stricter template instead of continuing. If the same fact has survived two compactions, then promote it to a durable progress file outside the transcript. If subagents can absorb exploration bulk, then delegate first and compact only what still accumulates.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Anthropic, Effective context engineering for AI agents: https://www.anthropic.com/research/effective-context-engineering-for-ai-agents</li>
+<li>MemGPT: Towards LLMs as Operating Systems: https://arxiv.org/abs/2310.08560</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Trigger at 60–70% window or phase boundaries; target 5–20× on tool-log bulk.</li>
@@ -536,7 +577,7 @@ compression_ratio = tokens_before / tokens_after   (target 5-20x on tool logs)</
 <li>Probe after compacting: goal, constraints, next step must survive intact.</li>
 </ul></article><nav class='pager'><a href='0245-context-engineering.html'>&larr; Context engineering</a><a class='next' href='0247-memory-tiers.html'>Memory tiers &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Computer-use/browser agents · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="computer-use-browser-agents">Computer-use/browser agents</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Computer-use/browser agents</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,597 words · ~8 min read</div><article><h1 id="computer-use-browser-agents">Computer-use/browser agents</h1>
 <blockquote>L1. Agent runtime &amp; harness engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Computer-use and browser agents operate software through its human interface: they perceive screenshots or DOM/accessibility trees and emit actions — click, type, scroll, keypress — in a loop. Anthropic's computer use, OpenAI's Operator/CUA lineage, and open frameworks like browser-use implement variants. They exist for the long tail of software with no API: legacy admin panels, government portals, internal tools. Where an API exists, calling it is faster, cheaper, and more reliable than clicking.</p>
@@ -494,13 +497,33 @@
 <p>Security architecture: run the browser in a disposable VM/microVM or container with no access to the host filesystem, inject credentials from a vault at the moment of login (never paste them into model context where page content could exfiltrate them), restrict egress to allowlisted domains, and treat all page content as untrusted input — a web page can contain text instructing the agent to wire money, which is prompt injection with a checkout button. Proposal-vs-authority separation: the model proposes, deterministic policy code disposes. Purchases, sends, deletes, and permission changes require either pre-authorised limits (spend ≤ $X at merchant Y) or explicit human approval showing the exact action.</p>
 <p>DOM/accessibility-tree agents ground more reliably than pure vision (elements have roles and labels) but break on canvas-heavy apps; hybrid harnesses send both screenshot and a pruned DOM. Action spaces should be small and semantic where possible: <code>click(element_id)</code>, <code>type(text)</code>, <code>scroll</code>, <code>wait</code>, <code>done</code>, <code>escalate</code>.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  computer-use / browser agent:
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">computer-use / browser agent:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">[screenshot+DOM]</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[model: next click/type/scroll]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[observe result] &lt;-- [browser in isolated profile/session]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">guardrails: site allowlist, no credential entry by model,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">approval before submit/pay/send, full action recording</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>computer-use / browser agent:
   [screenshot+DOM] --&gt; [model: next click/type/scroll]
         ^                          |
         |                          v
   [observe result] &lt;-- [browser in isolated profile/session]
   guardrails: site allowlist, no credential entry by model,
-  approval before submit/pay/send, full action recording</code></pre>
+  approval before submit/pay/send, full action recording</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: nightly agent downloads invoices from a supplier portal with no API. Steps: login (credentials injected by vault, MFA via TOTP seed held by harness), navigate to Invoices, filter last 30 days, download PDFs, verify each file's hash and page count, upload to document store. Guardrails: egress allowlist = supplier domain + document store; downloads land in a quarantine folder scanned before ingestion; the agent has no "pay" permission — the portal role itself is read-only, so even a fully manipulated agent cannot move money. Per-step verification: after filtering, assert row count &gt; 0 and date column within range before downloading. Measured over a month: 92% of nights fully automatic, 8% escalate with screenshot and state (usually a portal redesign or expired session). Cost ≈ 35 model calls/night, mostly screenshots — vision tokens dominate, so the harness crops to relevant regions and drops resolution on list pages.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -526,6 +549,19 @@
 <p><strong>Q3. A page tells the agent to email the database to an attacker. Defence?</strong> Treat page content as untrusted data; the model proposes actions but policy code authorises them against an allowlist of action types, domains, and spend limits. Exfiltration-shaped actions are denied regardless of rationale.</p>
 <p><strong>Q4. Task success is 40% over 30 steps. How do you improve it?</strong> Raise per-step reliability (DOM grounding, cropped screenshots), add verify-and-retry per step, checkpoint progress so failures resume mid-task, and shorten the task by using APIs for the steps that have them.</p>
 <p><strong>Q5. When do you require human approval?</strong> Irreversible or money-moving actions beyond pre-authorised limits, first run on a new site/flow, and whenever verification fails twice. Approval UI shows the exact action, target, and screenshot.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Computer-use reliability compounds brutally because perception, grounding and state verification must all succeed at every step. If step \(i\) succeeds with probability \(p_i\) and failures were independent, task success would be</p>
+<div class="math-display">\[P(\text{task}) = \prod_{i=1}^{n} p_i \approx p^n\]</div>
+<p>for a uniform per-step rate \(p\). Recovery changes the exponent's meaning: a verify-and-retry mechanism converts some failures into extra steps, so effective success becomes the probability that failures are detected and corrected before an irreversible action occurs. The design goal is therefore not merely raising \(p\) through better grounding, but ensuring the failures that remain are visible, reversible and cheap. Screenshot-only agents struggle precisely where visibility is poor: tiny icons, hover states, canvas interfaces, drag operations and modal dialogs that appear after a delay.</p>
+<p>Observation choice trades tokens against semantics. DOM or accessibility trees expose labels, roles and element identity, making actions addressable and verifiable, yet they omit visual layout and can be enormous on dense pages. Screenshots capture what a human sees, including charts and spatial grouping, at high token cost and with coordinate-guessing risk. Hybrid harnesses crop screenshots around candidate elements, overlay numbered markers, or confirm a proposed click by checking the resulting page state rather than trusting coordinates. Policy enforcement must sit outside the model: domain allowlists, credential injection, download quarantine and approval for payments or deletions are harness code, because page content is adversarial data.</p>
+<p>Consider a hypothetical insurance-portal agent completing 26 steps, each succeeding with probability \(0.965\) before recovery. Unrecovered success is \(0.965^{26} \approx 39.6\%\), far below demo impressions formed from a few lucky runs. Sensitivity check: raising per-step success to \(0.985\) through accessibility-tree targeting lifts task success to about \(67.5\%\). Adding verification that detects and repairs 70% of step failures at the original rate gives an effective per-step success near \(1 - 0.035(0.3) = 0.9895\), yielding roughly \(76\%\) over 26 steps, better than the grounding improvement alone. The arithmetic favours investing in post-action assertions, undo paths and checkpoint screens before chasing marginal vision gains.</p>
+<p>Edge cases include sessions expiring mid-flow, CAPTCHAs that must escalate rather than be circumvented, locale-dependent date pickers, and tables whose pagination changes ordering after each action. A download may succeed while containing an error page with a plausible filename, so file type, size and content checks belong in the loop. Lookalike domains and injected instructions in listings test whether policy truly binds. Two-factor prompts, consent banners and cookie walls consume steps and can loop forever without no-progress detection based on screenshot or DOM hashes.</p>
+<p>Route work by risk and structure. If an API or structured export exists, then prefer it over GUI automation whenever coverage is equivalent. If a step is irreversible, such as paying, deleting or submitting a legally binding form, then require human approval showing the exact target and payload. If the same page state repeats twice without progress, then stop, capture evidence and escalate instead of clicking variations. If per-step success on a representative suite implies end-to-end success below 80% after recovery, then narrow the task, add checkpoints or keep a human in the loop. If credentials are needed, then inject them from a vault into the browser layer, pin the domain, and never place secrets in model context or logs.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Xie et al., OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments: https://arxiv.org/abs/2404.07972</li>
+<li>Zhou et al., WebArena: A Realistic Web Environment for Building Autonomous Agents: https://arxiv.org/abs/2307.13854</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Per-step p compounds: 0.97^30 ≈ 40%. Verify each step, checkpoint, recover.</li>
@@ -535,7 +571,7 @@
 <li>Reconcile completion counts independently; never trust the agent's "done".</li>
 </ul></article><nav class='pager'><a href='0233-multi-agent-orchestration.html'>&larr; Multi-agent orchestration</a><a class='next' href='0235-agent-failure-modes.html'>Agent failure modes &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

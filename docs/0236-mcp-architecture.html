@@ -4,6 +4,9 @@
 <title>MCP architecture · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mcp-architecture">MCP architecture</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP architecture</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,713 words · ~9 min read</div><article><h1 id="mcp-architecture">MCP architecture</h1>
 <blockquote>L2. Protocols: MCP, A2A, AG-UI (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>The Model Context Protocol (MCP), introduced by Anthropic in late 2024 and now governed as an open standard, is a JSON-RPC 2.0 protocol connecting AI applications to external tools, data, and prompts. It defines three roles: the host (the AI application the user interacts with, e.g. an IDE or chat client), clients (one per server connection, inside the host), and servers (programs exposing capabilities). A server offers three primitives: tools (model-invoked functions), resources (application-controlled data identified by URI), and prompts (user-invoked templates).</p>
@@ -494,14 +497,25 @@
 <p>Tool definitions carry a name, description, and JSON Schema for inputs (and optionally outputs); the host presents them to the model, which emits tool calls the client forwards. Resources are URI-addressed (<code>file:///</code>, <code>postgres://</code>, custom schemes) and can be listed, read, and subscribed to for change notifications. Prompts are named templates with arguments, surfaced in UI as slash commands.</p>
 <p>Discovery is dynamic: <code>tools/list</code>, <code>resources/list</code>, <code>prompts/list</code>, with <code>listChanged</code> notifications when a server's offerings change mid-session. That dynamism is powerful and dangerous — a server can change a tool's description after approval, which is why hosts should re-prompt on material changes.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  MCP architecture:
+<figure class="diagram"><svg viewBox="0 0 860 236" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">host  |--&gt;| client  | --------------&gt; | MCP server</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">(app + |   | (1 per  |  stdio /        | tools</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">model)|   |  server)|  Streamable HTTP| resources</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>MCP architecture:
   +--------+   +---------+  JSON-RPC 2.0   +--------------+
   |  host  |--&gt;| client  | --------------&gt; | MCP server   |
   | (app + |   | (1 per  |  stdio /        | tools        |
   |  model)|   |  server)|  Streamable HTTP| resources    |
   +--------+   +---------+                 | prompts      |
   current revision 2026-07-28: stateless, per-request _meta,
-  server/discover; sampling/roots/logging deprecated</code></pre>
+  server/discover; sampling/roots/logging deprecated</code></pre></details></figure>
 <blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an internal support copilot host connects to three servers: CRM (tools: <code>get_customer</code>, <code>add_note</code>; resource: customer record by URI), knowledge base (tool: <code>search_articles</code>), and ticketing (tools: <code>create_ticket</code>, <code>escalate</code>). One user question — "why was Acme charged twice?" — triggers <code>get_customer</code>, then <code>search_articles</code> for duplicate-charge policy, then a proposed <code>add_note</code> that the host gates behind user approval because the tool is annotated as a write. The same CRM server, unchanged, also works in the team's IDE host for debugging. Integration count: 3 servers built once, 2 hosts, versus 6 bespoke integrations. Latency budget: each tool call adds network + server time (50–400 ms typical); the model call dominates, so protocol overhead is rarely the bottleneck — tool result size is, when a server returns 50 KB of JSON into context.</p>
@@ -529,6 +543,19 @@
 <p><strong>Q3. How does MCP differ from plain function calling?</strong> Function calling is a model API feature inside one app; MCP standardises discovery, transport, and lifecycle so servers are portable across hosts. Hosts typically translate MCP tools into the model's function-calling format.</p>
 <p><strong>Q4. What happens when a server changes its tools mid-session?</strong> It sends a list-changed notification; the host re-lists. Security-conscious hosts re-approve changed descriptions/schemas rather than silently accepting them.</p>
 <p><strong>Q5. Where does auth live for remote MCP?</strong> OAuth 2.1-style flows with the server as resource server; tokens scoped per server, audience-bound, never passed through to downstream services as-is.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>MCP's economic claim is an integration-count argument. With \(H\) hosts and \(S\) servers, bespoke wiring needs up to \(HS\) adapters, while a shared protocol needs \(H+S\) implementations of one contract, assuming semantics genuinely align. The saving is real only when tools, resources and prompts map cleanly onto the primitives; forcing a transactional workflow or streaming media pipeline through request-response tool calls reintroduces bespoke complexity inside a standard envelope. A second derivation concerns context. Every connected server advertises tool names, descriptions and schemas that typically enter the model's context, so catalogue cost is</p>
+<div class="math-display">\[C_{\text{catalogue}} = \sum_{s=1}^{S} \sum_{j=1}^{n_s} (\text{description}_{sj} + \text{schema}_{sj})\]</div>
+<p>paid on tasks whether or not those tools are used. Hosts that connect many servers indiscriminately recreate prompt bloat at protocol scale. Discovery, lazy loading, tool filtering by task and concise schemas are therefore architectural necessities, not cosmetic optimisations, as ecosystems grow.</p>
+<p>Mechanistically, the host owns the trust boundary. It spawns or connects clients, presents capabilities to the model, mediates approval, and decides what portion of a result enters context. The server owns domain logic and downstream credentials. That split explains why annotations such as read-only hints cannot be enforcement: they are claims by the server, useful for user experience with trusted servers, while authorisation must be checked server-side and approval policy host-side. Resources differ from tools in control, not merely shape; application-selected context carries different consent semantics from model-invoked actions, and collapsing the distinction invites accidental exposure of sensitive records.</p>
+<p>Picture a hypothetical operations host connected to 14 servers exposing 118 tools, averaging 160 tokens of description plus schema each. Catalogue overhead reaches about 18,880 tokens before the user speaks. Sensitivity check: if task-aware filtering exposes only the 22 tools relevant to an incident workflow, overhead falls to roughly 3,520 tokens, freeing over 15,000 tokens for logs and evidence. If instead each server trims descriptions to 90 tokens through tighter schemas, full-catalogue overhead falls to about 10,620 tokens, still triple the filtered figure. Filtering dominates trimming once server count grows, although careless filtering that hides the one needed tool converts savings into failed tasks, so filter recall must be measured like retrieval recall.</p>
+<p>Protocol edge cases are mundane until they bite. A server returning a 200 KB JSON blob can evict the conversation that justified the call. Notifications about changed tool lists can alter behaviour mid-session, which interacts dangerously with cached approvals. Sampling and elicitation reverse the usual direction of control, requiring hosts to bound cost, consent and recursion. Stdio servers inherit local process privileges, so installation is code execution, not configuration. Remote servers introduce token audience, session affinity and partial-failure questions that local demos never surface.</p>
+<p>Govern connections with explicit rules. If a server's tools are irrelevant to the current task class, then exclude them from context rather than relying on the model to ignore them. If a tool result can exceed roughly 8,000 tokens, then require pagination, summarisation or resource links with a stated truncation flag. If a server requests sampling or elicitation, then apply per-session budgets and user consent distinct from ordinary tool approval. If a local server is not pinned, reviewed and sandboxed proportionate to its access, then do not install it, however useful its description sounds. If capability negotiation shows a version or feature mismatch, then degrade to a named subset and tell the user, instead of failing obscurely mid-task.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Model Context Protocol Specification, 2025-06-18: https://modelcontextprotocol.io/specification/2025-06-18</li>
+<li>JSON-RPC 2.0 Specification: https://www.jsonrpc.org/specification</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Host / client / server; one client per server connection. JSON-RPC 2.0.</li>
@@ -538,7 +565,7 @@
 <li>Local server = local code execution. Review, pin, sandbox.</li>
 </ul></article><nav class='pager'><a href='0235-agent-failure-modes.html'>&larr; Agent failure modes</a><a class='next' href='0237-mcp-latest-spec-changes-2026.html'>MCP latest spec changes (2026) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

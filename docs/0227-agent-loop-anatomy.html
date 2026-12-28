@@ -4,6 +4,9 @@
 <title>Agent loop anatomy · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-loop-anatomy">Agent loop anatomy</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Agent loop anatomy</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,556 words · ~8 min read</div><article><h1 id="agent-loop-anatomy">Agent loop anatomy</h1>
 <blockquote>L1. Agent runtime &amp; harness engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>The agent loop is the repeating cycle at the heart of every agent system: assemble context, call the model, parse its decision (answer, tool call, or delegation), validate and execute, append the observation, and repeat until a termination condition fires. Anatomy means knowing each stage's responsibilities, failure modes and control points — because production agent quality is determined less by the model than by how the loop is engineered around it.</p>
@@ -506,13 +509,33 @@ while not done(state) and steps &lt; max_steps and cost &lt; budget:
 escalate(state)  # graceful exit with summary + trace</code></pre>
 <p>State management choices matter: full history vs summarised state vs structured scratchpad; persistence across sessions; checkpointing for resume after crashes or human approval waits. Observability: trace every iteration with context size, decision, validation outcome, tool latency/cost — the loop is where debugging happens.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  agent loop anatomy:
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">agent loop anatomy:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">[observe: context+state]</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[model: decide next action]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[append result to state] &lt;-- [harness: validate, approve?,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">execute tool, enforce caps]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">exit: verifier says done | cap hit | human stops | error budget</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>agent loop anatomy:
   [observe: context+state] --&gt; [model: decide next action]
         ^                              |
         |                              v
   [append result to state] &lt;-- [harness: validate, approve?,
                                  execute tool, enforce caps]
-  exit: verifier says done | cap hit | human stops | error budget</code></pre>
+  exit: verifier says done | cap hit | human stops | error budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical debugging story: a research agent intermittently loops, calling the same search tool 20+ times and burning $3 per task. Traces show the loop stage at fault: observation handling truncates search results to 200 characters, cutting off the key finding, so the model reasonably searches again with slightly different queries; repeated-action detection only catches identical calls. Fixes at three stages: observation summarisation preserving findings with citations (context assembly), a progress tracker in state listing questions answered vs open (state management), and a soft budget warning injected at 70% of step limit telling the model to synthesise now (termination design). Loop rate falls from 18% to 2% of tasks, median cost from $0.84 to $0.31, answer quality unchanged. The model never changed — the loop did.</p>
 <p>Loop variants deserve explicit comparison in design reviews. A reactive loop decides step by step and adapts well but can wander; a plan-first loop commits to steps upfront, enabling human plan review and parallel execution, but replanning logic is needed when reality diverges. Reflection loops add a critic pass after each action or at completion, trading cost for error detection. Sub-agent delegation turns one loop into a tree, gaining parallelism and context isolation while multiplying coordination and failure modes. The right choice depends on task length, verifiability and cost of error, and mature harnesses mix them: deterministic nodes for known steps, reactive loops for exploration, reflection before irreversible actions. Naming the variant and justifying it signals deliberate design rather than framework default.</p>
@@ -541,6 +564,19 @@ escalate(state)  # graceful exit with summary + trace</code></pre>
 <li><strong>Where does safety live in the loop?</strong> Validation/authorisation stage in deterministic code, approval gates, sandboxing, provenance tagging of observations.</li>
 <li><strong>How do you debug a misbehaving agent?</strong> Per-iteration traces: context, decision, validation, tool result, cost; identify the stage at fault before touching prompts.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>An agent loop is best modelled as a noisy state machine whose context is rewritten at every turn. Write the state after step \(t\) as \(s_t\), the observation returned by a tool as \(o_t\), and the harness transformation that compresses, truncates or annotates that observation as \(f(o_t)\). Then \(s_{t+1}=g(s_t, f(o_t))\), and the next action is sampled from a policy conditioned on \(s_{t+1}\). This decomposition separates three faults that are often conflated. A bad action may reflect a weak policy, a lossy \(f\) that deleted the decisive evidence, or a state representation \(g\) that buried a constraint under thousands of irrelevant tokens. Debugging therefore starts by replaying one trace and asking, at the first wrong step, whether the needed fact was present, salient and still believed. If it was absent, fix retrieval or observation handling; if present but ignored, fix ordering, summarisation or instruction hierarchy; only then consider changing models.</p>
+<p>Cost growth supplies a second derivation. Suppose each iteration appends an average of \(a\) tokens and the whole history is resent, with input price \(p\) per token. Cumulative input tokens over \(n\) steps grow approximately as</p>
+<div class="math-display">\[T(n) \approx n s_0 + a\frac{n(n-1)}{2}\]</div>
+<p>for initial context \(s_0\), because early observations are paid for again on every later call. Prompt caching softens the constant, not the quadratic shape, and latency follows a similar accumulation when tool results are verbose. This is why apparently harmless 4,000-token observations become the dominant expense in long research or debugging runs, and why summarising into a compact findings ledger can beat a cheaper model.</p>
+<p>Take a hypothetical procurement agent comparing supplier quotes. It runs a median of 14 steps, starts with 3,000 tokens, appends 2,500 tokens per step, and pays $$3$ per million input tokens without caching. The formula gives $14(3000)+2500(91)=269{,}500$ input tokens, about $$0.81$ before output charges. Sensitivity check: halving each observation to 1,250 tokens through structured extraction cuts cumulative input to $42{,}000+113{,}750=155{,}750$ tokens, saving roughly 42%, whereas cutting steps from 14 to 12 at the original verbosity saves only about 26%. Observation discipline is therefore the stronger lever in this regime. If caching discounts repeated prefixes by 90%, absolute savings shrink, yet ranking verbose tools by marginal information per token remains useful.</p>
+<p>Pathological loops have signatures worth instrumenting separately. Exact-repeat detection misses paraphrased searches, so hash the semantic intent plus normalised arguments rather than raw strings. A model may alternate between two tools, each undoing the other's premise, which appears as a period-two cycle in state hashes. Tool errors phrased as success payloads teach the policy to continue on false premises. Parallel calls can race when one call depends on another's identifier, producing retries that look like reasoning failures. Termination based solely on step count also fails when each step is cheap but useless, or when a nearly finished task needs one verification call beyond an arbitrary cap.</p>
+<p>Decision rules should bind budgets to progress, not merely elapsed effort. If three consecutive steps add no new verified fact, completed sub-goal or changed artefact, then force synthesis, replanning or escalation instead of another exploratory call. If cumulative context exceeds 60% of the window before half the sub-goals are closed, then compact into a ledger preserving citations, constraints and open questions. If a write tool times out, then query its status or replay with the same idempotency key; never issue a fresh write blindly. If malformed tool arguments occur twice for the same schema, then constrain decoding or simplify the schema rather than adding another apologetic prompt paragraph. If projected remaining cost exceeds the task's value threshold, then return partial results with explicit gaps instead of silently consuming the full allowance.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Yao et al., ReAct: Synergizing Reasoning and Acting in Language Models: https://arxiv.org/abs/2210.03629</li>
+<li>Anthropic, Building Effective Agents: https://www.anthropic.com/engineering/building-effective-agents</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Loop stages: assemble → call → parse → validate → execute → observe → terminate-check.</li>
@@ -550,7 +586,7 @@ escalate(state)  # graceful exit with summary + trace</code></pre>
 <li>Trace every iteration — loop bugs are the common case.</li>
 </ul></article><nav class='pager'><a class='next' href='0228-harness-engineering.html'>Harness engineering &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

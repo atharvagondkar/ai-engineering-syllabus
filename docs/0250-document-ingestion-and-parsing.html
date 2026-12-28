@@ -4,6 +4,9 @@
 <title>Document ingestion and parsing · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="document-ingestion-and-parsing">Document ingestion and parsing</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Document ingestion and parsing</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,645 words · ~8 min read</div><article><h1 id="document-ingestion-and-parsing">Document ingestion and parsing</h1>
 <blockquote>L4. RAG &amp; retrieval engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Document ingestion and parsing is the pipeline that turns source material — PDFs, Office files, HTML, wikis, tickets, databases — into clean, structured, metadata-rich text ready for chunking and indexing in a retrieval system. It covers layout-aware parsing, table extraction, OCR for scanned pages, deduplication, metadata and permission capture, and the update/delete lifecycle that keeps the index synchronised with sources. Retrieval quality is capped by ingestion quality: text that parsing mangled or dropped cannot be retrieved, however good the embeddings.</p>
@@ -493,12 +496,41 @@ quality gates: empty-text rate, OCR confidence, table-parse success, language mi
 <p>Freshness is a design parameter: define per-source SLOs (support articles within 15 minutes, contracts nightly), implement incremental sync rather than full re-crawls, and reconcile counts (source documents vs indexed documents) on a schedule — silent sync breakage is the top cause of "the bot answered from last year's policy". Permission-aware indexing stores ACLs on every chunk and filters at query time by the requester's identity; post-filtering top-k results after retrieval both leaks counts and starves results, so filter inside the search where the store supports it.</p>
 <p>Tables deserve special handling: extract as structured rows or markdown with headers repeated, keep table title/caption attached, and consider indexing row-level chunks for lookup-style questions. Figures and charts: caption extraction or vision-model descriptions, indexed as text with page references.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  document ingestion:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">document ingestion:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">sources (PDF/HTML/office/scans)</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[parse: text, tables, layout]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[clean + metadata: source, date, ACL, version]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="290" text-anchor="middle">[chunk]</text>
+<line class="dg-arrow" x1="258" y1="286" x2="306" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[embed]</text>
+<line class="dg-arrow" x1="554" y1="286" x2="602" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="290" text-anchor="middle">[index]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">failures hide here: bad OCR, lost tables, stale versions indexed</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">alongside new; keep raw + parsed for reprocessing</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>document ingestion:
   sources (PDF/HTML/office/scans) --&gt; [parse: text, tables, layout]
         --&gt; [clean + metadata: source, date, ACL, version]
         --&gt; [chunk] --&gt; [embed] --&gt; [index]
   failures hide here: bad OCR, lost tables, stale versions indexed
-  alongside new; keep raw + parsed for reprocessing</code></pre>
+  alongside new; keep raw + parsed for reprocessing</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a bank's policy RAG over 12,000 PDFs and wiki pages. Audit finds 9% of PDFs are scanned images indexed as near-empty text, tables in fee schedules parse into scrambled columns, and deleted circulars remain searchable. Fixes: OCR fallback triggered when extracted text &lt; 100 chars/page (recovers the 9%, OCR confidence logged, low-confidence pages flagged); layout parser for tables with header repetition (fee-table questions accuracy 52% → 88% in eval); source-sync with tombstones and nightly reconciliation (source vs index counts, alert on drift &gt; 0.5%); ACLs captured per document and enforced as query filters (a red-team test with a junior-role account retrieves zero restricted chunks). Overall answer accuracy on the golden set rises from 68% to 87% before any model or embedding change.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -525,6 +557,18 @@ quality gates: empty-text rate, OCR confidence, table-parse success, language mi
 <p><strong>Q3. How do you handle tables and scanned docs?</strong> Layout-aware parsing with header repetition and row-level chunks for tables; OCR fallback on low-text pages with confidence logging and quality gates.</p>
 <p><strong>Q4. Permission-aware search design?</strong> Capture ACLs at ingestion onto every chunk, filter inside the search by requester identity, test with restricted accounts. Never rely on the model to withhold retrieved text.</p>
 <p><strong>Q5. Deduplication strategy?</strong> Exact content hash for identical files, near-duplicate detection for versions/copies, canonical-source preference in ranking, and version stamps so updates replace rather than accumulate.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Ingestion quality caps retrieval quality through a simple multiplicative chain. For a fact to be answerable, its document must be synced, its page parsed into usable text, its table structure preserved if the fact lives in a table, and its chunk indexed with correct permissions. If those stages succeed with probabilities \(s_1, s_2, s_3, s_4\) for a given fact, the ceiling on answer accuracy for that fact is their product:</p>
+<div class="math-display">\[P(\text{answerable}) \le \prod_i s_i\]</div>
+<p>No embedding model or reranker can exceed that ceiling, because retrieval cannot return text that never entered the index in recognisable form. This is why ingestion audits precede model work: measuring empty-text rate, table-parse success, sync lag, and ACL correctness estimates each \(s_i\), and the smallest factor is where money should go. Near-duplicate detection has its own arithmetic — MinHash signatures estimate Jaccard similarity between document shingle sets, letting you flag probable duplicates at scale without pairwise comparison — but the decision it feeds is canonicalisation: which copy is authoritative, and do the others get suppressed or merely demoted?</p>
+<p>Quantify with a hypothetical legal-research corpus of 60,000 contracts averaging 18 pages. An audit samples 400 documents and finds 6% of pages are scanned images yielding near-empty text, table extraction mangles about 25% of fee and liability tables, and 3% of documents in the index were deleted or superseded at source. For a fact inside a scanned exhibit table, the ceiling is roughly \(0.94 \times 0.75 \approx 0.71\) before retrieval even starts — and that assumes sync and permissions are perfect. Fixes priced against the ceiling: OCR fallback on low-text pages lifts the first factor to about 0.995; a layout-aware parser lifts table success to about 0.93; together the ceiling rises to roughly 0.925, a 21-point gain available nowhere else in the stack. Sensitivity check: if instead the team spends the same budget on a better embedding model that improves retrieval recall on indexed text from 0.88 to 0.92, end-to-end fact coverage moves from \(0.71 \times 0.88 \approx 0.62\) to \(0.71 \times 0.92 \approx 0.65\) — three points, because the ingestion ceiling multiplies everything downstream. Order of investment is not a matter of taste; the product formula decides it.</p>
+<p>Edge cases lurk in formats and lifecycles. Password-protected or rights-managed PDFs parse as empty and need explicit handling rather than silent indexing. Multi-column layouts read across columns produce grammatically plausible nonsense that embeddings happily index. Footnotes and endnotes detach from the clauses they qualify, so a retrieved chunk states a rule without its exception. Documents updated in place with the same identifier defeat naive change detection unless content hashes are compared. ACLs captured at ingestion go stale when permissions change at source; permission sync needs its own freshness budget, tighter than content sync. Language detection misfires on short or mixed-language documents, routing them to the wrong analyser. Embedded spreadsheets and attachments inside PDFs and emails are invisible to page-level parsers unless explicitly extracted.</p>
+<p>Operational thresholds: if empty or low-text pages exceed roughly 1–2% for a source, then OCR fallback and parser investigation come before any retrieval tuning. If table-bearing documents drive a meaningful share of questions, then require layout-aware parsing with header repetition and measure table-question accuracy separately. If source-versus-index count drift exceeds about 0.5%, then alert and reconcile, because silent sync breakage compounds. If permission changes are not reflected within minutes for sensitive corpora, then treat ACL sync as a security bug, not a freshness preference. If near-duplicates exceed a few percent of the corpus, then canonicalise before indexing so top-k is not five copies of one document. If a parser upgrade is proposed, then re-run ingestion quality gates on a sampled audit set and compare ceilings, not just downstream vibes.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Docling Technical Report: https://arxiv.org/abs/2408.09869</li>
+<li>Apache Tika project: https://tika.apache.org/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Parse layout-aware; OCR fallback on low-text pages; tables keep headers and captions.</li>
@@ -534,7 +578,7 @@ quality gates: empty-text rate, OCR confidence, table-parse success, language mi
 <li>Monitor empty-text rate, OCR confidence, freshness lag per source.</li>
 </ul></article><nav class='pager'><a href='0249-prompt-engineering-in-production.html'>&larr; Prompt engineering in production</a><a class='next' href='0251-chunking-contextual-structure-aware.html'>Chunking: contextual &amp; structure-aware &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

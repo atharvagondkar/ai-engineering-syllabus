@@ -4,6 +4,9 @@
 <title>Project 2 — Production RAG assistant · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="project-2-production-rag-assistant">Project 2 — Production RAG assistant</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Project 2 — Production RAG assistant</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,614 words · ~8 min read</div><article><h1 id="project-2-production-rag-assistant">Project 2 — Production RAG assistant</h1>
 <blockquote>Builder project ladder (portfolio evidence, in order)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Project 2 is building a retrieval-augmented generation assistant over a real document corpus — product docs, policies, manuals — with chunking, hybrid retrieval, reranking, cited answers, access control, evaluation and observability. It demonstrates the most deployed LLM architecture end-to-end, including the parts demos skip: ingestion pipelines, freshness, ACL filtering, hallucination measurement and cost/latency budgets.</p>
@@ -498,11 +501,47 @@
       -&gt; assemble context -&gt; generate with citations -&gt; verify citations</code></pre>
 <p>Stretch: semantic cache, query routing (small vs large model), freshness SLA monitoring, feedback-driven eval set growth.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  Project 2: production RAG assistant
+<figure class="diagram"><svg viewBox="0 0 860 414" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Project 2: production RAG assistant</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="122" text-anchor="middle">corpus</text>
+<line class="dg-arrow" x1="258" y1="118" x2="306" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[ingest/chunk/embed]</text>
+<line class="dg-arrow" x1="554" y1="118" x2="602" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="122" text-anchor="middle">[vector+keyword index, ACLs]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="187" width="122" height="40" rx="10"/>
+<text class="dg-text" x="75" y="212" text-anchor="middle">query</text>
+<line class="dg-arrow" x1="140" y1="207" x2="188" y2="207" marker-end="url(#ah)"/>
+<rect class="dg-node" x="192" y="187" width="122" height="40" rx="10"/>
+<text class="dg-text" x="252" y="212" text-anchor="middle">[retrieve]</text>
+<line class="dg-arrow" x1="317" y1="207" x2="365" y2="207" marker-end="url(#ah)"/>
+<rect class="dg-node" x="369" y="187" width="122" height="40" rx="10"/>
+<text class="dg-text" x="430" y="212" text-anchor="middle">[rerank]</text>
+<line class="dg-arrow" x1="495" y1="207" x2="543" y2="207" marker-end="url(#ah)"/>
+<rect class="dg-node" x="547" y="182" width="122" height="50" rx="10"/>
+<text class="dg-text" x="608" y="203" text-anchor="middle">[LLM +</text>
+<text class="dg-text" x="608" y="220" text-anchor="middle">citations]</text>
+<line class="dg-arrow" x1="672" y1="207" x2="720" y2="207" marker-end="url(#ah)"/>
+<rect class="dg-node" x="724" y="187" width="122" height="40" rx="10"/>
+<text class="dg-text" x="785" y="212" text-anchor="middle">answer</text>
+<line class="dg-arrow" x1="430" y1="236" x2="430" y2="270" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="276" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="300" text-anchor="middle">&gt; traces, feedback, retrieval+generation evals, freshness</text>
+<line class="dg-arrow" x1="430" y1="320" x2="430" y2="354" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="360" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="384" text-anchor="middle">build: chunking choices, hybrid search, groundedness checks</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Project 2: production RAG assistant
   corpus --&gt; [ingest/chunk/embed] --&gt; [vector+keyword index, ACLs]
   query --&gt; [retrieve] --&gt; [rerank] --&gt; [LLM + citations] --&gt; answer
         +--&gt; traces, feedback, retrieval+generation evals, freshness
-  build: chunking choices, hybrid search, groundedness checks</code></pre>
+  build: chunking choices, hybrid search, groundedness checks</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical results narrative: corpus of 2,300 help-centre articles. Baseline naive RAG (fixed 500-token chunks, vector-only): recall@5 74%, answer correctness 68%, citations correct 81% of claims. Improvements in sequence: structure-aware chunking (+4 recall), hybrid BM25 fusion (+5), reranker (+6 recall@5 to 89%, correctness to 79%), citation-verification pass and abstention tuning (unanswerable questions correctly refused 92% vs 61% baseline, with minimal false refusals). ACL tests: 50 cross-tenant probe questions, zero leakage. Latency p50 1.4s, cost $0.006/query. Error analysis shows remaining failures are mostly multi-hop questions needing two articles — motivating query decomposition as next iteration. Each improvement is an ablation with numbers; that is the portfolio story.</p>
 <p>Operational details separate a portfolio RAG system from a tutorial. Document ingestion should be idempotent: re-running the pipeline on unchanged sources produces no duplicate chunks, using content hashes to detect changes. Embedding model and chunking strategy are versioned with the index, so a migration can build a parallel index, evaluate it against the same question set, and cut over only if recall and correctness improve. Query logs capture retrieved chunk ids, reranker scores, model version, latency and user feedback, making it possible to replay a bad answer and determine whether retrieval, reranking or generation failed. Cache invalidation ties to document versions: when a policy article changes, cached answers citing it are purged. Finally, the assistant needs an explicit freshness indicator — the corpus snapshot date shown to users or logged per answer — because a correct answer from last quarter's policy is still a wrong answer today. These unglamorous mechanisms are what reviewers probe, and demonstrating them signals production readiness more than any single accuracy number.</p>
@@ -532,6 +571,27 @@
 <li><strong>How do you handle unanswerable questions?</strong> Abstention training via prompt/examples, threshold on retrieval scores, measured refusal precision/recall.</li>
 <li><strong>What did reranking buy you?</strong> Quantified recall/precision and correctness gains vs latency/cost added.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="retrieval-recall-as-a-ceiling-and-fusion-arithmetic">Retrieval recall as a ceiling, and fusion arithmetic</h3>
+<p>Generation quality is capped by retrieval: if the chunk containing the answer is absent from context, the model can only guess or abstain. Decompose end-to-end correctness as \(P(\text{correct}) \approx P(\text{retrieved}) \times P(\text{correct} \mid \text{retrieved}) + P(\text{correct guess})\), and the last term should be engineered toward abstention rather than luck. This decomposition tells you where to invest: when recall@k is 75% and conditional correctness is 92%, retrieval improvements have roughly three times the headroom of generation improvements. Hybrid retrieval exists because dense vectors and BM25 fail differently — vectors miss exact identifiers, rare terms, and negation; keyword search misses paraphrase. Reciprocal rank fusion merges rankings without score calibration: a chunk ranked \(r_1\) by one system and \(r_2\) by another receives score \(\frac{1}{60 + r_1} + \frac{1}{60 + r_2}\), rewarding agreement between systems. Reranking then applies a cross-encoder that reads query and chunk together, trading latency for precision at the top of the list, where it matters because context assembly typically keeps only five to ten chunks. Chunk size trades recall against dilution: small chunks localise answers but strip context; large chunks preserve context but bury the answer among distractors and consume the token budget that could hold more sources. Parent-child indexing splits the difference by retrieving small and presenting large.</p>
+<div class="math-display">\[P(\text{correct}) \le P(\text{answer in context}) + P(\text{abstention is correct})\]</div>
+<h3 id="a-second-scenario-engineering-runbooks">A second scenario: engineering runbooks</h3>
+<p>Consider a hypothetical assistant over 8,500 engineering runbooks answering 25,000 queries monthly. Baseline vector-only retrieval achieves recall@6 of 71%; conditional answer correctness given retrieval is 90%, so end-to-end correctness is near 64% before abstentions. Adding BM25 fusion lifts recall@6 to 79%, and a reranker over 40 candidates lifts effective recall in the final context to 86%, pushing correctness toward 77%. Sensitivity: if the corpus doubles to 17,000 runbooks with overlapping, near-duplicate procedures, recall@6 may fall back to about 80% even with reranking, because distractors multiply; deduplication and version-aware indexing then matter more than another retrieval component. Latency also binds: the reranker adds 180 ms at p50, acceptable inside a 2-second budget, but if candidate depth rises from 40 to 100 for a further 1 point of recall, reranking cost and latency roughly double — a poor trade unless error costs are high. Cost per query moves from $0.004 to $0.007 across these upgrades, still trivial against the cost of an engineer following a wrong runbook.</p>
+<h3 id="failure-modes-in-production-corpora">Failure modes in production corpora</h3>
+<p>Stale and superseded documents are the quiet killer: retrieval happily surfaces last year's procedure, and citations make the wrong answer look authoritative; version metadata and freshness weighting are retrieval features, not housekeeping. Access control must filter inside the retrieval query, because post-filtering leaks through ranking signals and citation text. Tables and code blocks chunk badly under naive splitting, separating values from headers. Multi-hop questions need decomposition or iterative retrieval, since no single chunk contains the answer. Citation fabrication — citing a real chunk that does not support the claim — requires claim-level verification, not just presence of citations. Feedback loops can poison the corpus if user corrections are indexed without review.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If recall@k is below roughly 85% on labelled questions, then fix ingestion, chunking, or hybrid retrieval before tuning generation prompts.</li>
+<li>If conditional correctness given gold context is the weaker term, then invest in prompting, model choice, and citation verification instead.</li>
+<li>If reranking adds latency beyond about 20% of the response budget for under 2 points of recall, then reduce candidate depth or drop it.</li>
+<li>If documents have versions or expiry, then filter or down-weight superseded content in retrieval and display source dates with answers.</li>
+<li>If unanswerable questions exceed roughly 10% of traffic, then tune abstention explicitly and measure false-refusal rate alongside hallucination.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks: https://arxiv.org/abs/2005.11401</li>
+<li>Karpukhin et al., Dense Passage Retrieval for Open-Domain Question Answering: https://arxiv.org/abs/2004.04906</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Ingestion: structure-aware chunking, metadata/ACLs, incremental updates.</li>
@@ -541,7 +601,7 @@
 <li>Ablate each improvement with numbers; analyse errors by stage.</li>
 </ul></article><nav class='pager'><a href='0221-project-1-structured-extraction-service.html'>&larr; Project 1 — Structured extraction service</a><a class='next' href='0223-project-3-agent-workflow-with-guardrails.html'>Project 3 — Agent workflow with guardrails &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#retrieval-recall-as-a-ceiling-and-fusion-arithmetic'>Retrieval recall as a ceiling, and fusion arithmetic</a><a class='toc-3' href='#a-second-scenario-engineering-runbooks'>A second scenario: engineering runbooks</a><a class='toc-3' href='#failure-modes-in-production-corpora'>Failure modes in production corpora</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

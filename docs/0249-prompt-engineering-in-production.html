@@ -4,6 +4,9 @@
 <title>Prompt engineering in production · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="prompt-engineering-in-production">Prompt engineering in production</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Prompt engineering in production</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,742 words · ~9 min read</div><article><h1 id="prompt-engineering-in-production">Prompt engineering in production</h1>
 <blockquote>L3. Context &amp; memory engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Prompt engineering in production is treating prompts as versioned, tested software artifacts rather than clever strings: system prompts designed with clear structure, few-shot examples chosen from data, decomposition where one call cannot reliably do the job, regression evals gating every change, and deployment mechanics — versioning, caching, canary rollout, rollback — identical in spirit to code releases. The difference from playground prompting is accountability: a prompt change is a behaviour change affecting every user, measured before and after.</p>
@@ -494,11 +497,37 @@ cache: stable prefix (system+tools+examples) cached; variable suffix uncached</c
 <p>Few-shot selection from production data: sample real inputs, label outputs, include examples that fix observed failures — and re-check that examples do not leak private data or teach shortcuts. Prompt caching economics: cached input tokens typically cost ~10% of uncached (provider-dependent, verify current pricing), so a 4k-token system prompt at 1M calls/day is a serious line item that caching and prefix stability directly cut. Temperature and sampling params are part of the artifact: extraction at temperature 0, generation higher, recorded with the version.</p>
 <p>Regression testing: golden sets (typical), edge sets (empty, huge, multilingual, malformed), adversarial sets (injection, jailbreak, out-of-scope). Run on every prompt or model change; a model upgrade is a prompt-behaviour change even if the text is untouched, so re-eval before adopting new model versions and pin model snapshots where providers allow.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  prompt engineering in production:
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">prompt engineering in production:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">prompt = versioned code: template + variables + examples</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="166" height="40" rx="10"/>
+<text class="dg-text" x="97" y="206" text-anchor="middle">[change]</text>
+<line class="dg-arrow" x1="184" y1="202" x2="232" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="236" y="182" width="166" height="40" rx="10"/>
+<text class="dg-text" x="319" y="206" text-anchor="middle">[eval on golden set]</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="166" height="40" rx="10"/>
+<text class="dg-text" x="541" y="206" text-anchor="middle">[canary]</text>
+<line class="dg-arrow" x1="628" y1="202" x2="676" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="680" y="182" width="166" height="40" rx="10"/>
+<text class="dg-text" x="763" y="206" text-anchor="middle">[rollout]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">structure: role, task, constraints, format, examples, fallback</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">measure: task success, format validity, cost -- not vibes</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>prompt engineering in production:
   prompt = versioned code: template + variables + examples
   [change] --&gt; [eval on golden set] --&gt; [canary] --&gt; [rollout]
   structure: role, task, constraints, format, examples, fallback
-  measure: task success, format validity, cost -- not vibes</code></pre>
+  measure: task success, format validity, cost -- not vibes</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a ticket-classification prompt, v7, accuracy 91% on 600 golden tickets. A proposed v8 adds two few-shot examples for a confusing category pair. Eval: overall 92.5%, but the billing category drops 4 points — examples skewed priors. Revised v8b with balanced examples: 93% overall, no category down more than 0.5. Shadow mode on live traffic for a day shows agreement with v7 on 94% of tickets, disagreements sampled and judged mostly v8b-correct. Canary 5% for 48 hours: downstream routing accuracy up, no latency change (prefix length similar, cache hit rate 87%). Full rollout; v7 kept as rollback pointer. Total process: one afternoon — and the category regression that would have shipped on vibes was caught by the gate.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -527,6 +556,18 @@ cache: stable prefix (system+tools+examples) cached; variable suffix uncached</c
 <p><strong>Q3. When do you decompose one prompt into multiple calls?</strong> When accuracy plateaus, stages need different models/temperatures, or intermediate results need validation. Pay latency only where evals show gain.</p>
 <p><strong>Q4. How does prompt caching change prompt design?</strong> Stable prefix first (system, tools, examples), volatile content last; batch prompt edits because each change cold-starts the cache; monitor hit rate as a cost metric.</p>
 <p><strong>Q5. Few-shot examples hurt accuracy — why might that be?</strong> Skewed priors, examples teaching surface patterns, or context crowding. Balance categories, source from failures, and A/B with evals rather than assuming more examples help.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Prompt caching turns prompt structure into an economic variable, and the arithmetic is worth doing once. Suppose a stable prefix of \(P\) tokens (system prompt, tools, examples) is sent on every call, cached input costs a fraction \(\alpha\) of uncached input — often around 0.1, provider-dependent — and the cache hit rate is \(h\). Effective prefix cost per call, in uncached-token equivalents, is</p>
+<div class="math-display">\[C = P \left( h\alpha + (1-h) \right)\]</div>
+<p>so at \(h = 0.9\) and \(\alpha = 0.1\), you pay for 19% of the prefix; at \(h = 0.5\) you pay 55%. The design consequences are mechanical: anything volatile — timestamps, user names, retrieved text, per-request identifiers — placed inside or before the prefix destroys hits for everything after it, and every prompt edit cold-starts the cache, which argues for batching edits and treating prefix length as a costed asset. Few-shot examples live in the prefix, so each example is nearly free at high hit rates but expensive during cache misses and canaries, a nuance that matters when comparing prompt variants on cost.</p>
+<p>Consider a hypothetical document-extraction service running 800,000 calls a day with a 3,200-token prefix. Uncached, that prefix alone is 2.56 billion input tokens daily. At a 92% hit rate with \(\alpha = 0.1\), effective prefix tokens fall to \(3{,}200 \times (0.092 + 0.08) \approx 550\) per call, about 440 million daily — an 83% reduction on the prefix line. Sensitivity check: a well-meaning engineer adds the current date and the customer's name at the top of the system prompt for personalisation. Hit rate collapses toward zero because every prefix is now unique, and daily prefix cost jumps back toward 2.56 billion token-equivalents, roughly a sixfold increase, with zero accuracy gain. Moving those two fields to the variable suffix restores the hit rate entirely. The same sensitivity applies to eval design: if a golden set has 500 cases and a prompt change moves accuracy from 91.0% to 92.0%, that five-case difference is well within noise — the standard error near \(p = 0.91\) is about \(\sqrt{0.91 \times 0.09 / 500} \approx 1.3\) points — so gates need either larger sets or paired comparisons on identical inputs before declaring victory.</p>
+<p>Edge cases in production prompting are rarely about wording. A model snapshot deprecation forces migration on the provider's schedule, and behaviour shifts even with identical text, so the eval suite must be runnable against a candidate model on demand. Temperature zero reduces variance but does not guarantee identical outputs across versions or batching conditions; downstream code must tolerate variation. Examples sourced from real traffic can contain personal data or teach the model to copy example values — account numbers, dates — into unrelated outputs. Instruction conflicts between system prompt, tool descriptions, and retrieved content produce behaviour that no single file review catches; audit the assembled context. Prompt length creep is organisational: every incident adds a rule, none are removed, until rules contradict and the prefix cost climbs. Adversarial inputs probe the seams — instructions embedded in documents, requests to reveal the prompt — and belong in the regression set permanently once observed.</p>
+<p>Decision rules: if cache hit rate drops below roughly 80% on a stable workload, then hunt for volatile content in the prefix before negotiating prices. If an eval improvement is smaller than about two standard errors, then enlarge the set or run paired tests instead of shipping on noise. If a category or slice regresses more than a point while the average improves, then block the release until the slice is understood. If a single call's accuracy plateaus after two prompt iterations, then decompose into staged calls with separate evals rather than adding more instructions. If a model upgrade is available, then treat it as a prompt change: full evals, shadow, canary, and only then move the pin. If a rule in the prompt cannot be tied to a measured failure, then it is a candidate for removal at the next revision.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenAI prompt engineering guide: https://platform.openai.com/docs/guides/prompt-engineering</li>
+<li>Anthropic prompt engineering overview: https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Prompts are versioned artifacts: template + model pin + params + eval set.</li>
@@ -536,7 +577,7 @@ cache: stable prefix (system+tools+examples) cached; variable suffix uncached</c
 <li>Model upgrade = behaviour change: re-eval before adopting, pin versions.</li>
 </ul></article><nav class='pager'><a href='0248-memory-systems.html'>&larr; Memory systems</a><a class='next' href='0250-document-ingestion-and-parsing.html'>Document ingestion and parsing &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

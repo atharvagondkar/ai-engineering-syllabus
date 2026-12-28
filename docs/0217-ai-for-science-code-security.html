@@ -4,6 +4,9 @@
 <title>AI for science/code/security · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="ai-for-science-code-security">AI for science/code/security</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>AI for science/code/security</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,688 words · ~8 min read</div><article><h1 id="ai-for-science-code-security">AI for science/code/security</h1>
 <blockquote>C12. Frontier and advanced awareness [P2/L1]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>AI for science/code/security covers three frontier application areas where models do expert work with verifiable outputs: scientific discovery (protein structure, materials, drug candidates, mathematics), software engineering (code generation, review, migration, debugging), and cybersecurity (vulnerability discovery, detection, incident response — and dual-use offence). The common thread is a verification loop: experiments, tests or exploits can check the model's proposals, turning generation into search.</p>
@@ -496,7 +499,24 @@
 <pre><code>loop: propose candidates -&gt; verify with tool/experiment/test
       -&gt; rank by objective score -&gt; feed results back -&gt; iterate</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  AI proposes: hypothesis / code / vulnerability
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">AI proposes: hypothesis / code / vulnerability</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[verification: experiment, test suite, reproduction] &lt;-- gate</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">claim / merge / disclosure only after independent check</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">domains: science (replication), code (tests+review),</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">security (responsible disclosure, dual-use controls)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>AI proposes: hypothesis / code / vulnerability
         |
         v
   [verification: experiment, test suite, reproduction] &lt;-- gate
@@ -504,7 +524,7 @@
         v
   claim / merge / disclosure only after independent check
   domains: science (replication), code (tests+review),
-  security (responsible disclosure, dual-use controls)</code></pre>
+  security (responsible disclosure, dual-use controls)</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a security team uses an LLM agent to audit a payments codebase for injection flaws. The agent reads code, hypothesises vulnerable paths, writes proof-of-concept inputs, and runs them against a sandboxed staging instance. Of 40 hypotheses, 6 reproduce as real vulnerabilities with working PoCs, 22 are false positives refuted by execution, 12 need human judgement. Engineers fix the 6, add regression tests from the PoCs, and total audit time drops from three weeks to four days. The decisive feature is not the model's code reading — static analysers already flag patterns — but the verification loop that separates exploitable flaws from noise. The same loop in code generation (generate patch → run test suite → iterate on failures) and in materials discovery (propose compound → simulate properties → rank) explains the pattern's power.</p>
 <p>Talent and workflow implications follow. Experts shift from producing first drafts to specifying problems, designing verification and auditing outputs — skills that raise the value of domain judgement. Organisations that redesign workflows around generate-and-verify loops capture gains; those that bolt chatbots onto unchanged processes mostly capture cost. For engineers, building the verification infrastructure — test suites, simulators, sandboxes, evaluation harnesses — is increasingly the high-leverage work, because it determines how much autonomy can be safely granted to models in each domain.</p>
@@ -533,6 +553,28 @@
 <li><strong>Dual-use controls for security-capable models?</strong> Capability evals, access tiers, abuse monitoring, logging, and refusal policies for clearly malicious use.</li>
 <li><strong>What limits AI-for-science impact?</strong> Experimental validation throughput, data quality/reproducibility, and integration with lab workflows.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="why-verification-converts-generation-into-search">Why verification converts generation into search</h3>
+<p>A generator that is right with probability \(q\) on a single attempt looks weak when \(q = 0.2\). Add a verifier that reliably recognises correct candidates, sample \(N\) independent candidates, and keep any that pass: success becomes \(1 - (1-q)^N\). At \(q = 0.2\) and \(N = 20\), that is about 98.8%. This is the mathematical engine behind agentic coding loops, molecule screening, and vulnerability hunting. The catch is verifier quality. If the verifier has false-positive rate \(f\), then among passing candidates the share that are truly correct follows Bayes' rule:</p>
+<div class="math-display">\[P(\text{correct} \mid \text{pass}) = \frac{q(1 - f_n)}{q(1 - f_n) + (1-q)f}\]</div>
+<p>where \(f_n\) is the false-negative rate. With \(q = 0.2\), \(f_n = 0.05\), and \(f = 0.10\), precision among passes is \(0.19 / (0.19 + 0.08) \approx 70\%\) — good enough to prioritise human review, not good enough to auto-merge or auto-publish. Tightening the verifier (more tests, stricter simulation thresholds, requiring a working proof-of-concept) trades recall for precision, and the right operating point depends on the cost of a false acceptance in each domain: a wrong code patch caught in review is cheap, a wrong safety claim in a paper is not, and a missed exploitable vulnerability is expensive in the opposite direction. Search also needs diversity: twenty samples from the same mode are not twenty independent draws, so temperature, prompting variation, or different tools must decorrelate candidates for the \(1 - (1-q)^N\) arithmetic to hold.</p>
+<h3 id="a-materials-screening-scenario-with-sensitivity">A materials-screening scenario, with sensitivity</h3>
+<p>Imagine a hypothetical team generating candidate battery electrolytes. The model proposes 5,000 structures; a fast simulation filter passes 8% (400 candidates); a slower, higher-fidelity simulation passes 25% of those (100); laboratory synthesis and testing can handle 20 per month, prioritised by predicted stability. If historical hit rate among lab-tested candidates is 15%, expect about 3 validated hits monthly. Sensitivity: if the first filter's false-positive rate doubles because the generator drifts into a chemical family the simulator models poorly, the 400 passing candidates contain proportionally more junk, the second stage still passes 100, but lab hit rate may fall to 7–8%, halving validated output while every upstream metric looks unchanged. The lesson is to track precision at the final, expensive stage and feed those labels back to recalibrate earlier filters; throughput at cheap stages is a vanity metric when the bottleneck stage is being fed noise.</p>
+<h3 id="edge-cases-across-the-three-domains">Edge cases across the three domains</h3>
+<p>In science, simulation-verified does not mean true: force fields and density-functional approximations have systematic errors that generators learn to exploit, producing candidates that ace the simulator and fail in the lab. In code, test suites encode yesterday's behaviour; a patch can pass every test while breaking an untested invariant, and generated tests written by the same model tend to assert whatever the code already does. In security, proof-of-concept success in staging may depend on configuration differences from production, while absence of a PoC proves little about a subtle logic flaw. Benchmark contamination inflates all three: public code tasks, known vulnerabilities, and published structures may sit inside training data. Dual-use risk concentrates where verification is strongest — an agent that can reliably find and prove vulnerabilities is valuable to defenders and attackers alike, so access control and logging are part of the system design, not policy decoration.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If verifier precision at your operating point is below the cost tolerance for false acceptance, then add a stronger verification stage before granting autonomy.</li>
+<li>If candidate samples are highly correlated, then invest in diversity (different prompts, tools, temperatures) before increasing sample count.</li>
+<li>If the expensive final stage's hit rate falls while upstream pass rates hold steady, then suspect filter drift and recalibrate with final-stage labels.</li>
+<li>If a result will be claimed publicly, then require independent replication or human expert sign-off regardless of verifier score.</li>
+<li>If the capability is dual-use, then gate access by role, log usage, and evaluate misuse potential before widening deployment.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Jumper et al., Highly accurate protein structure prediction with AlphaFold2: https://doi.org/10.1038/s41586-021-03819-2</li>
+<li>Jimenez et al., SWE-bench: Can Language Models Resolve Real-World GitHub Issues?: https://arxiv.org/abs/2310.06770</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Generate-and-verify loops are the engine: experiments, tests, PoCs.</li>
@@ -542,7 +584,7 @@
 <li>Humans remain accountable for consequential decisions.</li>
 </ul></article><nav class='pager'><a href='0216-computer-use-maturity.html'>&larr; Computer-use maturity</a><a class='next' href='0218-synthetic-data-scaling.html'>Synthetic-data scaling &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#why-verification-converts-generation-into-search'>Why verification converts generation into search</a><a class='toc-3' href='#a-materials-screening-scenario-with-sensitivity'>A materials-screening scenario, with sensitivity</a><a class='toc-3' href='#edge-cases-across-the-three-domains'>Edge cases across the three domains</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

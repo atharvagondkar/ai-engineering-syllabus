@@ -4,6 +4,9 @@
 <title>Coding-agent harnesses · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="coding-agent-harnesses">Coding-agent harnesses</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Coding-agent harnesses</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,735 words · ~9 min read</div><article><h1 id="coding-agent-harnesses">Coding-agent harnesses</h1>
 <blockquote>L1. Agent runtime &amp; harness engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A coding-agent harness is the runtime around a model that lets it work in a real repository: file reading and editing tools, shell execution, search (grep/ripgrep), test running, git integration, context management, and permission controls. Claude Code, Cursor's agent, Muse, and Aider are harnesses; the model supplies judgement, the harness supplies hands, eyes, memory of the repo, and guardrails. Two harnesses running the same model can differ enormously in task success because tool design and context strategy differ.</p>
@@ -496,14 +499,49 @@
 <p>Parallel agents use git worktrees: each agent gets its own working directory and branch from the same repo, so five agents can attempt five tasks (or five attempts at one task) without clobbering each other. Merge conflicts and review load become the bottleneck, which is why parallelising beyond the team's review capacity just manufactures unreviewed diffs.</p>
 <p>Context strategy matters more than context size. A 200k-token window filled with whole files crowds out the test output that actually guides the next step. Effective harnesses search first (ripgrep for symbols), read slices around matches, summarise long outputs, and compact history when the window fills — preserving decisions and file states, dropping raw logs.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  coding agent harness:
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">coding agent harness:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="97" y="122" text-anchor="middle">task</text>
+<line class="dg-arrow" x1="184" y1="118" x2="232" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="236" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="319" y="122" text-anchor="middle">[plan]</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="541" y="122" text-anchor="middle">[edit files]</text>
+<line class="dg-arrow" x1="628" y1="118" x2="676" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="680" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="763" y="122" text-anchor="middle">[run tests/lint]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">fail</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">read errors, fix</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">pass</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="458" text-anchor="middle">[diff for human review]</text>
+<line class="dg-arrow" x1="406" y1="454" x2="454" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="458" text-anchor="middle">merge gate (never auto-merge blind)</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">sandbox: repo-scoped fs, no prod creds, command allowlist</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>coding agent harness:
   task --&gt; [plan] --&gt; [edit files] --&gt; [run tests/lint] --+
              ^                                            | fail
              +------------ read errors, fix --------------+
              | pass
              v
   [diff for human review] --&gt; merge gate (never auto-merge blind)
-  sandbox: repo-scoped fs, no prod creds, command allowlist</code></pre>
+  sandbox: repo-scoped fs, no prod creds, command allowlist</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: task "add rate limiting to the /login endpoint, 5 attempts/minute/IP". A weak harness pastes three large files, the model rewrites the auth module, tests are never run, and the diff quietly removes a session check. A strong harness: AGENTS.md says tests run via <code>make test-unit</code>, rate-limit utilities live in <code>src/limits.py</code>. Agent greps for existing limiters, finds one used by /signup, reads 60 lines around it, plans a 25-line patch reusing it, writes a test first (6th attempt returns 429), implements, runs targeted tests (pass), runs lint (one import order fix), presents a 40-line diff with test output. Elapsed ~4 minutes, 9 tool calls, reviewable in 2 minutes. The model was identical; the harness made the work verifiable.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -531,6 +569,19 @@
 <p><strong>Q3. What belongs in AGENTS.md?</strong> Build/test/lint commands, architecture map, conventions that differ from defaults, known traps, and what not to touch. Short and current beats exhaustive and stale.</p>
 <p><strong>Q4. How do you prevent destructive shell commands?</strong> Sandbox with filesystem and network limits, allowlists for safe commands, approval for the rest, no production credentials in the environment, and git as the undo layer.</p>
 <p><strong>Q5. How do you measure harness quality?</strong> Task success on a private repo-task benchmark (SWE-bench-style), cost and wall-clock per merged PR, revert rate, and review comments per diff — not vibes from a demo task.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A coding harness converts an unreliable generator into a reviewable engineering process by inserting cheap oracles between proposal and acceptance. Model the workflow as search: the agent proposes a patch, compilers and tests return evidence, and the loop either accepts, repairs or abandons. If a patch is correct with probability \(q\), a test suite detects an incorrect patch with sensitivity \(d\), and false alarms reject correct patches with probability \(f\), then the probability that an accepted patch is actually correct is</p>
+<div class="math-display">\[P(\text{correct}\mid\text{accepted}) = \frac{q(1-f)}{q(1-f) + (1-q)(1-d)}\]</div>
+<p>This Bayesian view clarifies why test quality dominates raw generation flair. Raising \(q\) helps, but a suite with poor sensitivity lets plausible wrong patches through, after which reviewers anchor on green output. It also warns against treating lint, typecheck and unit tests as interchangeable: each oracle covers a different defect class, and coverage gaps, not average pass rates, determine escape risk.</p>
+<p>Editing primitives shape the search space. Exact-match replacement fails loudly when context drifts, preserving untouched code and producing small diffs a human can audit. Whole-file regeneration maximises the surface for silent deletions. Search tools determine whether the agent reuses existing utilities or invents parallel ones. Sandbox policy decides which evidence the agent may gather autonomously: running targeted tests is usually safe and high-value, while network access, credential reads and destructive shell commands change the risk category entirely. Git worktrees complete the mechanism by making experiments disposable and parallel attempts comparable.</p>
+<p>Take a hypothetical repository where first patches are correct 62% of the time, the targeted suite catches 85% of incorrect patches, and false alarms reject 4% of correct ones. Accepted-patch correctness equals \(0.62(0.96) / [0.62(0.96) + 0.38(0.15)] \approx 91.3\%\). Sensitivity check: improving generation so \(q\) rises to 72% lifts the figure to about 94.3%. Improving test sensitivity from 85% to 95% at the original \(q\) lifts it to roughly 96.9%, a larger gain, because escapes shrink threefold. If the agent is allowed to weaken tests, sensitivity might quietly fall to 60%, dropping accepted correctness near 79.7% despite identical generation quality. Protecting the oracle is therefore a security property, not pedantry.</p>
+<p>Awkward cases include flaky tests that teach the agent to rerun until green, generated code that passes unit tests while violating an unstated performance budget, and migrations whose correctness only appears under production data volumes. Monorepos punish naive context loading; generated files pollute search results; secrets hide in fixtures. Long tasks suffer plan drift, where early architectural decisions vanish from context and later edits contradict them. Parallel agents editing overlapping files create merge conflicts that consume the speed they promised.</p>
+<p>Set harness rules with teeth. If a diff touches tests, then require explicit task justification and separate human review of test changes. If targeted tests pass but the touched module lacks coverage for the changed branch, then require a new test or a written risk acceptance. If a patch exceeds roughly 400 changed lines outside generated files, then split it or demand a plan checkpoint before continuing. If the same file is re-read three times without progress, then force a written plan update and context compaction. If shell commands need network or credentials, then gate them behind approval and scope the credential to the single operation; convenience never justifies ambient secrets in a coding sandbox.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Jimenez et al., SWE-bench: Can Language Models Resolve Real-World GitHub Issues?: https://arxiv.org/abs/2310.06770</li>
+<li>AGENTS.md, An Open Format for Guiding Coding Agents: https://agents.md/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Harness = tools + context strategy + sandbox + verification gates + git flow.</li>
@@ -540,7 +591,7 @@
 <li>"Done" means named commands ran green with output shown, CI confirms.</li>
 </ul></article><nav class='pager'><a href='0231-agent-skills-skill-md.html'>&larr; Agent Skills (SKILL.md)</a><a class='next' href='0233-multi-agent-orchestration.html'>Multi-agent orchestration &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Multi-agent orchestration · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="multi-agent-orchestration">Multi-agent orchestration</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Multi-agent orchestration</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,656 words · ~8 min read</div><article><h1 id="multi-agent-orchestration">Multi-agent orchestration</h1>
 <blockquote>L1. Agent runtime &amp; harness engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Multi-agent orchestration coordinates several model-driven workers — subagents, specialists, critics — under some control structure: an orchestrator that decomposes and delegates, a handoff chain where control passes between specialists, or a debate/voting panel. Each worker typically has its own context window, system prompt, and tool subset. The point is context isolation and parallelism, not anthropomorphism: separate windows mean one worker's 80k tokens of search results do not pollute another's reasoning.</p>
@@ -493,12 +496,53 @@ result(worker) = {findings[], citations[], confidence, open_questions[]}
 orchestrator: decompose -&gt; spawn parallel -&gt; synthesise -&gt; verify coverage</code></pre>
 <p>Brief quality decides outcomes. A worker told "research competitors" returns an essay; a worker told "for each of these 5 competitors, return pricing tiers and one differentiator, table format, cite sources, max 600 words" returns something synthesisable. Output contracts matter as much as tool contracts.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  multi-agent patterns:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">multi-agent patterns:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="122" text-anchor="middle">orchestrator-workers: [lead]</text>
+<line class="dg-arrow" x1="258" y1="118" x2="306" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[w1][w2][w3]</text>
+<line class="dg-arrow" x1="554" y1="118" x2="602" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="122" text-anchor="middle">merge</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="166" height="40" rx="10"/>
+<text class="dg-text" x="97" y="206" text-anchor="middle">pipeline: [research]</text>
+<line class="dg-arrow" x1="184" y1="202" x2="232" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="236" y="182" width="166" height="40" rx="10"/>
+<text class="dg-text" x="319" y="206" text-anchor="middle">[draft]</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="166" height="40" rx="10"/>
+<text class="dg-text" x="541" y="206" text-anchor="middle">[critique]</text>
+<line class="dg-arrow" x1="628" y1="202" x2="676" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="680" y="182" width="166" height="40" rx="10"/>
+<text class="dg-text" x="763" y="206" text-anchor="middle">out</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="290" text-anchor="middle">debate: [agent A] &lt;</text>
+<line class="dg-arrow" x1="258" y1="286" x2="306" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[agent B]</text>
+<line class="dg-arrow" x1="554" y1="286" x2="602" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="290" text-anchor="middle">[judge]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">cost warning: every extra agent = extra context, tokens, failure</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">modes; add agents only when parallelism/specialisation pays</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>multi-agent patterns:
   orchestrator-workers:  [lead] -&gt; [w1][w2][w3] -&gt; merge
   pipeline:              [research] -&gt; [draft] -&gt; [critique] -&gt; out
   debate:                [agent A] &lt;--&gt; [agent B] -&gt; [judge]
   cost warning: every extra agent = extra context, tokens, failure
-  modes; add agents only when parallelism/specialisation pays</code></pre>
+  modes; add agents only when parallelism/specialisation pays</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a due-diligence memo on a target company. Single agent: 25 searches, window fills with filings, final memo misses the debt maturity detail buried at token 90k. Multi-agent: orchestrator decomposes into financials, market, legal/regulatory, and product workers, each with scoped tools and a 700-word findings contract. Workers run in parallel: wall-clock 6 minutes instead of 18. Token spend: workers 4 × 45k = 180k, synthesis 30k, total 210k vs single-agent 110k — about 1.9× cost for 3× speed and cleaner synthesis context. A critic agent then checks every numeric claim in the draft against worker citations; it catches 2 unsupported figures, which are removed. Net: costlier, faster, and — because the critic had citations to check against — more trustworthy.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -525,6 +569,19 @@ orchestrator: decompose -&gt; spawn parallel -&gt; synthesise -&gt; verify cover
 <p><strong>Q3. Handoffs vs orchestrator–workers?</strong> Handoffs suit sequential specialisation (triage → billing → technical) with shared history; orchestrator–workers suit parallel decomposition with isolated contexts and a synthesis step.</p>
 <p><strong>Q4. How do you stop workers duplicating each other?</strong> Disjoint scopes in briefs, explicit "do not cover X, another worker owns it", and an orchestrator coverage check before synthesis.</p>
 <p><strong>Q5. Does a critic agent actually help?</strong> When it checks against external evidence — citations, tests, rubrics with concrete criteria. A critic grading prose quality with the same model mostly adds cost and sycophancy.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Multi-agent design is justified only when parallelism or context isolation buys more than coordination destroys. Suppose a task decomposes into \(k\) subtasks with worker times \(t_i\), an orchestrator spends \(t_o\) planning and synthesising, and communication adds overhead proportional to returned material. Idealised wall-clock is</p>
+<div class="math-display">\[T_{\text{multi}} \approx t_o + \max_i t_i + t_{\text{synth}}, \qquad C_{\text{multi}} \approx C_o + \sum_i C_i + C_{\text{synth}}\]</div>
+<p>so latency follows the slowest worker while cost follows the sum. That asymmetry is the whole trade. Breadth-first research, independent document review and parallel hypothesis testing fit because subtasks genuinely separate. Tightly coupled design work fits poorly because each worker needs the others' evolving decisions, and the orchestrator becomes a lossy message bus. Context isolation is the second benefit: workers burn tokens exploring dead ends that never pollute the synthesis context, provided their returns are compressed findings with evidence rather than raw transcripts.</p>
+<p>Decomposition quality caps everything downstream. Overlapping briefs duplicate spend and create contradictory returns that synthesis must adjudicate without ground truth. Gaps leave the final answer confidently incomplete. A critic helps only when checking is cheaper or more reliable than generating, as with numeric claims against citations, code against tests, or drafts against a rubric. Voting helps when errors are independent; agents sharing a model, prompt and retrieved sources often err together, so unanimity can signal correlation rather than truth.</p>
+<p>Imagine a hypothetical market-entry analysis split into five workers, each taking 7 to 13 minutes and spending $$1.90$ in model costs, with orchestration and synthesis adding 4 minutes and $$1.40$. Wall-clock lands near $4+13=17$ minutes if synthesis is included in the four, while total spend is $5(1.90)+1.40=$10.90$. A single agent might take 44 minutes and cost $$4.60$. Sensitivity check: if one worker stalls to 26 minutes awaiting slow sources, multi-agent latency rises to about 30 minutes and the speed advantage halves, while cost stays fixed. If worker briefs overlap by 30%, effective unique coverage resembles three and a half workers, yet the invoice still charges for five. Timeouts, partial-return contracts and deduplication of sources therefore matter as much as the headline architecture.</p>
+<p>Failure signatures are distinctive. Orchestrators spawn workers for trivial queries because delegation looks diligent. Workers optimise their local brief and contradict global constraints nobody repeated. Handoffs summarise away caveats, so uncertainty evaporates at each hop. Shared files or databases invite write conflicts. A charismatic synthesiser invents connective claims no worker supported. Costs explode through recursive spawning when workers delegate without depth or budget caps inherited from the parent.</p>
+<p>Decide with explicit thresholds. If subtasks cannot be stated as disjoint briefs with separate evidence sources, then use a single agent with tools. If expected token cost exceeds three times the single-agent baseline, then require a named latency or quality benefit measured on representative tasks. If worker returns exceed roughly 1,000 words each, then tighten the findings contract before adding workers. If one worker's timeout would block synthesis, then define partial-result handling and a deadline after which its absence is disclosed. If a critic cannot point to checkable evidence for its objections, then treat its verdict as another opinion, not verification, and do not let it gate delivery.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Anthropic, How We Built Our Multi-Agent Research System: https://www.anthropic.com/engineering/multi-agent-research-system</li>
+<li>Wu et al., AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation: https://arxiv.org/abs/2308.08155</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Value = context isolation + parallelism; tax = coordination + token multiplier (2–15×).</li>
@@ -534,7 +591,7 @@ orchestrator: decompose -&gt; spawn parallel -&gt; synthesise -&gt; verify cover
 <li>Synthesis must be verified against worker findings, citations intact.</li>
 </ul></article><nav class='pager'><a href='0232-coding-agent-harnesses.html'>&larr; Coding-agent harnesses</a><a class='next' href='0234-computer-use-browser-agents.html'>Computer-use/browser agents &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

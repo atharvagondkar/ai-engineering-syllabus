@@ -4,6 +4,9 @@
 <title>Project 3 — Agent workflow with guardrails · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="project-3-agent-workflow-with-guardrails">Project 3 — Agent workflow with guardrails</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Project 3 — Agent workflow with guardrails</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 985 words · ~5 min read</div><article><h1 id="project-3-agent-workflow-with-guardrails">Project 3 — Agent workflow with guardrails</h1>
 <blockquote>Builder project ladder (portfolio evidence, in order)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Project 3 is building an agent that completes a multi-step workflow using tools — for example triaging support tickets, researching and drafting reports, or processing expense claims — with explicit guardrails: scoped tool permissions, argument validation, step/cost budgets, human approval for consequential actions, full tracing and an evaluation suite including adversarial tests. It proves you can ship autonomy safely, not just demo it.</p>
@@ -495,20 +498,73 @@
 <li><strong>Tracing/observability:</strong> every run logged with steps, tool calls, arguments, validation outcomes, cost and final disposition; replayable for debugging.</li>
 <li><strong>Evaluation:</strong> task suite of 100+ scenarios (happy paths, edge cases, injection attempts, ambiguous requests); metrics — task success, policy violations (target zero), escalation precision/recall, steps/cost per task, latency. Regression-run on prompt/model/tool changes.</li>
 </ol>
-<pre><code>loop(max_steps, budget):
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="How it works / Formal theory" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">loop(max_steps, budget):</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">action = model(state)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">validate(action)</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">execute | reject with error | require approval</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">state += observation</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">on exhaustion/error: escalate with summary + trace</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>loop(max_steps, budget):
   action = model(state)
   validate(action) -&gt; execute | reject with error | require approval
   state += observation
-on exhaustion/error: escalate with summary + trace</code></pre>
+on exhaustion/error: escalate with summary + trace</code></pre></details></figure>
 <p>Stretch: multi-agent decomposition, memory across runs with curation, simulation environment for safe testing, A/B prompt evaluation.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  Project 3: agent workflow with guardrails
+<figure class="diagram"><svg viewBox="0 0 860 582" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Project 3: agent workflow with guardrails</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="103" width="166" height="40" rx="10"/>
+<text class="dg-text" x="97" y="128" text-anchor="middle">task</text>
+<line class="dg-arrow" x1="184" y1="123" x2="232" y2="123" marker-end="url(#ah)"/>
+<rect class="dg-node" x="236" y="103" width="166" height="40" rx="10"/>
+<text class="dg-text" x="319" y="128" text-anchor="middle">[planner]</text>
+<line class="dg-arrow" x1="406" y1="123" x2="454" y2="123" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="166" height="50" rx="10"/>
+<text class="dg-text" x="541" y="119" text-anchor="middle">[tool calls in</text>
+<text class="dg-text" x="541" y="136" text-anchor="middle">sandbox]</text>
+<line class="dg-arrow" x1="628" y1="123" x2="676" y2="123" marker-end="url(#ah)"/>
+<rect class="dg-node" x="680" y="103" width="166" height="40" rx="10"/>
+<text class="dg-text" x="763" y="128" text-anchor="middle">[verifier]</text>
+<line class="dg-arrow" x1="430" y1="152" x2="430" y2="186" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="192" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="216" text-anchor="middle">approval gate</text>
+<line class="dg-arrow" x1="430" y1="236" x2="430" y2="270" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="276" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="300" text-anchor="middle">replan &lt;--+ on failure v</text>
+<line class="dg-arrow" x1="430" y1="320" x2="430" y2="354" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="360" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="384" text-anchor="middle">done + audit trail</text>
+<line class="dg-arrow" x1="430" y1="404" x2="430" y2="438" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="444" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="468" text-anchor="middle">build: state machine, caps (steps/$/time), idempotent tools,</text>
+<line class="dg-arrow" x1="430" y1="488" x2="430" y2="522" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="528" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="552" text-anchor="middle">trajectory evals, kill switch</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Project 3: agent workflow with guardrails
   task --&gt; [planner] --&gt; [tool calls in sandbox] --&gt; [verifier]
               ^               | approval gate            |
               +---- replan &lt;--+ on failure               v
                                               done + audit trail
   build: state machine, caps (steps/$/time), idempotent tools,
-  trajectory evals, kill switch</code></pre>
+  trajectory evals, kill switch</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical results: 150-scenario eval suite for the ticket agent. Baseline agent with generic tools and no validation: 74% task success, 6 policy violations (refunds above cap, replies promising unavailable features), average 9.2 steps, $0.11/task. After narrow tools, argument validation, approval gate above $25 refunds, step budget 12 and injection-aware ticket handling: success 83%, policy violations 0, escalation precision 88% (escalates mostly when it should), 6.8 steps, $0.07/task. Adversarial subset: 30 injection attempts via ticket text, zero unauthorised actions, 3 distorted drafts caught by output checks. The headline for the portfolio is not 83% — it is zero violations with measured escalation quality, plus traces showing why.</p>
 <p>Testing deserves its own environment. A simulation harness with fake tools and scripted tool responses lets the eval suite run deterministically in CI without touching production systems or spending on real API calls for every scenario. Fault injection belongs in that harness: tools that time out, return malformed data, or contradict earlier observations, verifying the agent recovers or escalates rather than hallucinating success. Idempotency keys on write tools are tested by simulating a timeout after a successful refund and confirming the retry does not refund twice. The approval interface is also part of the system under test — reviewers need the exact proposed action, the evidence behind it and the policy rule triggered, presented compactly enough that approval takes seconds. Measuring reviewer agreement with agent proposals over time tells you whether approval gates are calibrated or merely theatrical, and that metric belongs in the project write-up alongside task success.</p>
@@ -538,6 +594,27 @@ on exhaustion/error: escalate with summary + trace</code></pre>
 <li><strong>How do you prevent prompt injection from causing actions?</strong> Untrusted content treated as data; actions validated against server state and policy regardless of model intent.</li>
 <li><strong>Agent vs deterministic workflow — why agent here?</strong> Task variability justified model judgement in classification/drafting, while consequential steps stayed deterministic.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="budgets-blast-radius-and-the-economics-of-approval">Budgets, blast radius, and the economics of approval</h3>
+<p>An agent run is a stochastic process with absorbing failure states: loop forever, spend without bound, or take a harmful action. Guardrails convert each into a bounded quantity. A step cap \(S\) and per-step cost cap bound worst-case spend; a tool allowlist with argument validation bounds blast radius to actions the designers enumerated; approval gates bound irreversibility by inserting a human before state changes that cannot be undone. The interesting design variable is where to place gates. Model each candidate action with expected loss \(L = P(\text{wrong}) \times \text{cost if wrong}\), and compare it with review cost \(R\), including latency and reviewer attention. Gate when \(L &gt; R\); automate when \(L \ll R\); and notice that \(P(\text{wrong})\) is not uniform — it spikes on ambiguous inputs, novel situations, and injected content, so gates triggered by uncertainty signals beat gates triggered by action type alone. Approval quality itself degrades with volume: reviewers rubber-stamp when 98% of proposals are fine, so a gate that fires constantly protects less than its design suggests. Keeping gate precision high — most gated actions genuinely needing scrutiny — is a safety property, not a UX nicety. Idempotency completes the picture: every write tool should accept a key such that retrying after a timeout cannot double-apply, because distributed systems guarantee that timeouts will eventually coincide with success.</p>
+<div class="math-display">\[\text{gate if } P(\text{wrong} \mid \text{signals}) \times \text{loss} &gt; \text{review cost} + \text{delay cost}\]</div>
+<h3 id="a-second-scenario-expense-claim-processing">A second scenario: expense-claim processing</h3>
+<p>Imagine a hypothetical agent processing 4,000 expense claims monthly, checking receipts, policy limits, and duplicates, then approving, rejecting, or escalating. In evaluation on 300 labelled claims, it auto-decides 78% with 99.1% accuracy on those, escalates 22%, and makes zero policy violations because payment release requires amount caps enforced in tool code. Human handling falls from 4,000 claims to about 880 escalations plus spot audits. Sensitivity: loosening the auto-approve ceiling from $150 to $400 raises auto-decision rate to 86% but, because larger claims correlate with ambiguity, auto-decision accuracy slips to 97.8%; expected wrong auto-approvals rise from roughly 28 to about 76 monthly. If average loss per wrong approval is $210, added expected loss is near $10,000 monthly, while saved review is about 320 claims at $6 each, under $2,000 — the looser ceiling loses money despite looking more automated. The optimum gate sits where marginal review savings equal marginal expected loss, and that point moves with claim mix, so it should be recomputed quarterly from audit data.</p>
+<h3 id="failure-modes-the-eval-suite-must-include">Failure modes the eval suite must include</h3>
+<p>Tool outputs are injection vectors: a receipt image or claim note containing instructions must not alter policy enforcement, which lives in code. Partial failure mid-workflow — approval recorded, payment call timed out — needs reconciliation, not blind retry. The agent may satisfice, choosing the first plausible policy clause rather than the applicable one, which argues for citing the clause used in every decision. Escalation quality matters in both directions: escalating everything is safe and useless, while escalating too little hides errors. Audit trails must reconstruct decisions months later, including model and prompt versions, or disputes become unresolvable. Finally, adversarial users probe boundaries; rate limits and anomaly detection belong in the design.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If an action is irreversible and expected loss exceeds review cost, then gate it with the evidence and policy clause shown to the reviewer.</li>
+<li>If gate volume grows until reviewers approve over roughly 97% without edits, then tighten gate triggers; the gate has become theatre.</li>
+<li>If a write tool lacks idempotency, then do not let the agent retry it automatically after timeouts.</li>
+<li>If eval shows any policy violation, then fix enforcement in tool code before prompt changes; prompts are not a control.</li>
+<li>If escalation rate or auto-decision accuracy drifts beyond set bands, then pause autonomy expansion and re-audit with fresh labelled cases.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Yao et al., ReAct: Synergizing Reasoning and Acting in Language Models: https://arxiv.org/abs/2210.03629</li>
+<li>OWASP Top 10 for Large Language Model Applications: https://owasp.org/www-project-top-10-for-large-language-model-applications/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Bounded workflow, narrow tools, read/write separation.</li>
@@ -547,7 +624,7 @@ on exhaustion/error: escalate with summary + trace</code></pre>
 <li>Report guardrail results as prominently as success rate.</li>
 </ul></article><nav class='pager'><a href='0222-project-2-production-rag-assistant.html'>&larr; Project 2 — Production RAG assistant</a><a class='next' href='0224-project-4-fine-tune-vs-prompt-rag-bake-off.html'>Project 4 — Fine-tune vs prompt/RAG bake-off &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#budgets-blast-radius-and-the-economics-of-approval'>Budgets, blast radius, and the economics of approval</a><a class='toc-3' href='#a-second-scenario-expense-claim-processing'>A second scenario: expense-claim processing</a><a class='toc-3' href='#failure-modes-the-eval-suite-must-include'>Failure modes the eval suite must include</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
