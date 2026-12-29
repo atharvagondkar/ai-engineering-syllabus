@@ -7,7 +7,7 @@ order: 0
 
 AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.
 
-**530 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**534 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -17,7 +17,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 
 - **TRACK B — AI foundations, LLMs, RAG, agents & evals** — 113 pages
 - **TRACK C — AI Engineering (builder track)** — 129 pages
-- **Latest — Dec 2026 update** — 282 pages
+- **Latest — Dec 2026 update** — 286 pages
 
 ## How to use this
 
@@ -111,3 +111,13 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- rag-latency-bumped -->
+
+## New — Agent Engineer course (Dec 2026)
+
+- [Google ADK hands-on: LlmAgent and sub-agent trees, sessions and state scopes (app/user/session/temp), tools and callbacks, built-in eval, deploying to Agent Runtime](0529-google-adk-hands-on-llmagent-and-sub-agent-trees-sessions-and-state-scopes-app-user-sessio.html)
+- [Fundamentals over frameworks: build the agent loop from scratch (no framework), then map the same primitives onto ADK, LangGraph, OpenAI Agents SDK and Microsoft Agent Framework](0530-fundamentals-over-frameworks-build-the-agent-loop-from-scratch-no-framework-then-map-the-s.html)
+- [MCP vs CLI tools in practice: tool-surface design, token/schema cost, sandboxing and when to expose a CLI instead of an MCP server](0531-mcp-vs-cli-tools-in-practice-tool-surface-design-token-schema-cost-sandboxing-and-when-to.html)
+- [FDE business-value delivery for engineers: baselining the customer's current process, outcome instrumentation, value reporting and the renewal/expansion evidence pack](0532-fde-business-value-delivery-for-engineers-baselining-the-customer-s-current-process-outcom.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-engineer-course-bumped -->
