@@ -7,7 +7,7 @@ order: 0
 
 AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.
 
-**538 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**543 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -17,7 +17,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 
 - **TRACK B — AI foundations, LLMs, RAG, agents & evals** — 113 pages
 - **TRACK C — AI Engineering (builder track)** — 129 pages
-- **Latest — Dec 2026 update** — 295 pages
+- **Latest — Dec 2026 update** — 300 pages
 
 ## How to use this
 
@@ -137,3 +137,26 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- advanced-rag-hybrid-bumped -->
+
+## New — Claude Code guidance: approval fatigue, instruction hygiene, verification loops (Dec 2026)
+
+- [Instruction-file content hygiene: only non-inferable rules, emphasis inflation, and auditing CLAUDE.md/AGENTS.md like code](0537-instruction-file-content-hygiene-only-non-inferable-rules-emphasis-inflation-and-auditing-claude-md-agents-md.html)
+- [Verification-loop anti-gaming: locked tests, stop hooks and fresh-context review for coding agents](0538-verification-loop-anti-gaming-locked-tests-stop-hooks-and-fresh-context-review-for-coding-agents.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- claude-code-guidance-bumped -->
+
+## New — AI feature marble run (Dec 2026)
+
+- [Simplest-system ladder in code: rules → ML → LLM → RAG → tools → workflow → agent, and the evidence that earns each rung](0539-simplest-system-ladder-in-code-rules-ml-llm-rag-tools-workflow-agent-and-the-evidence-that-earns-each-rung.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- ai-feature-marble-run-bumped -->
+
+## New — Agent test cassettes: record/replay (Dec 2026)
+
+- [Record/replay cassettes for agent tests: VCR-style gateway interception, strict-miss failures and offline deterministic CI](0540-record-replay-cassettes-for-agent-tests-vcr-style-gateway-interception-strict-miss-failures-and-offline-determ.html)
+- [Canonical request identity for test cassettes: SHA256 keying, match policy, redaction and the cache-on-miss trap](0541-canonical-request-identity-for-test-cassettes-sha256-keying-match-policy-redaction-and-the-cache-on-miss-trap.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-test-cassettes-bumped -->
