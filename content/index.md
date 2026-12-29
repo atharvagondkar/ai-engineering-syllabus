@@ -7,7 +7,7 @@ order: 0
 
 AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.
 
-**534 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**536 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -17,7 +17,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 
 - **TRACK B — AI foundations, LLMs, RAG, agents & evals** — 113 pages
 - **TRACK C — AI Engineering (builder track)** — 129 pages
-- **Latest — Dec 2026 update** — 286 pages
+- **Latest — Dec 2026 update** — 293 pages
 
 ## How to use this
 
@@ -121,3 +121,11 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- agent-engineer-course-bumped -->
+
+## New — agent token cost / step economics (Dec 2026)
+
+- [Eliminating discovery tool calls: deterministic upfront context injection vs model-directed fetching](0533-eliminating-discovery-tool-calls-deterministic-upfront-context-injection-vs-model-directed.html)
+- [Flat retries and two-call tool steps: retry from structured state, not transcript replay](0534-flat-retries-and-two-call-tool-steps-retry-from-structured-state-not-transcript-replay.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-token-cost-bumped -->
