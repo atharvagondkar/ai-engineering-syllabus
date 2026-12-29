@@ -7,7 +7,7 @@ order: 0
 
 AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.
 
-**515 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**518 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -17,7 +17,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 
 - **TRACK B — AI foundations, LLMs, RAG, agents & evals** — 113 pages
 - **TRACK C — AI Engineering (builder track)** — 129 pages
-- **Latest — Dec 2026 update** — 272 pages
+- **Latest — Dec 2026 update** — 275 pages
 
 ## How to use this
 
@@ -65,3 +65,12 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- incident-agent-bumped -->
+
+## New — RAG context assembly (Dec 2026)
+
+- [RAG context assembly & chunk-drop observability: packing policy, drop-by-rank reason codes, assembly manifest](0514-rag-context-assembly-chunk-drop-observability-packing-policy-drop-by-rank-reason-codes-ass.html)
+- [Tokenizer-accurate rendered-prompt counting and wire-payload canary tests: separators, metadata, truncation eating the question](0515-tokenizer-accurate-rendered-prompt-counting-and-wire-payload-canary-tests-separators-metad.html)
+- [Multi-turn RAG eval protocol: realistic-history replay, turn-depth slices, post-assembly in-prompt recall vs recall@k](0516-multi-turn-rag-eval-protocol-realistic-history-replay-turn-depth-slices-post-assembly-in-p.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- rag-context-assembly-bumped -->
