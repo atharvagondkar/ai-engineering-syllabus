@@ -7,7 +7,7 @@ order: 0
 
 AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.
 
-**518 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**523 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -17,7 +17,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 
 - **TRACK B — AI foundations, LLMs, RAG, agents & evals** — 113 pages
 - **TRACK C — AI Engineering (builder track)** — 129 pages
-- **Latest — Dec 2026 update** — 275 pages
+- **Latest — Dec 2026 update** — 277 pages
 
 ## How to use this
 
@@ -74,3 +74,15 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- rag-context-assembly-bumped -->
+
+<!-- ai-analytics-sweep-bumped -->
+
+<!-- agent-whole-system-bumped -->
+
+## New — agent whole-system (Dec 2026)
+
+- [Instruction-file hierarchy and trust: AGENTS.md, CLAUDE.md and GEMINI.md precedence, @import cost, auto-memory and untrusted repos](0520-instruction-file-hierarchy-and-trust-agents-md-claude-md-and-gemini-md-precedence-import-c.html)
+- [Model swap inside a fixed harness: what breaks, what silently degrades, and the swap regression protocol](0521-model-swap-inside-a-fixed-harness-what-breaks-what-silently-degrades-and-the-swap-regressi.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-whole-system-bumped -->
