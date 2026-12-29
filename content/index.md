@@ -7,7 +7,7 @@ order: 0
 
 AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.
 
-**536 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**538 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -17,7 +17,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 
 - **TRACK B — AI foundations, LLMs, RAG, agents & evals** — 113 pages
 - **TRACK C — AI Engineering (builder track)** — 129 pages
-- **Latest — Dec 2026 update** — 293 pages
+- **Latest — Dec 2026 update** — 295 pages
 
 ## How to use this
 
@@ -129,3 +129,11 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- agent-token-cost-bumped -->
+
+## New — Advanced RAG hybrid search (Dec 2026)
+
+- [Diversity-aware candidate selection before reranking: near-duplicate clustering, MMR, and per-document/per-source caps](0535-diversity-aware-candidate-selection-before-reranking-near-duplicate-clustering-mmr-and-per-document-per-source.html)
+- [Token-aware, section-structured chunking in code: header inheritance, table/row units, and per-section token budgets](0536-token-aware-section-structured-chunking-in-code-header-inheritance-table-row-units-and-per-section-token-budge.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- advanced-rag-hybrid-bumped -->

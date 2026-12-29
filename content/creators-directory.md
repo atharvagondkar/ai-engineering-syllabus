@@ -9,7 +9,7 @@ LinkedIn creators worth following for interview preparation and study, researche
 
 > Honesty notes: profile links are given only where the exact profile URL appeared in a source; otherwise only the verified post link is shown and no profile URL was guessed from a post slug. `reported` means the author claims a question was asked — that claim is the author's, not independently verified. `curated` is the author's own list/framework; `practice` is a mock or worked example. Company attributions are author claims. Dates are search-index labels from 2026-12-28 unless a publish date was shown. Questions are paraphrased, not copied; nothing here is leaked material, and no creator is affiliated with this site.
 
-**224 creators** in this directory (AI Engineering: 98, FDPM / FDE: 33; a creator can appear in more than one category).
+**231 creators** in this directory (AI Engineering: 105, FDPM / FDE: 33; a creator can appear in more than one category).
 
 ## Seed authors first
 
@@ -320,7 +320,7 @@ Added 2026-12-29 from nine LinkedIn sweeps (seed authors Teja Konakalla, Nhung N
   [Representative post: Harness adapters practitioner summary](https://www.linkedin.com/posts/arnaugr_ai-machinelearning-aiagents-activity-7529846098501214208-F0kP) · AI Engineering · study · study
 - **Kuldeep Kumar** — Senior AI interview dialogue: RAG for financial PDFs where one missed number costs millions. Paraphrase: vector-only fails on wrong quarter/sign; hybrid dense+BM25, reranking, metadata filters, table-aware chunking, citation grounding, numeric validation. Practice/curated dialogue, no company named. Name from slug kuldeepkumar1207.
   [Representative post: Financial PDF RAG interview dialogue (practice)](https://www.linkedin.com/posts/kuldeepkumar1207_rag-llm-ai-activity-7461988951604568064-e-gT) · AI Engineering · interview · interview practice-style; name from slug
-- **Zain Ali** — Production RAG for financial documents: hybrid, rerank, table-aware, cited-or-refuse. Paraphrase: metadata filtering by company/year/report type, validate critical numbers against source, cited-or-refuse answers. Practice/curated, no company claim.
+- **Zain Ali** — Production RAG for financial documents: hybrid, rerank, table-aware, cited-or-refuse. Paraphrase: metadata filtering by company/year/report type, validate critical numbers against source, cited-or-refuse answers. Practice/curated, no company claim. Advanced-rag-hybrid sweep (2026-12-29) corroborates the pattern at enterprise-support scale (seed Sujan Kumar Reddy Vuyyuru hybrid BM25+dense/RRF/rerank/ACL/cited-or-abstain, author-claimed/unverified); updated in place, no duplicate creator.
   [Representative post: Financial document RAG (practice)](https://www.linkedin.com/posts/zainali152_ai-rag-llm-activity-7478307749160894466-y594) · AI Engineering · interview · interview practice-style
 
 ## Dec 2026 harness-anatomy + AI-engineering videos creators (15 new)
@@ -576,3 +576,28 @@ Added 2026-12-29 from the agent-token-cost sweep (seed author Olivier St-Amand, 
 
 - **Avi Chawla** (update, already listed above; not counted again) — agent-token-cost sweep counterpoint: compaction can raise billed cost by breaking prefix cache — token count is not billed amount. Agent-token-cost sweep update (2026-12-29): compaction can raise billed cost by invalidating the prefix cache (100K cached tokens at 0.1x vs a 10K summary written at 1.25x, author-reported arithmetic); truncation/rolling-summary/compression/RAG/KV-eviction trade-offs. Teach billed cost per successful task, not token count.
   [Compacting an agent's context can still raise billed cost: prefix-cache breakage arithmetic (counterpoint; author claims unverified)](https://www.linkedin.com/posts/avi-chawla_compacting-an-agents-context-can-still-raise-activity-7496903893767888896-aGBc) · update 2026-12-29 (agent-token-cost sweep; no duplicate creator)
+
+## Dec 2026 advanced-rag-hybrid creators (7 new)
+
+Added 2026-12-29 from the advanced RAG hybrid-search sweep (seed Sujan Kumar Reddy Vuyyuru, 2026-12-27, https://lnkd.in/p/duFyEhSJ). Profile URLs are shown only where verified in a source; for these new creators no profile URL was verified, so only verified post links are given and no profile URL was guessed from a post slug. Slug-derived, handle-only and company names are labelled. Author claims are unverified; questions derived from these sources are practice-style, not claimed as asked anywhere.
+
+- **Sujan Kumar Reddy Vuyyuru** (seed author) — Advanced RAG hybrid search for enterprise support: BM25+dense, RRF, cross-encoder rerank, ACL at retrieval, citations, abstain, Recall@k/nDCG eval. Advanced-rag-hybrid sweep seed (2026-12-27): offline parse/section boundaries/token-aware chunking/metadata, dense+BM25 indexes, chunk size chosen by evaluation; online BM25 exact IDs + dense semantic + RRF + rerank, document-level access control, dedupe, source references, abstain if evidence inadequate; enterprise support manuals/tickets/policies/error codes. Compact checklist of a saturated core; claims author-claimed/unverified.
+  [Advanced RAG hybrid search: BM25+dense, RRF, rerank, ACL, citations, abstain (seed)](https://lnkd.in/p/duFyEhSJ) · AI Engineering · seed · study; seed; author-claimed/unverified
+
+- **SRIHARI R** — Authorization-aware enterprise RAG (RAGShield): authorize before BM25+dense+RRF+rerank, ACL verify before generation. Advanced-rag-hybrid sweep: resolves authorized doc IDs before retrieval, same restriction on vector payload filtering and BM25, re-verifies every chunk before the LLM; RBAC+ACL+ABAC, multi-tenant isolation, audit logs, security-matrix tests. Project claims author-claimed/unverified.
+  [RAGShield: authorize -> BM25 -> dense -> RRF -> rerank -> ACL verify -> generate (author-claimed)](https://www.linkedin.com/posts/srihari-976-r_rag-generativeai-llm-activity-7493597777747185666-OJY-) · AI Engineering · study · study; author-claimed/unverified
+
+- **Praveen Sharma (slug-derived)** — PARAG: permission filter inside SQL before ranking, hybrid vector+full-text RRF, denormalized allowed_groups. Advanced-rag-hybrid sweep: revocation as metadata update not re-embed; pre-filter closes hallucination, prompt-injection and result-count side-channel leaks; parametrized leak suite (restricted doc x unauthorized user x adversarial query); abstention scoped to documents you have access to. Author-claimed/unverified; name from URL slug only.
+  [PARAG: SQL permission filter + hybrid RRF + leak-suite testing (author-claimed)](https://www.linkedin.com/posts/praveen-sharma-18893b146_rag-llm-enterpriseai-activity-7482173001761857536-9fJ_) · AI Engineering · study · study; author-claimed/unverified
+
+- **Pulkit (handle pulkit0111; surname not rendered)** — Post-filtering recall collapse: authorized passage at rank 34 after top-5 permission drops. Advanced-rag-hybrid sweep: identity->groups pushed into vector query, over-fetch, re-check survivors, log returned and denied, version permission data. Oversharing statistics author-claimed/unverified.
+  [Ranking before permission is the bug: post-filter recall collapse (author-claimed)](https://www.linkedin.com/posts/pulkit0111_rag-who-is-asking-activity-7488903802729717760-Dz7E) · AI Engineering · study · study; author-claimed/unverified
+
+- **Manjunath N (name from search-result title for slug mj112014; unverified)** — Abstention as measured system: GROUNDED / MIXED_LEAKAGE / ABSTENTION, claim ledger, boundary mutation tests. Advanced-rag-hybrid sweep: partial-coverage leakage as named failure class; mutations include remove chunk, truncate branch, cross-tenant swap, revoke after retrieval before generation, stale decoy; abstention precision sliced by query family/tenant/path. Author-claimed/unverified.
+  [Partial-coverage leakage, claim ledger, abstention precision (author-claimed)](https://www.linkedin.com/posts/mj112014_llmops-rag-evaluation-activity-7489583269542420480-xqzS) · AI Engineering · study · study; author-claimed/unverified
+
+- **Said Bouigherdaine (slug-derived)** — Hybrid search is the baseline: RRF vs convex combination, tuned alpha, reranking as differentiator. Advanced-rag-hybrid sweep (Pulse): RRF discards score magnitude; convex combination weights the signal that matters (legal->BM25, discovery->vector), citing Bruch et al.; dual-index cost, quantization, sparse-model limits. Audit percentages author-claimed/unverified.
+  [RRF vs convex combination fusion (percentages author-claimed/unverified)](https://www.linkedin.com/pulse/hybrid-search-now-baseline-stop-treating-advanced-said-bouigherdaine-iohle) · AI Engineering · study · study; author-claimed/unverified
+
+- **András Kovács** — Fusion fragility: min-max normalization is batch-dependent; RRF margin-blindness is where rerankers earn latency. Advanced-rag-hybrid sweep: same doc+query gets different fused score in a different candidate set; tuned score fusion may not survive corpus change (author experience claim, unverified).
+  [Batch-dependent normalization and RRF margin-blindness (author-claimed)](https://www.linkedin.com/posts/andras-kovac_hybrid-search-has-one-problem-that-sounds-activity-7496163472821563392-Ibto) · AI Engineering · study · study; author-claimed/unverified
