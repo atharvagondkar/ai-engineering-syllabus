@@ -7,7 +7,7 @@ order: 0
 
 AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.
 
-**523 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**528 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -17,7 +17,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 
 - **TRACK B — AI foundations, LLMs, RAG, agents & evals** — 113 pages
 - **TRACK C — AI Engineering (builder track)** — 129 pages
-- **Latest — Dec 2026 update** — 277 pages
+- **Latest — Dec 2026 update** — 280 pages
 
 ## How to use this
 
@@ -86,3 +86,20 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- agent-whole-system-bumped -->
+
+## New — MCP 2027 (Dec 2026)
+
+- [MCP Events delivery semantics: at-least-once delivery, dedupe, ordering, replay and backpressure](0522-mcp-events-delivery-semantics-at-least-once-delivery-dedupe-ordering-replay-and-backpressu.html)
+- [Tool-result caching in MCP clients and gateways: ETags vs TTL, invalidation and stale-action risk](0523-tool-result-caching-in-mcp-clients-and-gateways-etags-vs-ttl-invalidation-and-stale-action.html)
+- [Always-on and multiplayer agent session engineering: leases, shared state, per-user authorisation](0524-always-on-and-multiplayer-agent-session-engineering-leases-shared-state-per-user-authorisa.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- mcp-2027-bumped -->
+
+## New — ontology pillars (Dec 2026)
+
+- [Ontology engineering in code: OWL vs SHACL vs SKOS division of labour, TBox/ABox, open- vs closed-world, cardinality shapes and CI validation gates](0525-ontology-engineering-in-code-owl-vs-shacl-vs-skos-division-of-labour-tbox-abox-open-vs-clo.html)
+- [Instances and mappings: mapping CRM/ERP/documents onto the ontology — virtual vs materialised, unmapped-column detection, mapping drift and lineage](0526-instances-and-mappings-mapping-crm-erp-documents-onto-the-ontology-virtual-vs-materialised.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- ontology-pillars-bumped -->
