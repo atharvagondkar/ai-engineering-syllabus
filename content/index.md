@@ -7,7 +7,7 @@ order: 0
 
 AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.
 
-**528 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**530 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -17,7 +17,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 
 - **TRACK B — AI foundations, LLMs, RAG, agents & evals** — 113 pages
 - **TRACK C — AI Engineering (builder track)** — 129 pages
-- **Latest — Dec 2026 update** — 280 pages
+- **Latest — Dec 2026 update** — 282 pages
 
 ## How to use this
 
@@ -103,3 +103,11 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- ontology-pillars-bumped -->
+
+## New — RAG latency (Dec 2026)
+
+- [Adaptive rerank and retrieval depth: cascade, skip-when-confident, early-exit reranking and depth–quality–latency curves](0527-adaptive-rerank-and-retrieval-depth-cascade-skip-when-confident-early-exit-reranking-and-d.html)
+- [Speculative and prefetched retrieval: draft-scope search, confidence validation and prefetch during generation](0528-speculative-and-prefetched-retrieval-draft-scope-search-confidence-validation-and-prefetch.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- rag-latency-bumped -->
