@@ -7,7 +7,7 @@ order: 0
 
 AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.
 
-**512 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**515 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -17,7 +17,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 
 - **TRACK B — AI foundations, LLMs, RAG, agents & evals** — 113 pages
 - **TRACK C — AI Engineering (builder track)** — 129 pages
-- **Latest — Dec 2026 update** — 269 pages
+- **Latest — Dec 2026 update** — 272 pages
 
 ## How to use this
 
@@ -56,3 +56,12 @@ Creators from these sweeps are in the [creators directory](creators-directory.ht
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- harness-components-bumped -->
+
+## New — incident / RCA agents (Dec 2026)
+
+- [Typed telemetry tools for incident agents: bounded queries, output caps and cost per investigation](0511-typed-telemetry-tools-for-incident-agents-bounded-queries-output-caps-and-cost-per-investi.html)
+- [Caller, proxy, callee: viewpoint-aware evidence, pod/node breakdowns and absolute-scale impact](0512-caller-proxy-callee-viewpoint-aware-evidence-pod-node-breakdowns-and-absolute-scale-impact.html)
+- [Downvote-driven shadow replay and incident-memory poisoning: evaluating agents when nobody labels](0513-downvote-driven-shadow-replay-and-incident-memory-poisoning-evaluating-agents-when-nobody.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- incident-agent-bumped -->
