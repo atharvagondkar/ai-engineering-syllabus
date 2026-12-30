@@ -7,7 +7,7 @@ order: 0
 
 AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.
 
-**543 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**554 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -17,7 +17,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 
 - **TRACK B — AI foundations, LLMs, RAG, agents & evals** — 113 pages
 - **TRACK C — AI Engineering (builder track)** — 129 pages
-- **Latest — Dec 2026 update** — 300 pages
+- **Latest — Dec 2026 update** — 311 pages
 
 ## How to use this
 
@@ -160,3 +160,45 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- agent-test-cassettes-bumped -->
+
+## New — Sub-agent modes: mode selection and shared-task-list coordination (Dec 2026)
+
+- [Agent Teams coordination mechanics: shared task lists, claim leases and teammate messaging vs hub-spoke and blackboard](0542-agent-teams-coordination-mechanics-shared-task-lists-claim-leases-and-teammate-messaging-vs-hub-spoke-and-blac.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- subagent-modes-bumped -->
+
+## New — LangChain vs LangGraph post-1.0 layering (Dec 2026)
+
+- [LangChain 1.x layering in code: LangGraph runtime, create_agent plus middleware framework, Deep Agents harness, LangSmith platform — and what happened to chains and LCEL](0543-langchain-1-x-layering-in-code-langgraph-runtime-create-agent-plus-middleware-framework-deep-agents-harness-la.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- langchain-vs-langgraph-bumped -->
+
+## New — RAG chunking experiments: equal-budget benchmarks and semantic fragmentation guardrails (Dec 2026)
+
+- [Chunking benchmark comparability: token-level IoU, equal context budgets, document-type matrix and a reproducibility manifest](0544-chunking-benchmark-comparability-token-level-iou-equal-context-budgets-document-type-matrix-and-a-reproducibil.html)
+- [Semantic chunking breakpoint mechanics: similarity thresholds, fragmentation guardrails and when structure-aware splitting wins](0545-semantic-chunking-breakpoint-mechanics-similarity-thresholds-fragmentation-guardrails-and-when-structure-aware.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- rag-chunking-experiment-bumped -->
+
+## New — Applied-AI study list: codebase context, answer pipeline, Vercel AI SDK, ElevenAgents, AlphaEvolve, Hugging Face, teardown method (Dec 2026)
+
+- [Cursor-style codebase context: repo indexing, Tab next-edit prediction, fast-apply and retrieval quality for code](0546-cursor-style-codebase-context-repo-indexing-tab-next-edit-prediction-fast-apply-and-retrieval-quality-for-code.html)
+- [Perplexity-style answer pipeline: web search, source ranking, grounded synthesis and citation verification in code](0547-perplexity-style-answer-pipeline-web-search-source-ranking-grounded-synthesis-and-citation-verification-in-cod.html)
+- [Vercel AI SDK pattern: streaming AI UI in TypeScript — provider abstraction, streamText/useChat protocol, tool-result UI and cost guardrails](0548-vercel-ai-sdk-pattern-streaming-ai-ui-in-typescript-provider-abstraction-streamtext-usechat-protocol-tool-resul.html)
+- [ElevenLabs ElevenAgents voice-vendor teardown: TTS latency/quality evaluation, cloning consent, dubbing and build-vs-buy maths](0549-elevenlabs-elevenagents-voice-vendor-teardown-tts-latency-quality-evaluation-cloning-consent-dubbing-and-build.html)
+- [AlphaEvolve and FunSearch: evaluator-guided evolutionary program search — propose-evaluate-select, program databases and verifier design](0550-alphaevolve-and-funsearch-evaluator-guided-evolutionary-program-search-propose-evaluate-select-program-databas.html)
+- [Hugging Face working surface: Hub, transformers and datasets — licence and model-card diligence, fine-tune and serving paths](0551-hugging-face-working-surface-hub-transformers-and-datasets-licence-and-model-card-diligence-fine-tune-and-se.html)
+- [Company-teardown study method: an applied-AI reading curriculum — extracting mechanism, eval and economics claims and rebuilding a slice](0552-company-teardown-study-method-an-applied-ai-reading-curriculum-extracting-mechanism-eval-and-economics-claims.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- applied-ai-study-list-bumped -->
+
+## New — Reranker threshold: cross-encoder score semantics and calibration (Dec 2026)
+
+- [Cross-encoder score semantics and threshold calibration in code: raw logits vs sigmoid vs vendor-calibrated scores and the empty-on-answerable failure](0553-cross-encoder-score-semantics-and-threshold-calibration-raw-logits-sigmoid-vendor-calibrated-scores.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- reranker-threshold-bumped -->

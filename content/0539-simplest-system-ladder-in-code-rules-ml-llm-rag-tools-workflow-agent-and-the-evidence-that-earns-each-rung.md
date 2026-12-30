@@ -14,6 +14,16 @@ The simplest-system ladder is an approach-selection discipline: solve each sub-p
 
 > Evidence note: seed post by Bhavishya Bharadwaj, 2026-12-28; ladder framing also in Lakin Mohapatra (slug-derived name) and rules-vs-ML posts below. Creator claims are author-claimed/unverified. Hypothetical numbers are labelled.
 
+
+## Diagram
+
+```text
+Rules -> ML -> LLM -> RAG -> Tools -> Workflow -> Agent
+  |        each rung adds failure surface + eval burden
+  v
+climb only on measured evidence; demote when traces show unused complexity
+```
+
 ## Why the order matters
 
 Complexity compounds. Rules fail loudly and deterministically; ML fails by drift; an LLM fails fluently; RAG adds retrieval misses that look like reasoning failures; tools add side effects; workflows add state; agents add loop cost and step-choice entropy. Starting at the top for a problem a lower rung solves means paying every failure surface at once and being unable to attribute errors. Starting low gives you a baseline, labelled data, and traces — exactly the evidence that justifies climbing.
