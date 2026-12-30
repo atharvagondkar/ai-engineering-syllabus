@@ -7,7 +7,7 @@ order: 0
 
 AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.
 
-**554 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**555 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -202,3 +202,10 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- reranker-threshold-bumped -->
+
+## New — Agent substrate: machine snapshot semantics (Dec 2026)
+
+- [Machine snapshot semantics: filesystem vs memory vs actor multiplexing — what each preserves, what breaks on resume, and the restore arithmetic](0554-machine-snapshot-semantics-filesystem-vs-memory-vs-actor-multiplexing-what-breaks-on-resume.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-substrate-bumped -->

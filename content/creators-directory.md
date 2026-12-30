@@ -9,7 +9,7 @@ LinkedIn creators worth following for interview preparation and study, researche
 
 > Honesty notes: profile links are given only where the exact profile URL appeared in a source; otherwise only the verified post link is shown and no profile URL was guessed from a post slug. `reported` means the author claims a question was asked — that claim is the author's, not independently verified. `curated` is the author's own list/framework; `practice` is a mock or worked example. Company attributions are author claims. Dates are search-index labels from 2026-12-28 unless a publish date was shown. Questions are paraphrased, not copied; nothing here is leaked material, and no creator is affiliated with this site.
 
-**296 creators** in this directory (AI Engineering: 170, FDPM / FDE: 33; a creator can appear in more than one category).
+**303 creators** in this directory (AI Engineering: 177, FDPM / FDE: 33; a creator can appear in more than one category).
 
 ## Seed authors first
 
@@ -23,7 +23,8 @@ LinkedIn creators worth following for interview preparation and study, researche
   [LinkedIn profile](https://www.linkedin.com/in/sreevani-pedaballi-81736516) · [Representative post](https://www.linkedin.com/posts/sreevani-pedaballi-81736516_ai-agenticai-llm-activity-7461612132808413185-2rYu) · interview · seed author · 2 traced post(s) in dossier
   Update (2026-12-29 sweep); MCP vs A2A composition (money-transfer example): [Post: Seed: Does an AI agent need both MCP and A2A? (seed-supplied URL/date)](https://lnkd.in/p/db6WSfsR)
 - **Stanislav Beliaev** (seed author) — LoRA/QLoRA/PEFT; quantization (bitsandbytes); inference stack (vLLM/SGLang/TensorRT-LLM/llama.cpp); Flash Attention; KV/context caching (LMCache); agent memory architectures; model-selection justification (problem/data/metric/trade-offs/risks).
-  [Representative post](https://www.linkedin.com/posts/stasbel_10-concepts-every-aiml-engineer-should-know-activity-7333800934193405952-lWDL) · interview · seed author · 6 traced post(s) in dossier
+  [Representative post](https://www.linkedin.com/posts/stasbel_10-concepts-every-aiml-engineer-should-know-activity-7333800934193405952-lWDL) · interview · seed author · 6 traced post(s) in dossier Agent-substrate sweep update (2026-12-30): substrate list post (10x density, <500ms wake, 500+ activations/sec, ~250/8 demo, gateway-injected keys) — copy flag: same claim sequence/numbers as the seed author's 2026-11-20 substrate post and contemporaries; one claim set echoed, not independent confirmation; numbers trace to Google vendor material. Promo: unrelated product P.S. Updated in place, not counted again.
+  [10x more agents, wake under 500ms (copy-flagged claim cluster; vendor numbers)](https://www.linkedin.com/posts/stasbel_this-open-source-runtime-fits-10x-more-ai-activity-7531698975205343232-_ZXh) · AI Engineering · study · author claims unverified
 - **Reshma Sriraman** (seed author) — decision-authority test for "agentic"; multi-agent RAG orchestration/validation; FDE execution/evaluation/orchestration; retrieval-quality measurement; workflow state/recovery; MCP; memory tiers; HITL; security/governance; RAG project ladder (naive→GraphRAG→multimodal→agentic→enterprise).
   [LinkedIn profile](https://www.linkedin.com/in/reshmawithai) · [Representative post](https://www.linkedin.com/posts/reshmawithai_after-interviewing-more-than-100-ai-engineers-activity-7525895826699882496-Ve7K) · interview · seed author · 6 traced post(s) in dossier
 
@@ -840,3 +841,29 @@ Added 2026-12-30 from the reranker-threshold sweep (seed Nallakantham Jagadeesh,
 
 - **Kalash Jindal** — Reranker recipe with threshold drop plus recall@k/MRR measured before and after; the threshold sketch leaves the score scale unspecified (flagged, same ambiguity class as the seed); observability writing on failure taxonomy including retrieval_empty. Author claims unverified.
   [Reranker threshold recipe with before/after recall and MRR (scale unspecified, flagged)](https://www.linkedin.com/posts/kalashjindal_rag-llm-genai-activity-7526636806285443072-TXGg) · AI Engineering · study · author claims unverified
+
+
+## Dec 2026 agent-substrate creators (7 new in this directory)
+
+Added 2026-12-30 from the agent-substrate sweep (seed Shubham Saboo, 2026-12-29, https://lnkd.in/p/dnzJcezb — 100 Antigravity SDK agents on 20 workers; documented demo, synthetic data, capacity only; 'millions' is a vendor design/benchmark claim, '100% open source' is false end-to-end, Codex/Claude Code untested in that demo). Shubham Saboo was updated in place above (PM + interview directories), not counted again; Stanislav Beliaev (slug stasbel) was updated in place above (engineering + interview directories) with a copy flag, not counted again. Each new creator has one primary category so counts reconcile across directories (7 AI Engineering, 8 System Design, 0 new AI PM). Profile URLs are shown only where verified in a source; for these creators only verified post links are given and no profile URL was guessed from a post slug. Promo, reshare, copy and accuracy flags from the research dossier are preserved on the entries; vendor numbers are vendor claims. Questions derived from these sources are practice-style, not claimed as asked anywhere.
+
+- **Dr. Alvaro Cintas** — Compact turn-by-turn substrate explainer: request waits at router, controller places actor on a free worker, memory+filesystem back in <500ms (vendor claim), snapshot again at turn end; keys outside the sandbox; ~250 agents/8 pods demo; works with ADK/LangChain/Claude Code/Codex/MCP (runtime compatibility). Standard claim set, own structure.
+  [A pod per agent means paying for idle: turn-by-turn substrate explainer](https://www.linkedin.com/posts/alvaro-cintas_a-kubernetes-pod-per-agent-means-paying-for-activity-7529330507524988928-1ctW) · AI Engineering · study · 2026-11-19 · author claims unverified unless labelled vendor
+
+- **E2B (company)** — Vendor post: coding agents rarely finish in one sitting; full pause keeps filesystem+memory+processes, resume an hour or month later, no compute charge while paused and not counted toward concurrency; resumable Claude Code/Codex guide. Promo: yes, vendor; claims match E2B persistence docs (connections drop on pause; pause can be refused while a snapshot finishes).
+  [Which sandbox can pause and resume a coding agent (vendor post)](https://www.linkedin.com/posts/e2b-dev_which-sandbox-can-pause-and-resume-a-coding-activity-7536452154539040768-g2nz) · AI Engineering · study · 2026-12-09 · author claims unverified unless labelled vendor
+
+- **Pydantic (company)** — Vendor/integration post: E2B as native Pydantic AI sandbox provider; shell/file tools in an isolated microVM; pause after a run, resume next week with clone and half-finished branch; Temporal workflow with worker killed by SIGKILL finishes in the same sandbox. Promo: yes, vendor/integration.
+  [Pydantic AI + E2B sandboxed coding agents (vendor/integration)](https://www.linkedin.com/posts/pydantic_pydantic-ai-e2b-sandboxed-coding-agents-activity-7518744269340438529-Qrzn) · AI Engineering · study · 2026-10-21 · author claims unverified unless labelled vendor
+
+- **Muhammad Annas Hashmi** — Daytona x Claude Managed Agents integration: each Claude session gets its own Daytona sandbox (filesystem, shell, dependencies, credentials, persistent state); spin up, work, pause while waiting, resume intact. Promo: yes, integration announcement; author affiliation unverified. Limit flag: Daytona memory pause is VM-class only per current docs; the post does not state the class.
+  [Daytona sandboxes for Claude Managed Agents (integration; class unstated)](https://www.linkedin.com/feed/update/urn:li:activity:7463276636403277826) · AI Engineering · study · 2026-05-21 · author claims unverified unless labelled vendor
+
+- **Amir Haghighat** — Baseten Sandboxes launch reshare: each sandbox its own microVM; on disconnect, snapshot filesystem+memory+processes, scale to zero, resume in 25ms (vendor claim, unverified); thousands of instances in seconds. Promo: yes, vendor launch reshare with paid-campaign tracking link.
+  [Baseten Sandboxes launch reshare (25ms resume is a vendor claim)](https://www.linkedin.com/posts/amirhaghighat_running-code-in-a-container-is-easy-the-activity-7524199900885016576-WEWs) · AI Engineering · study · 2026-11-05 · author claims unverified unless labelled vendor
+
+- **Marco Franzon** — Fly.io Sprites as a dedicated computer per agent: isolated persistent Linux, keep files/state, checkpoints, sleep/wake on demand, thousands/millions vision. Promo: enthusiastic vendor advocacy, no disclosure seen. Accuracy flag: Fly checkpoints are filesystem-only and restore restarts services, so resume-exactly-where-it-left-off overstates the checkpoint primitive.
+  [Fly Sprites per agent (advocacy; checkpoints are filesystem-only)](https://www.linkedin.com/posts/marco-franzon_flyio-deploy-apps-and-agents-on-hardware-isolated-activity-7496325863119085568-lul6) · AI Engineering · study · 2026-08-20 · author claims unverified unless labelled vendor
+
+- **Max Koretskyi** — CRIU via Trigger.dev: freeze a container mid-execution, restore later on a different machine; CRIU dumps memory pages/registers/FDs, platform wraps the snapshot in an OCI image, pushes to a registry, releases compute, any cluster machine resumes at the await point. Promo: no explicit product (third-party platform). Author claims unverified.
+  [CRIU freeze/restore as infrastructure-level async/await](https://www.linkedin.com/posts/maxkoretskyi_ive-been-looking-for-a-platform-to-run-ai-powered-activity-7443352115667943424-Z6VN) · AI Engineering · study · 2026-03-27 · author claims unverified unless labelled vendor
