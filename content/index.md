@@ -7,7 +7,7 @@ order: 0
 
 AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.
 
-**555 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**557 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -17,7 +17,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 
 - **TRACK B — AI foundations, LLMs, RAG, agents & evals** — 113 pages
 - **TRACK C — AI Engineering (builder track)** — 129 pages
-- **Latest — Dec 2026 update** — 311 pages
+- **Latest — Dec 2026 update** — 312 pages
 
 ## How to use this
 
@@ -209,3 +209,58 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- agent-substrate-bumped -->
+
+## New — Embedding migration: dual-write/backfill/alias-swap runbook (Dec 2026)
+
+- [Embedding migration runbook in code: dual-write, backfill, reconciliation, alias swap and rollback](0555-embedding-migration-runbook-in-code-dual-write-backfill-reconciliation-alias-swap-and-rollback.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- embedding-migration-bumped -->
+
+## New — Grading methods: 0 new pages, saturated - judge calibration pages cross-linked (Dec 2026)
+
+Grading-methods sweep (2026-12-30, seed Anurag Karuparti): 0 new pages/questions — saturated. Exact/deterministic-first grading, judge-bias catalogue, pairwise order-swap with flip-rate reporting, trajectory grading and human-gold kappa calibration are already taught on the existing pages below; page count unchanged.
+
+- [Judge calibration science: Cohen's kappa, TPR/TNR and disagreement analysis](0472-judge-calibration-science-cohens-kappa-tpr-tnr-and-disagreement-analysis.html)
+- [Pairwise versus pointwise judging: swap consistency, both-bad and rater drift](0473-pairwise-versus-pointwise-judging-swap-consistency-both-bad-and-rater-drift.html)
+- [Agent evaluation: outcome state, trajectory grading and pass@k versus pass^k](0476-agent-evaluation-outcome-state-trajectory-grading-and-passk-versus-passk.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- grading-methods-bumped -->
+
+## New — Agent sprawl: front-door routing vs single-agent skill loading in code (Dec 2026)
+
+Agent-sprawl sweep (2026-12-30, seed Patrick Combe): intent-router evals, context packaging and dynamic tool subsets, head to head. Patterns 1–2 of the seed image are not reconstructed; Vercel's V is internal and Sierra's Pinecone is its internal agent, not the vector database.
+
+- [Front-door routing vs single-agent skill loading in code: intent router evals, context packaging and dynamic tool subsets](0556-front-door-routing-vs-single-agent-skill-loading-in-code-intent-router-evals-context-packaging.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-sprawl-bumped -->
+
+## New — Admission waist: code cheap, proof expensive (Dec 2026)
+
+- [Building the admission gate in code: evidence bundles, signed approval attestations and no-review merge tiers for agent pull requests](0557-building-the-admission-gate-in-code-evidence-bundles-signed-approval-attestations-and-no-review-merge-tiers.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- admission-waist-bumped -->
+
+## New — AWS AI stack: service boundaries, composition and migration in code (Dec 2026)
+
+AWS AI stack sweep (2026-12-30, seed Alok Sharan): within-AWS selection only — Bedrock vs SageMaker AI vs AgentCore vs AWS Quick vs Kiro by layer and user, composition, cost meters and migration paths. Bedrock-vs-AgentCore basics stay in 0425; closed-to-new-customer pieces (Agents Classic, Model Monitor, Q Business, Q Developer IDE) are flagged, not taught as defaults.
+
+- [AWS AI service selection in code: Bedrock, SageMaker, AgentCore, Quick and Kiro — boundaries, composition and migration paths](0558-aws-ai-service-selection-in-code-bedrock-sagemaker-agentcore-quick-and-kiro-boundaries-composition.html)
+<!-- aws-ai-stack-bumped -->
+
+## New — Microsoft Foundry: control plane in code (Dec 2026)
+
+Microsoft Foundry sweep (2026-12-31, seed Anurag Karuparti): within-Microsoft wiring only — Foundry IQ indexed vs remote sources, Toolboxes behind one versioned MCP endpoint, model-router curated pool (not the 11k catalogue), Entra Agent ID zero-permission RBAC, guardrail intervention points with preview scope, and OTel/App Insights Insights vs trace-eval vs Optimizer with human promotion. Foundry basics stay in 0427; "every request passes guardrails" and 11k-model universals are corrected, not taught.
+
+- [Microsoft Foundry control plane in code: Foundry IQ indexed vs remote sources, Toolboxes MCP endpoint and versioning, model-router pool, Entra Agent ID zero-permission RBAC, guardrail intervention points and OTel Insights vs trace-eval vs Optimizer](0559-microsoft-foundry-control-plane-in-code-foundry-iq-toolboxes-model-router-entra-agent-id.html)
+<!-- microsoft-foundry-bumped -->
+
+## New — Agent-framework landscape by category (Dec 2026)
+
+Agent-frameworks sweep (2026-12-31, seed Raju K): one taxonomy/decision page sorting provider SDKs, cloud frameworks, LangGraph, TypeScript stack, typed/role-based Python, RAG pipelines, DSPy, Letta and Smolagents into layers — choose by stack, problem shape and debug/maintain surface. Category errors, lock-in corrections, licence flags and the archived-AutoGen warning are taught explicitly; selection method itself stays in 0530.
+
+- [The agent-framework landscape by category — choose by stack, problem shape, and what you can debug and maintain](0560-agent-framework-landscape-by-category-provider-sdks-cloud-frameworks-graph-state-typescript-typed-python.html)
+<!-- agent-frameworks-bumped -->
