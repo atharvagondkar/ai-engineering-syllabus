@@ -264,3 +264,41 @@ Agent-frameworks sweep (2026-12-31, seed Raju K): one taxonomy/decision page sor
 
 - [The agent-framework landscape by category — choose by stack, problem shape, and what you can debug and maintain](0560-agent-framework-landscape-by-category-provider-sdks-cloud-frameworks-graph-state-typescript-typed-python.html)
 <!-- agent-frameworks-bumped -->
+
+## New — LoRA variant family: LoRA+, QLoRA, LoRA-FA, VeRA, Delta-LoRA, DoRA, LoRA-XS, TinyLoRA (Dec 2026)
+
+TinyLoRA sweep (2026-12-31, seed Lan Chu): one comparison page for the variant family — what each freezes, shares or reparameterises, whole-model Qwen3-1.7B counts (LoRA 17,432,576; VeRA 576,576; TinyLoRA 13 tied), what each actually saves, failure modes and PEFT config sketches. The 13-parameter result is taught with its exact scope: GRPO/verifiable-reward elicitation (GSM8K 76% to 91%, full FT ~95%; SFT 83%), not generic fine-tuning. LoRA/QLoRA basics stay in 0164/0268.
+
+- [The LoRA variant family compared: LoRA+, QLoRA, LoRA-FA, VeRA, Delta-LoRA, DoRA, LoRA-XS and TinyLoRA — what each freezes, shares or reparameterises, whole-model parameter counts, what it actually saves, and when it fails](0561-lora-variant-family-compared-lora-plus-qlora-lora-fa-vera-delta-lora-dora-lora-xs-tinylora.html)
+<!-- tinylora-bumped -->
+
+## New — FDE coding bar + shipped-portfolio ladder (Dec 2026)
+
+- [The FDE SWE coding bar I: timed coding and DSA patterns under interview rules — complexity, edge cases, communication and AI-tool boundaries](0562-fde-timed-coding-dsa-bar.html)
+- [The FDE SWE coding bar II: live debugging and refactoring an unfamiliar legacy codebase — reproduce, bisect, fix minimally, prove no regression](0563-fde-live-debugging-unfamiliar-codebase.html)
+- [The FDE SWE coding bar III: concurrency, races and idempotency as a coding drill — locks, queues, exactly-once illusions and tenant-safe parallelism](0564-fde-concurrency-idempotency-coding-drill.html)
+- [The FDE SWE coding bar IV: code review, OOP/design patterns and API design as a whiteboard drill — interfaces customers can live with](0565-fde-code-review-oop-api-design-drill.html)
+- [The FDE shipped-portfolio ladder: six build-and-ship projects as hiring proof — sequence, acceptance criteria and evidence pack](0566-fde-portfolio-ladder-index.html)
+- [FDE portfolio project 1: customer workflow copilot with an eval gate — discovery to prototype on real-shaped data](0567-fde-project-1-workflow-copilot-eval-gate.html)
+- [FDE portfolio project 2: enterprise integration — an MCP server over a legacy API with auth, idempotent tools and audit](0568-fde-project-2-mcp-legacy-integration.html)
+- [FDE portfolio project 3: production RAG on messy documents — ACLs, citations, golden-set evals and cost per answer](0569-fde-project-3-production-rag-acl-evals.html)
+- [FDE portfolio project 4: agent workflow with sub-agents, skills, human approval, tracing and a cost ceiling](0570-fde-project-4-agent-workflow-approval-tracing.html)
+- [FDE portfolio project 5: deploy inside customer constraints — VPC/air-gapped shape, IaC, security-review pack and runbook](0571-fde-project-5-customer-vpc-deployment.html)
+- [FDE portfolio project 6: adoption and handover capstone — pilot metrics, training, playbook and field-to-product feedback](0572-fde-project-6-adoption-handover-capstone.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- fde-instagram-bumped -->
+
+## New — Attention-based passage prioritisation in long documents (Dec 2026)
+
+RAG patterns sweep (2026-12-31, seed Palanisamy Ramasamy): the long-document mechanism behind the 'attention-based' label — cross-encoder/ColBERT weighting, budgeted diverse selection, ordering vs lost-in-the-middle, compression, and when to fix chunking first. Honesty: no canonical 'attention-based RAG' method; AttentionRAG is narrow context pruning; seed list is a recycled template ending in a LuMay AI promotion.
+
+- [Attention-based passage prioritisation in long documents: cross-encoder and ColBERT weighting, context ordering and compression — and when to fix chunking first](0573-attention-based-passage-prioritisation-in-long-documents-cross-encoder-colbert-ordering-compression.html)
+<!-- rag-patterns-bumped -->
+
+## New — Blind discrimination evals for generated text (Jan 2027)
+
+AI voice blind-test sweep (2027-01-01, seed Veer Adyani): authorship blind tests done rigorously — base rates, false positives, rater independence, holdout leakage, detector/stylometry limits. Honesty: seed 3/12 is chance-compatible (p~0.146), false positives unreported, self-rated, no no-guide control.
+
+- [Blind discrimination evals for generated text: holdout authors, base rates, false positives, rater independence and stylometry limits](0574-blind-discrimination-evals-generated-text-holdout-base-rates-false-positives-rater-independence.html)
+<!-- ai-voice-blind-test-bumped -->
